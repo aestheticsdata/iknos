@@ -29,6 +29,8 @@ export const RULE_KEYS = [
   "latency_p95",
   "browser_errors",
   "action_failures",
+  "trial_balance",
+  "outbox_lag",
 ] as const;
 export type RuleKey = (typeof RULE_KEYS)[number];
 

@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import { reconcile } from "../reconcile";
+import { OUTBOX_LAG_SECONDS } from "../thresholds";
+import { outboxLag, trialBalance } from "./gauge-rules";
+
+import type { PrismaService } from "@db/prisma.service";
+import type { Rule, RuleContext, Target } from "../rule";
+
+/**
+ * The business-gauge rules (Concordis's CCD-43): a service that publishes the gauge is judged on
+ * its newest reading; one that does not, or is not scraped, has no opinion and resolves nothing.
+ */
+
+const T0 = Date.UTC(2026, 11, 6, 12, 0, 0);
+
+const ledger: Target = { name: "concordis-nest-api", pm2Name: "concordis-nest-api", hasMetrics: true, hasHealth: true };
+const other: Target = { name: "pfa-nest-api", pm2Name: "pfa-nest-api", hasMetrics: true, hasHealth: true };
+const unscraped: Target = { name: "concordis-bank", pm2Name: "concordis-bank", hasMetrics: false, hasHealth: true };
+
+/** `rows` is what the newest-per-service query returns. */
+async function observe(rule: Rule, rows: { service: string; value: number }[]) {
+  const prisma = { $queryRaw: async () => rows } as unknown as PrismaService;
+  const ctx: RuleContext = { prisma, now: T0, targets: [ledger, other, unscraped], signals: async () => null };
+  return rule.evaluate(ctx);
+}
+
+describe("trial_balance", () => {
+  it("is quiet at zero and has no opinion on a service without the gauge", async () => {
+    expect(await observe(trialBalance, [{ service: ledger.name, value: 0 }])).toEqual([
+      { service: ledger.name, value: 0, breached: false },
+      { service: other.name, value: null, breached: false },
+    ]);
+  });
+
+  it("breaches on any difference, in either direction", async () => {
+    for (const value of [1, -250]) {
+      const [observation] = await observe(trialBalance, [{ service: ledger.name, value }]);
+      expect(observation).toEqual({ service: ledger.name, value, breached: true });
+    }
+  });
+
+  it("waits its `for` before firing", async () => {
+    const [observation] = await observe(trialBalance, [{ service: ledger.name, value: 1 }]);
+    expect(reconcile(trialBalance, observation, null, T0)).toEqual({
+      kind: "open",
+      state: "pending",
+      severity: "critical",
+    });
+  });
+
+  it("leaves an open alert alone when the gauge went missing", async () => {
+    const [observation] = await observe(trialBalance, []);
+    const firing = { id: 1, state: "firing", pendingSince: null, severity: "critical" } as const;
+    expect(reconcile(trialBalance, observation, firing, T0).kind).toBe("none");
+  });
+});
+
+describe("outbox_lag", () => {
+  it("tolerates a bank fault a visitor plays with", async () => {
+    const [observation] = await observe(outboxLag, [{ service: ledger.name, value: 120 }]);
+    expect(observation.breached).toBe(false);
+  });
+
+  it("breaches only past the threshold", async () => {
+    const [at] = await observe(outboxLag, [{ service: ledger.name, value: OUTBOX_LAG_SECONDS }]);
+    const [past] = await observe(outboxLag, [{ service: ledger.name, value: OUTBOX_LAG_SECONDS + 1 }]);
+    expect(at.breached).toBe(false);
+    expect(past.breached).toBe(true);
+  });
+});

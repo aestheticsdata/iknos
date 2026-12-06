@@ -141,3 +141,23 @@ export const BROWSER_DATASET_SUFFIX = ".browser";
 
 /** One failed business action is already an incident: signing a report is not weather. */
 export const ACTION_FAILURES_MIN = 1;
+
+/* ── trial_balance / outbox_lag ─────────────────────────────────────────────────────────────── */
+
+/**
+ * How old the newest sample of a business gauge may be and still count as its current level. Four
+ * missed scrapes at the default 30 s; past that the gauge describes a scraper that has stopped.
+ */
+export const GAUGE_FRESH_MS = 2 * 60_000;
+
+/** Two scrapes: a non-zero trial balance is never weather, but one reading is not yet a pattern. */
+export const TRIAL_BALANCE_FOR_MS = 60_000;
+
+/**
+ * Fifteen minutes with a message unsent. Concordis's demo lets a visitor take its bank down, and
+ * the outbox holds messages until it is back — a fault played with is minutes, not a quarter-hour.
+ */
+export const OUTBOX_LAG_SECONDS = 15 * 60;
+
+/** And it must hold five minutes more, like the other metric rules. */
+export const OUTBOX_LAG_FOR_MS = 5 * 60_000;

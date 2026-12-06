@@ -1,4 +1,5 @@
 import { diskSpace } from "./disk-space";
+import { outboxLag, trialBalance } from "./gauge-rules";
 import { healthDown } from "./health-down";
 import { actionFailures, browserErrors } from "./log-content-rules";
 import { errorRate, latencyP95 } from "./metric-rules";
@@ -22,11 +23,13 @@ import type { Rule } from "../rule";
  */
 export const rulesFor = (host: string): Rule[] => [
   healthDown,
+  trialBalance,
   actionFailures,
   processRestart,
   diskSpace(host),
   errorRate,
   latencyP95,
+  outboxLag,
   noLogs,
   browserErrors,
 ];
