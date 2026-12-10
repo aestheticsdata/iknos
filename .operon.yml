@@ -1,0 +1,101 @@
+# iknos — draft `.operon.yml` for its move to Operon (OPE-114).
+# Port of iknos's nest-api/deploy-api.sh, front/deploy-front.sh and deploy/deploy-mock.sh (read
+# 2026-12-10). Iknos was never on Woodpecker: it ships from the laptop with those scripts.
+# Copy to the root of aestheticsdata/iknos. Runbook: docs/cutover/runbook.md.
+#
+# iknos's default branch is `main`.
+#
+# Phase 1 (shadow): `dry_run: true` on both targets, and the scripts still ship. Phase 2: delete the
+# `dry_run` lines; keep both scripts as the fallback and the laptop path.
+#
+# The layout on ks-b, as the scripts left it, under /var/www/iknos:
+# - API: live `nest-api/` (a folder, moved aside to `nest-api.bak/`), releases `nest-api-releases/`,
+#   ecosystem `/var/www/iknos/ecosystem.config.js` (chmod 600, the production environment), pm2
+#   `iknos-api` on 6900 — folio's layout but for the pm2 name.
+# - Front: live `front/` (not `public_html/`), backup `front.bak/`, releases `front-releases/` beside
+#   it, its committed `ecosystem.config.cjs` in the release, pm2 `iknos-front` on 3006.
+# - Both: rollback files `rollback-{api,front}.sh`, changelog in `deploy-logs/`, five releases kept,
+#   reports to Zeus as `iknos / api` and `iknos / front` with Zeus's own files.
+#
+# `chained` (the default): the API, then the front. The two scripts never called each other, but
+# the front talks to the API, so a merge that touches both makes the schema and the routes live
+# before the pages that use them — folio's order. A merge that touches one folder deploys that one.
+#
+# The mock (deploy/deploy-mock.sh → /var/www/iknos/public_html) is not ported, on purpose. The vhost
+# on ks-b (/etc/nginx/conf.d/iknos.conf, read 2026-12-10) no longer serves public_html: `/` goes to
+# iknos-front, and its own comment says the mock "can be deleted from the box". A `static` target
+# would turn public_html into a symlink nobody serves, its only possible health check
+# (https://iknos.1991computer.com/) would probe the Next app instead, and with the default
+# rollback file and changelog key it would overwrite the front's `rollback-front.sh` and
+# `.last-front`. Retire the script and mock/ in iknos instead (DEPLOY.md "Leaving the mock phase").
+#
+# Differences from the scripts, on purpose:
+# - The API migrates (`pnpm migrate:deploy`, DATABASE_URL from the ecosystem file's env_production)
+#   and builds in the release before the switch, not in the live folder after it: a failed build or
+#   migration leaves production as it was.
+# - The API's health check is `http://127.0.0.1:6900/health` by URL. A `path:` would read PORT from
+#   the ecosystem file, and iknos-api's env_production has IKNOS_PORT, no PORT. The scripts also
+#   required `"status":"ok"` in /health's body and `sign in` in /login/'s; Operon takes any 2xx.
+# - ecosystem.config.js is no longer uploaded from the laptop on each deploy (nor its mode
+#   asserted): the copy on ks-b is the one used. A change to it is made on ks-b, then
+#   `pm2 reload … --update-env`.
+# - The front's `.env.production` (NEXT_PUBLIC_IKNOS_*, git-ignored) came over by rsync from the
+#   laptop; the release now carries it from the live front/, as every next-front target does.
+# - The fast checks run on pull requests (`ci` below), not on the laptop before the upload. The
+#   API's `pnpm test` boots against MySQL and Redis and stays out, as it stayed out of the scripts.
+
+workflows:
+  ci:
+    when:
+      - event: pull_request
+    cancel_previous: true
+    steps:
+      - name: api
+        image: node:24.11.1-bookworm-slim
+        directory: nest-api
+        depends_on: []
+        environment:
+          # `prisma generate` needs a URL to parse, never a database.
+          DATABASE_URL: mysql://ci:ci@localhost:3306/ci
+        commands:
+          - npm install -g pnpm@12.2.1 >/dev/null
+          - pnpm install --frozen-lockfile
+          - pnpm exec prisma generate
+          - pnpm check
+          - pnpm typecheck
+
+      - name: front
+        image: node:24.11.1-bookworm-slim
+        directory: front
+        depends_on: []
+        commands:
+          - npm install -g pnpm@12.2.1 >/dev/null
+          - pnpm install --frozen-lockfile
+          - pnpm lint
+          - pnpm typecheck
+          - pnpm test
+
+  deploy:
+    when:
+      - event: merge
+        branch: main
+    deploy:
+      - target: nest-api
+        app: iknos
+        path: [nest-api/**, .operon.yml]
+        health: { url: "http://127.0.0.1:6900/health" }
+        layout:
+          pm2: iknos-api
+          zeus_ecosystem: /var/www/zeus/ecosystem.config.js
+          zeus_env: /var/www/zeus/nest-api/.env
+        dry_run: true
+      - target: next-front
+        app: iknos
+        path: [front/**, .operon.yml]
+        health: { path: /login/ }
+        layout:
+          live: front
+          releases: front-releases
+          zeus_ecosystem: /var/www/zeus/ecosystem.config.js
+          zeus_env: /var/www/zeus/nest-api/.env
+        dry_run: true
