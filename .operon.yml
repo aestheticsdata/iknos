@@ -89,7 +89,6 @@ workflows:
           pm2: iknos-api
           zeus_ecosystem: /var/www/zeus/ecosystem.config.js
           zeus_env: /var/www/zeus/nest-api/.env
-        dry_run: true
       - target: next-front
         app: iknos
         path: [front/**, .operon.yml]
@@ -99,4 +98,3 @@ workflows:
           releases: front-releases
           zeus_ecosystem: /var/www/zeus/ecosystem.config.js
           zeus_env: /var/www/zeus/nest-api/.env
-        dry_run: true
