@@ -1,4 +1,5 @@
 # iknos — draft `.operon.yml` for its move to Operon (OPE-114).
+# Phase 1 re-triggered on 2026-12-10: the first merge event did not reach Operon.
 # Port of iknos's nest-api/deploy-api.sh, front/deploy-front.sh and deploy/deploy-mock.sh (read
 # 2026-12-10). Iknos was never on Woodpecker: it ships from the laptop with those scripts.
 # Copy to the root of aestheticsdata/iknos. Runbook: docs/cutover/runbook.md.
