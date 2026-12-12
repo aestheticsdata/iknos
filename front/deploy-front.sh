@@ -26,7 +26,7 @@ FRONT_RELEASES_DIR="$WEB_ROOT/front-releases"
 # pruning it can never touch what is served. Nothing bounded it before TRE-149,
 # where Trekker's had reached 86 entries. This one is emptied by its own switch
 # and holds nothing between deploys; the bound is for the day that changes.
-KEEP_RELEASES="${KEEP_RELEASES:-5}"
+KEEP_RELEASES="${KEEP_RELEASES:-2}"
 
 # Deliberately NOT `public_html`, which is where the sibling front scripts put their app: that
 # directory holds the static mock, and nginx still serves `/` from it until the app chassis lands

@@ -87,6 +87,8 @@ workflows:
         health: { url: "http://127.0.0.1:6900/health" }
         layout:
           pm2: iknos-api
+          # The live release and one to roll back to (2026-12-12: ks-b's disk).
+          keep: 2
           zeus_ecosystem: /var/www/zeus/ecosystem.config.js
           zeus_env: /var/www/zeus/nest-api/.env
       - target: next-front
@@ -96,5 +98,6 @@ workflows:
         layout:
           live: front
           releases: front-releases
+          keep: 2
           zeus_ecosystem: /var/www/zeus/ecosystem.config.js
           zeus_env: /var/www/zeus/nest-api/.env
