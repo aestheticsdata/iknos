@@ -252,6 +252,28 @@ const SERVICES: {
     metricsUrl: "http://127.0.0.1:6100/api/metrics",
     healthUrl: "http://127.0.0.1:6100/api/health",
   },
+  /*
+   * Photophore (its PHO-32): the owner's job-search tracker, a Next front on 3034 and a Nest API on
+   * 8700, under pm2 since 2026-12-10. Both write ECS JSON, which the tailer already files under these
+   * two names; the rows give them a rail entry and a health probe. `photophore.conf` writes its own
+   * access log in the `main` format, which also carries the `/api/` and `/mcp` requests, so it sits on
+   * the front's row, as tessera's does. The API publishes no `/metrics`.
+   */
+  {
+    name: "photophore-front",
+    pm2Name: "photophore-front",
+    metricsUrl: null,
+    // The sign-in page: `/` redirects there, and it is what Operon's deploy probes.
+    healthUrl: "http://127.0.0.1:3034/connexion",
+    logGlob: "/var/log/nginx/photophore.access.log",
+  },
+  {
+    name: "photophore-nest-api",
+    pm2Name: "photophore-nest-api",
+    metricsUrl: null,
+    // Outside `/api`: nginx strips that prefix, the API itself serves `/health`.
+    healthUrl: "http://127.0.0.1:8700/health",
+  },
   // shatter.1991computer.com is the game, served from disk, and this API behind its `/api/`.
   {
     name: "shatter-api",
