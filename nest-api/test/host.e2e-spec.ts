@@ -32,10 +32,13 @@ beforeAll(async () => {
   cookie = await login(app);
 
   const at = (minute: number, second: number) => new Date(+windowStart + minute * 60_000 + second * 1000);
+  // Under this API's own label: the routes answer for one host, this one by default (IKN-122).
+  const host = parseEnv({ ...process.env }).hostLabel;
   await prisma.hostSample.createMany({
     data: [
       // Minute 1: two samples. CPU means to 30, memory to 50 %, disk peaks at 90 %.
       {
+        host,
         ts: at(1, 0),
         cpuPct: 20,
         load1: 1,
@@ -47,6 +50,7 @@ beforeAll(async () => {
         diskTotalBytes: 100n * GiB,
       },
       {
+        host,
         ts: at(1, 30),
         cpuPct: 40,
         load1: 2,
@@ -59,6 +63,7 @@ beforeAll(async () => {
       },
       // Minute 3: statfs refused — disk unknown, not zero.
       {
+        host,
         ts: at(3, 0),
         cpuPct: null,
         load1: 0.5,
@@ -71,6 +76,7 @@ beforeAll(async () => {
       },
       // And a fresh one, so `now` has something to read whether or not the sampler has run yet.
       {
+        host,
         ts: fresh,
         cpuPct: 5,
         load1: 0.1,
@@ -116,6 +122,17 @@ describe("GET /api/host/now", () => {
     expect(body.reading?.memory.totalBytes).toBeGreaterThan(0);
     expect(body.thresholds).toEqual({ warnPct: DISK_WARN_PCT, criticalPct: DISK_CRITICAL_PCT });
     expect(Object.values(HOST_LEVEL)).toContain(body.level);
+  });
+});
+
+describe("several hosts (IKN-122)", () => {
+  it("answers for the host named, and lists this one first", async () => {
+    const other = (await get(`${seriesUrl(windowStart, windowEnd)}&host=nowhere`).expect(200)).body as HostSeries;
+    expect(other.host).toBe("nowhere");
+    expect(other.sampled).toBe(false);
+
+    const { hosts } = (await get("/api/host/list").expect(200)).body as { hosts: string[] };
+    expect(hosts[0]).toBe(parseEnv({ ...process.env }).hostLabel);
   });
 });
 

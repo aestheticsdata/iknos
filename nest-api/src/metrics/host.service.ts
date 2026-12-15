@@ -17,18 +17,38 @@ import type { TimeWindow } from "./metric-samples";
  * is a few thousand rows on an index over `ts` — no rollups and no execution ceiling, unlike
  * `metric_sample`, which runs to millions of rows a day.
  */
+/** How far back a host counts as one of the fleet's (IKN-122). */
+const HOSTS_SEEN_MS = 24 * 60 * 60 * 1000;
+
 @Injectable()
 export class HostService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** The newest sample inside the freshness window — the same window the disk rule reads. */
-  async now(cores: number, now: Date = new Date()): Promise<HostReading | null> {
+  /**
+   * One host's newest sample inside the freshness window — the same window the disk rule reads.
+   * `fallbackCores` is for a row written before the sampler stored its machine's cores (IKN-122).
+   */
+  async now(host: string, fallbackCores: number, now: Date = new Date()): Promise<HostReading | null> {
     const row = await this.prisma.hostSample.findFirst({
-      where: { ts: { gte: new Date(+now - HOST_SAMPLE_FRESH_MS) } },
+      where: { host, ts: { gte: new Date(+now - HOST_SAMPLE_FRESH_MS) } },
       orderBy: { ts: "desc" },
     });
 
-    return row === null ? null : toReading(row as HostSampleRow, cores);
+    return row === null ? null : toReading(row as HostSampleRow, row.cores ?? fallbackCores);
+  }
+
+  /**
+   * Every host that sampled in the last day, the central one first then by name (IKN-122). A day,
+   * not the freshness window: a host whose sampler stopped must still show, grey, in the top bar.
+   */
+  async hosts(central: string, now: Date = new Date()): Promise<string[]> {
+    const rows = await this.prisma.hostSample.findMany({
+      where: { ts: { gte: new Date(+now - HOSTS_SEEN_MS) } },
+      distinct: ["host"],
+      select: { host: true },
+    });
+    const others = rows.map((r) => r.host).filter((h) => h !== central);
+    return [central, ...others.sort()];
   }
 
   /**
@@ -41,7 +61,7 @@ export class HostService {
    * critical line for one sample did touch it, and averaging it away would draw a calm line under
    * an alert that fired.
    */
-  async series(window: TimeWindow): Promise<HostSeriesPoints> {
+  async series(window: TimeWindow, host: string): Promise<HostSeriesPoints> {
     const { from, to } = window;
     const bucketMs = Math.max(chooseBucketMs(+from, +to), MIN_METRIC_BUCKET_MS);
     const buckets = Math.max(1, Math.ceil((+to - +from) / bucketMs));
@@ -55,7 +75,7 @@ export class HostService {
              CAST(MAX(disk_used_bytes / NULLIF(disk_total_bytes, 0)) * 100 AS DOUBLE) AS disk,
              CAST(AVG(load1) AS DOUBLE) AS \`load\`
         FROM host_sample
-       WHERE ts >= ${from} AND ts < ${to}
+       WHERE host = ${host} AND ts >= ${from} AND ts < ${to}
        GROUP BY bucket
        ORDER BY bucket`;
 

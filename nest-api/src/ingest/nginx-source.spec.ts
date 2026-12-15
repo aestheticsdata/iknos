@@ -84,4 +84,22 @@ describe("NginxSource", () => {
       expect(source.parse('garbage "pfa.1991computer.com"', SHARED_SERVICE)).toBeNull();
     });
   });
+
+  it("asks only for the sites registered on its own host (IKN-122)", async () => {
+    let where: unknown = null;
+    const prisma = {
+      service: {
+        findMany: async (args: { where: unknown }) => {
+          where = args.where;
+          return [];
+        },
+      },
+    } as unknown as PrismaService;
+
+    await new NginxSource(prisma, SHARED, "ks-5-canada").files();
+    expect(where).toMatchObject({ host: "ks-5-canada" });
+
+    await new NginxSource(prisma, SHARED).files();
+    expect(where).toMatchObject({ host: "ks-b" });
+  });
 });

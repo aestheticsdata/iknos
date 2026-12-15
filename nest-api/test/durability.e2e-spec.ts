@@ -59,7 +59,7 @@ describe("persistBatch", () => {
     );
 
     expect(await prisma.logEntry.count({ where: { service } })).toBe(250);
-    const offset = await prisma.ingestOffset.findUnique({ where: { filePath } });
+    const offset = await prisma.ingestOffset.findUnique({ where: { host_filePath: { host: "ks-b", filePath } } });
     expect(offset?.byteOffset).toBe(4096n);
   });
 
@@ -74,7 +74,7 @@ describe("persistBatch", () => {
     ).rejects.toThrow();
 
     expect(await prisma.logEntry.count({ where: { service } })).toBe(0);
-    expect(await prisma.ingestOffset.findUnique({ where: { filePath } })).toBeNull();
+    expect(await prisma.ingestOffset.findUnique({ where: { host_filePath: { host: "ks-b", filePath } } })).toBeNull();
   });
 
   it("clamps a hostile line instead of poisoning the batch", async () => {

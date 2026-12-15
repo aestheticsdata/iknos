@@ -14,9 +14,22 @@ import { TokenRegistry } from "@otlp/token-registry.service";
 import { RedisService } from "@redis/redis.service";
 import { Logger } from "nestjs-pino";
 import { AppModule } from "./app.module";
+import { CollectorAppModule } from "./collector-app.module";
+import { ROLE } from "./config/role";
 
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import type { Application } from "express";
+
+/**
+ * A collector host (IKN-122): its collector and `/health`, on the loopback port its deploy checks.
+ * No session, no CORS, no body parsers: it serves no other route.
+ */
+async function bootstrapCollector(port: number) {
+  const app = await NestFactory.create<NestExpressApplication>(CollectorAppModule, { bufferLogs: true });
+  app.useLogger(app.get(Logger));
+  app.enableShutdownHooks();
+  await app.listen(port, "127.0.0.1");
+}
 
 async function bootstrap() {
   // bufferLogs holds Nest's startup lines until the pino logger is attached, so the first thing
@@ -68,4 +81,5 @@ async function bootstrap() {
   await app.listen(port, "127.0.0.1");
 }
 
-void bootstrap();
+const env = parseEnv({ ...process.env });
+void (env.role === ROLE.collector ? bootstrapCollector(env.port) : bootstrap());

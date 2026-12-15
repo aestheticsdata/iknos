@@ -70,7 +70,43 @@ step of the first deploy, not a follow-up.
 One side effect worth knowing: Zeus rejects a deploy report from an unregistered app with a 400, so
 `deploy/deploy.sh` can report its deploys from the first run.
 
-## The machine
+## The machines (IKN-122, since 2026-12-15)
+
+Iknos reads the host it runs on, so since the fleet spans two servers it runs on both:
+
+| Host | Process | Port | Role |
+|---|---|---|---|
+| `ks-5-canada` (144.217.76.49) | `iknos-api`, `iknos-front` | 6900, 3006 | **central**: the API, the console, MySQL 8.4 and Redis, the partitions, alerts and purges, and the collector of ks-5 (Photophore, Tomos, itself) |
+| `ks-b` (51.75.118.52) | `iknos-collector`, `iknos-tunnel` | 6901 | **collector**: ks-b's pm2 and nginx logs, its scrapes and probes, its machine samples |
+
+`IKNOS_ROLE` picks the role, `IKNOS_HOST_LABEL` names the host; every `host_sample`,
+`process_sample` and `ingest_offset` row carries it, and `service.host` says which host's collector
+scrapes, probes and reads the nginx files of a service. A service moving host is an
+`UPDATE service SET host = …` (the seed sets new rows).
+
+The collector writes into ks-5's MySQL and publishes its committed lines on the Redis channel
+`iknos:log-relay`, which the central process puts on its live tail. Both go through `iknos-tunnel`,
+a pm2-run `ssh -N` from ks-b with the key `~/.ssh/iknos-tunnel`, which ks-5's `authorized_keys`
+restricts to forwarding 127.0.0.1:3306 and 127.0.0.1:6379 (`restrict,port-forwarding,permitopen=…`).
+ks-b sees them as 3307 and 6380. Template: `nest-api/ecosystem.collector.example.js`.
+
+Zeus stays on ks-b and reads `/api/sli` over the public URL (`ZEUS_IKNOS_SLI_URL`); the vhost lets
+ks-b's addresses through and nobody else. Deploy reports reach Zeus from ks-5 over its public ingest
+URL, with `ZEUS_DEPLOY_INGEST_URL` and `ZEUS_INGEST_TOKEN` in ks-5's ecosystem file.
+
+**Backups:** Zeus's `/backups` dumps ks-b's MySQL only, so Iknos's database is no longer in the
+nightly dumps — logs and metrics under a 14-day retention.
+
+### The move (2026-12-15)
+
+Certificate on ks-5 (`certbot certonly --webroot -w /var/www/letsencrypt`); MySQL 8.4 LTS from
+repo.mysql.com (`/etc/mysql/mysql.conf.d/zz-iknos.cnf`: loopback, 4G buffer pool, no binlog) and
+Redis from Debian; ks-b frozen (`pm2 stop`), `mysqldump --single-transaction` piped into ks-5 (every
+table's row count equal); the IKN-122 release migrated and started on ks-5; the vhost installed;
+ks-b's `iknos-api` and `iknos-front` replaced by the collector and the tunnel. The collector resumed
+from ks-b's stored offsets, so the lines written during the freeze were read, not lost.
+
+## The machine (until 2026-12-15)
 
 `ks-b` — `51.75.118.52`, reached as `ssh ks-b`. Runs every app in the fleet under pm2 behind one
 nginx. Iknos will eventually read its PM2 logs, which is why it lives on the same box rather than

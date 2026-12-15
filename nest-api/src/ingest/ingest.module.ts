@@ -1,13 +1,12 @@
 import { AuthModule } from "@auth/auth.module";
-import { parseEnv } from "@config/env.validation";
 import { PrismaService } from "@db/prisma.service";
 import { Module } from "@nestjs/common";
 import { LogBus } from "@stream/log-bus";
+import { LogRelaySubscriber } from "@stream/log-relay";
 import { HttpIngestController } from "./http-ingest.controller";
 import { HttpIngestService } from "./http-ingest.service";
 import { IngestService } from "./ingest.service";
-import { NginxSource } from "./nginx-source";
-import { Pm2Source } from "./pm2-source";
+import { buildIngestService } from "./ingest-factory";
 
 /**
  * The two ways a log line gets in, and the bus they both publish to.
@@ -34,18 +33,11 @@ import { Pm2Source } from "./pm2-source";
   providers: [
     LogBus,
     HttpIngestService,
+    // The other hosts' collectors' lines, onto the same bus (IKN-122).
+    LogRelaySubscriber,
     {
       provide: IngestService,
-      useFactory: (bus: LogBus, prisma: PrismaService) => {
-        const env = parseEnv({ ...process.env });
-        return new IngestService(
-          // PM2 first, so on a tick where the database is unreachable the source that does not
-          // need it has already run.
-          [new Pm2Source(env.pm2LogGlob), new NginxSource(prisma, env.nginxSharedLog)],
-          bus,
-          prisma,
-        );
-      },
+      useFactory: (bus: LogBus, prisma: PrismaService) => buildIngestService(bus, prisma),
       inject: [LogBus, PrismaService],
     },
   ],

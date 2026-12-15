@@ -5,6 +5,8 @@ import type { SignalPoint } from "@contracts/service-signals";
 /** One `host_sample` row as the `now` query returns it. Byte columns arrive as `bigint`. */
 export type HostSampleRow = {
   ts: Date;
+  /** The sampled machine's cores (IKN-122); `null` on rows written before it was stored. */
+  cores: number | null;
   cpuPct: number | null;
   load1: number;
   load5: number;

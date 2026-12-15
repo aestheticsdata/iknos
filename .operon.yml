@@ -9,7 +9,9 @@
 # Phase 1 (shadow): `dry_run: true` on both targets, and the scripts still ship. Phase 2: delete the
 # `dry_run` lines; keep both scripts as the fallback and the laptop path.
 #
-# The layout on ks-b, as the scripts left it, under /var/www/iknos:
+# Since IKN-122 (2026-12-15) the central Iknos is on ks-5-canada and ks-b runs a collector: see the
+# deploy targets below and DEPLOY.md "Several hosts". The layout, as the scripts left it on ks-b and
+# as it was copied to ks-5, under /var/www/iknos:
 # - API: live `nest-api/` (a folder, moved aside to `nest-api.bak/`), releases `nest-api-releases/`,
 #   ecosystem `/var/www/iknos/ecosystem.config.js` (chmod 600, the production environment), pm2
 #   `iknos-api` on 6900 — folio's layout but for the pm2 name.
@@ -81,23 +83,38 @@ workflows:
       - event: merge
         branch: main
     deploy:
+      # ks-5-canada since 2026-12-15 (IKN-122): the central Iknos, API and front, with its MySQL and
+      # Redis. Deploy reports reach Zeus over its public URL: ZEUS_DEPLOY_INGEST_URL and
+      # ZEUS_INGEST_TOKEN are in /var/www/iknos/ecosystem.config.js on ks-5, which both targets read
+      # by default (no zeus_ecosystem/zeus_env: /var/www/zeus is on ks-b).
       - target: nest-api
         app: iknos
+        host: ks-5-canada
         path: [nest-api/**, .operon.yml]
         health: { url: "http://127.0.0.1:6900/health" }
         layout:
           pm2: iknos-api
           # The live release and one to roll back to (2026-12-12: ks-b's disk).
           keep: 2
-          zeus_ecosystem: /var/www/zeus/ecosystem.config.js
-          zeus_env: /var/www/zeus/nest-api/.env
       - target: next-front
         app: iknos
+        host: ks-5-canada
         path: [front/**, .operon.yml]
         health: { path: /login/ }
         layout:
           live: front
           releases: front-releases
           keep: 2
-          zeus_ecosystem: /var/www/zeus/ecosystem.config.js
-          zeus_env: /var/www/zeus/nest-api/.env
+      # ks-b's collector (IKN-122): the same build with IKNOS_ROLE=collector, writing into ks-5's
+      # MySQL and Redis through the `iknos-tunnel` pm2 process. It migrates nothing: the central
+      # target does. Its ecosystem file on ks-b declares `iknos-collector`, on 6901 (loopback only).
+      - target: nest-api
+        app: iknos-collector
+        path: [nest-api/**, .operon.yml]
+        health: { url: "http://127.0.0.1:6901/health" }
+        layout:
+          root: /var/www/iknos
+          pm2: iknos-collector
+          migrate: false
+          rollback_file: rollback-collector.sh
+          keep: 2

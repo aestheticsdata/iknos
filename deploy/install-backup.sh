@@ -2,16 +2,16 @@
 # Installs Iknos's 3-hourly database backup, from the laptop. Idempotent: run it again after
 # changing deploy/backup-db.sh. Tessera's installer (TES-23) is the pattern.
 #
-#   1. copies backup-db.sh to ks-b
-#   2. gives ks-b its own key for Iknos's backups (never a copy of another app's), and authorises
+#   1. copies backup-db.sh to the host (ks-5-canada since IKN-122; REMOTE_USER_HOST)
+#   2. gives the host its own key for Iknos's backups (never a copy of another app's), and authorises
 #      it on memosyne behind a forced command: that key can write iknosbackupdb/iknosdump.sql.gz
 #      and nothing else — no shell, no forwarding, no other path
-#   3. installs a systemd timer on ks-b (every 3 hours at :45 UTC, clear of the other apps' dumps
+#   3. installs a systemd timer on the host (every 3 hours at :45 UTC, clear of the other apps' dumps
 #      at :00, :15 and :30)
 #   4. runs one backup now, so the first report does not wait three hours
 set -Eeuo pipefail
 
-REMOTE_USER_HOST="${REMOTE_USER_HOST:-debian@ks-b}"
+REMOTE_USER_HOST="${REMOTE_USER_HOST:-debian@ks-5-canada}"
 MEMOSYNE_SSH="${MEMOSYNE_SSH:-memosyne}"
 REPO_DIR="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 SCRIPT_REMOTE="/var/www/iknos/backup-db.sh"
@@ -22,7 +22,7 @@ FORCED='mkdir -p iknosbackupdb && cat > iknosbackupdb/.iknosdump.part && mv ikno
 
 log() { echo "[$(date +'%Y-%m-%d %H:%M:%S')] $*"; }
 
-log "➡️  backup-db.sh to ks-b"
+log "➡️  backup-db.sh to the host"
 scp -q "$REPO_DIR/deploy/backup-db.sh" "$REMOTE_USER_HOST:$SCRIPT_REMOTE"
 ssh "$REMOTE_USER_HOST" "chmod 755 '$SCRIPT_REMOTE'"
 
@@ -45,12 +45,12 @@ printf 'restrict,command="%s" %s\n' "$FORCED" "$PUB" >> ~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
 EOF
 
-log "➡️  memosyne's host key on ks-b"
+log "➡️  memosyne's host key on the host"
 ssh "$REMOTE_USER_HOST" 'ssh-keygen -F 146.59.197.167 >/dev/null || ssh-keyscan -t ed25519 146.59.197.167 2>/dev/null >> ~/.ssh/known_hosts'
 
 # ks-b has no cron daemon: a systemd timer, run as debian. Persistent=true runs a slot missed while
 # the machine was down at the next boot.
-log "➡️  systemd timer on ks-b"
+log "➡️  systemd timer on the host"
 ssh "$REMOTE_USER_HOST" "SCRIPT=$(printf %q "$SCRIPT_REMOTE") LOG=$(printf %q "$LOG_REMOTE") bash -s" << 'EOF'
 set -Eeuo pipefail
 mkdir -p "$(dirname "$LOG")"

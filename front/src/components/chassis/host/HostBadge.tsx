@@ -15,6 +15,7 @@ import { useState } from "react";
 import { HostPanel } from "./HostPanel";
 
 import type { Tone } from "@components/ui/surface";
+import type { HostBadgeProps } from "./interfaces/hostBadgeTypes";
 
 /** The chip's border and ink per tone. Quiet until a line is crossed — see `BADGE_TONE`. */
 const BADGE_CLASS: Record<Tone, string> = {
@@ -42,14 +43,14 @@ const BADGE_CLASS: Record<Tone, string> = {
  * `esc` puts you back on exactly the view you left — the range, the selection and the scroll are
  * all untouched, because nothing underneath was navigated away from.
  */
-export const HostBadge = () => {
+export const HostBadge = ({ host }: HostBadgeProps) => {
   const [open, setOpen] = useState(false);
   const [range] = useTimeRange();
   const { tz } = useZone();
-  const now = useHostNow();
-  const series = useHostSeries(range, open);
+  const now = useHostNow(host);
+  const series = useHostSeries(range, open, host);
 
-  const label = now.data?.host ?? HOST_TEXT.pendingLabel;
+  const label = now.data?.host ?? host;
   const level = now.data?.level ?? HOST_LEVEL.unknown;
   const sampledAt = now.data?.reading?.sampledAt ?? null;
 

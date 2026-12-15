@@ -9,7 +9,7 @@ import { useZone } from "@lib/zoneState";
 import { CHASSIS_TEXT } from "@text/chassis";
 import { useEffect, useState } from "react";
 import { CollectorPill } from "./CollectorPill";
-import { HostBadge } from "./host/HostBadge";
+import { HostBadges } from "./host/HostBadges";
 import { ThemeToggle } from "./ThemeToggle";
 import { ZoneToggle } from "./ZoneToggle";
 
@@ -33,7 +33,7 @@ export const TopBar = () => {
     >
       <span className="text-ui font-bold tracking-chrome text-chassis-text">IKNOS</span>
 
-      <HostBadge />
+      <HostBadges />
 
       <nav
         aria-label={CHASSIS_TEXT.breadcrumbLabel}

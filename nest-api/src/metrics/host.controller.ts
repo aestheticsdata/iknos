@@ -4,10 +4,10 @@ import { HOST_LABEL } from "@config/host-label";
 import { parseWindow } from "@logs/log-query";
 import { Controller, Get, Inject, Query } from "@nestjs/common";
 import { HostService } from "./host.service";
+import { HostNowQueryDto, HostSeriesQueryDto } from "./host-query.dto";
 import { overallLevel } from "./host-series";
-import { SignalsQueryDto } from "./service-view.controller";
 
-import type { HostNow, HostSeries, HostThresholds } from "@contracts/host";
+import type { HostList, HostNow, HostSeries, HostThresholds } from "@contracts/host";
 
 /** The disk rule's two lines, as every host response carries them. */
 const DISK_THRESHOLDS: HostThresholds = { warnPct: DISK_WARN_PCT, criticalPct: DISK_CRITICAL_PCT };
@@ -26,14 +26,24 @@ export class HostController {
     @Inject(HOST_LABEL) private readonly label: string,
   ) {}
 
-  /** The badge's poll: the newest sample and its level. One indexed row. */
+  /** The hosts the top bar shows a badge for, this one first (IKN-122). */
+  @Get("list")
+  async list(): Promise<HostList> {
+    return { hosts: await this.host.hosts(this.label) };
+  }
+
+  /**
+   * A badge's poll: the newest sample and its level. One indexed row. `?host=` names the machine
+   * (IKN-122); absent, it is the one this API runs on.
+   */
   @Get("now")
-  async now(): Promise<HostNow> {
+  async now(@Query() query: HostNowQueryDto): Promise<HostNow> {
+    const host = query.host ?? this.label;
     const startedAt = performance.now();
-    const reading = await this.host.now(availableParallelism());
+    const reading = await this.host.now(host, availableParallelism());
 
     return {
-      host: this.label,
+      host,
       reading,
       level: overallLevel(reading),
       thresholds: DISK_THRESHOLDS,
@@ -44,13 +54,14 @@ export class HostController {
 
   /** CPU, memory, disk and load over the range the top bar is showing. */
   @Get("series")
-  async series(@Query() query: SignalsQueryDto): Promise<HostSeries> {
+  async series(@Query() query: HostSeriesQueryDto): Promise<HostSeries> {
+    const host = query.host ?? this.label;
     const { from, to } = parseWindow(query);
     const startedAt = performance.now();
-    const points = await this.host.series({ from, to });
+    const points = await this.host.series({ from, to }, host);
 
     return {
-      host: this.label,
+      host,
       from: from.toISOString(),
       to: to.toISOString(),
       ...points,

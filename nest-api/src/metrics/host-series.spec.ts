@@ -17,6 +17,7 @@ const GiB = 1024n ** 3n;
 
 const sample = (over: Partial<HostSampleRow> = {}): HostSampleRow => ({
   ts: new Date("2026-10-09T12:00:00.000Z"),
+  cores: 8,
   cpuPct: 12.345,
   load1: 0.4567,
   load5: 0.3,
