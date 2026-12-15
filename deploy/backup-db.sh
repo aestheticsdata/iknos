@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Iknos's database backup, every 3 hours. Runs ON ks-b from the iknos-backup systemd timer
+# Iknos's database backup, every 3 hours. Runs ON ks-5-canada (ks-b until IKN-122, 2026-12-15) from
+# the iknos-backup systemd timer
 # (installed by deploy/install-backup.sh), never from the laptop. It is a timer rather than a
 # `@Cron` in the API because ks-b stops the pm2 fleet overnight, and a dump that only runs while
 # the API is up would miss every night.
@@ -25,9 +26,11 @@ KEEP=56
 MEMOSYNE="debian@146.59.197.167"
 KEY="$HOME/.ssh/iknos_backup_id_ed25519"
 ECO="/var/www/iknos/ecosystem.config.js"
-# The ingest token is Zeus's, read where deploy-api.sh reads it: it never lands in this repo.
-ZEUS_ECO="/var/www/zeus/ecosystem.config.js"
-CRON_INGEST_URL="http://127.0.0.1:6600/api/cron-runs"
+# The ingest token is Zeus's, in Iknos's own ecosystem file since IKN-122 (Operon's deploy reports
+# read it there too): it never lands in this repo. Zeus stays on ks-b, so its public URL, which lets
+# ks-5-canada through (ZEU-141).
+ZEUS_ECO="$ECO"
+CRON_INGEST_URL="https://zeus.1991computer.com/api/cron-runs"
 # Keep in step with MANAGED_TABLES.
 TELEMETRY=(log_entry metric_sample health_check host_sample process_sample issue_event alert_state_change metric_rollup)
 
@@ -72,7 +75,7 @@ rm -f "$file.err"
 chmod 600 "$file"
 bytes=$(stat -c %s "$file")
 
-# Retention on ks-b only; nothing here ever deletes on memosyne.
+# Retention on this host only; nothing here ever deletes on memosyne.
 find "$LOCAL_DIR" -maxdepth 1 -name 'iknos-*.sql.gz' -printf '%f\n' | sort -r | tail -n +"$((KEEP + 1))" |
   while IFS= read -r old; do rm -f "$LOCAL_DIR/$old"; done
 
