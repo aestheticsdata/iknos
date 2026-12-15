@@ -1,8 +1,10 @@
 import { hostname } from "node:os";
 import { plainToInstance } from "class-transformer";
 import { IsIn, IsInt, IsOptional, IsString, Max, Min, MinLength, validateSync } from "class-validator";
+import { ROLE } from "./role";
 
 import type { ValidationError } from "class-validator";
+import type { Role } from "./interfaces/role-types";
 
 /** IKN-63 — see `IKNOS_SCRAPE_INTERVAL_SECONDS` below. Was a hard-coded 15 until then. */
 export const DEFAULT_SCRAPE_INTERVAL_SECONDS = 30;
@@ -175,6 +177,14 @@ class EnvironmentVariables {
   IKNOS_HOST_LABEL?: string;
 
   /**
+   * IKN-122. `central` (the default) or `collector` — see `role.ts`. A collector's
+   * `IKNOS_HOST_LABEL` is what its rows are tagged with, so it must be set there.
+   */
+  @IsOptional()
+  @IsIn(Object.values(ROLE), { message: `IKNOS_ROLE must be one of ${Object.values(ROLE).join(", ")}` })
+  IKNOS_ROLE?: Role;
+
+  /**
    * nginx's shared access log, which every vhost without a file of its own writes to (IKN-84).
    * Unset means ks-b's path; blank means there is none to read.
    */
@@ -265,6 +275,8 @@ export type Config = {
   sliToken: string | null;
   /** IKN-65. `IKNOS_HOST_LABEL`, else the machine's own hostname — never empty. */
   hostLabel: string;
+  /** IKN-122. `central` unless `IKNOS_ROLE` says otherwise. */
+  role: Role;
   /** IKN-84. `null` when set blank — no shared access log on this machine. */
   nginxSharedLog: string | null;
   /** IKN-87. Requests per minute per OTLP token. */
@@ -328,6 +340,7 @@ export function parseEnv(source: Record<string, unknown>): Config {
     sliToken: parsed.IKNOS_SLI_TOKEN ?? null,
     // `||`, not `??`: a label set to blank is a mistake in a config file, not a request for no name.
     hostLabel: parsed.IKNOS_HOST_LABEL?.trim() || hostname(),
+    role: parsed.IKNOS_ROLE ?? ROLE.central,
     nginxSharedLog: sharedLog(parsed.IKNOS_NGINX_SHARED_LOG),
     otlpTokenRatePerMinute: parsed.IKNOS_OTLP_TOKEN_RATE_PER_MINUTE ?? DEFAULT_OTLP_TOKEN_RATE_PER_MINUTE,
     otlpIpRatePerMinute: parsed.IKNOS_OTLP_IP_RATE_PER_MINUTE ?? DEFAULT_OTLP_IP_RATE_PER_MINUTE,

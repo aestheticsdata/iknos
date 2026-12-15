@@ -1,4 +1,5 @@
 import { INGEST_SKIP_MARKER } from "@common/logger";
+import { DEFAULT_HOST } from "@config/role";
 import { RateWindow } from "./rate-window";
 
 import type { PrismaService } from "@db/prisma.service";
@@ -14,7 +15,8 @@ export const FLUSH_INTERVAL_MS = 500;
  */
 export const MAX_QUEUED_RECORDS = 20_000;
 
-export type OffsetRow = { filePath: string; dev: bigint; inode: bigint; byteOffset: bigint };
+/** `host` is the collector's label (IKN-122); absent, the offset is `DEFAULT_HOST`'s. */
+export type OffsetRow = { filePath: string; dev: bigint; inode: bigint; byteOffset: bigint; host?: string };
 
 /**
  * What the tailer hands over: records, the offset that accounts for exactly them, and the number
@@ -86,13 +88,14 @@ export async function persistBatch(db: PrismaService, records: LogRecord[], offs
 
   await db.$transaction([
     db.logEntry.createMany({ data: records.map(toRow) }),
-    ...offsets.map((o) =>
-      db.ingestOffset.upsert({
-        where: { filePath: o.filePath },
-        create: o,
+    ...offsets.map((o) => {
+      const host = o.host ?? DEFAULT_HOST;
+      return db.ingestOffset.upsert({
+        where: { host_filePath: { host, filePath: o.filePath } },
+        create: { host, filePath: o.filePath, dev: o.dev, inode: o.inode, byteOffset: o.byteOffset },
         update: { dev: o.dev, inode: o.inode, byteOffset: o.byteOffset },
-      }),
-    ),
+      });
+    }),
   ]);
 }
 

@@ -1,13 +1,13 @@
 import { logger } from "@common/logger";
 import { PrismaService } from "@db/prisma.service";
 import { Injectable } from "@nestjs/common";
-import { LogBus } from "@stream/log-bus";
 import { Tailer } from "./tailer";
 import { FLUSH_INTERVAL_MS, persistBatch, Writer } from "./writer";
 
 import type { OnApplicationBootstrap, OnApplicationShutdown } from "@nestjs/common";
+import type { CollectorSpec } from "./interfaces/ingest-types";
 import type { RateSnapshot } from "./rate-window";
-import type { Source } from "./source";
+import type { RecordSink } from "./writer";
 
 const POLL_INTERVAL_MS = 1000;
 
@@ -46,22 +46,38 @@ export class IngestService implements OnApplicationBootstrap, OnApplicationShutd
   private polling = false;
   private readonly offsets = new Map<string, bigint>();
 
+  /**
+   * `bus` is the live tail's `LogBus` on the central host, and on a collector the Redis relay that
+   * carries its lines to it (IKN-122).
+   */
   constructor(
-    private readonly sources: Source[],
-    private readonly bus: LogBus,
+    private readonly collector: CollectorSpec,
+    private readonly bus: RecordSink,
     private readonly prisma: PrismaService,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    this.writer = new Writer({ persist: (records, offsets) => persistBatch(this.prisma, records, offsets) }, this.bus);
-    this.tailer = new Tailer(this.sources, (chunk) => {
+    const { host, sources } = this.collector;
+    this.writer = new Writer(
+      {
+        persist: (records, offsets) =>
+          persistBatch(
+            this.prisma,
+            records,
+            offsets.map((o) => ({ ...o, host })),
+          ),
+      },
+      this.bus,
+    );
+    this.tailer = new Tailer(sources, (chunk) => {
       this.writer.submit(chunk);
       this.offsets.set(chunk.offset.filePath, chunk.offset.byteOffset);
     });
 
     // The stored positions are the other half of no-loss-no-duplicate: whatever the last
     // committed transaction accounted for is where reading resumes.
-    const stored = await this.prisma.ingestOffset.findMany();
+    // Only this host's files: another host may have a file at the same path (IKN-122).
+    const stored = await this.prisma.ingestOffset.findMany({ where: { host } });
     this.tailer.hydrate(stored);
     for (const o of stored) this.offsets.set(o.filePath, o.byteOffset);
 

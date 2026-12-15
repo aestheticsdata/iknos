@@ -88,7 +88,17 @@ const prodConfig = {
   // The name the host badge shows, and the scope the disk alert opens under (IKN-65). Optional —
   // the machine's own hostname when unset — and set here because the box is called ks-b by the
   // people reading the badge, whatever `hostname` happens to print.
-  IKNOS_HOST_LABEL: "ks-b",
+  IKNOS_HOST_LABEL: "ks-5-canada",
+
+  // IKN-122. `central` (this file, on ks-5-canada) or `collector` (ecosystem.collector.example.js,
+  // on ks-b). Every row a host's collector writes carries its IKNOS_HOST_LABEL.
+  IKNOS_ROLE: "central",
+
+  // Deploy reports to Zeus, read by Operon's deploy from this file (IKN-122): Zeus is on ks-b, so
+  // its public URL, which lets ks-5-canada through (ZEU-141). The token is Zeus's own
+  // ZEUS_INGEST_TOKEN. Not read by the API.
+  ZEUS_DEPLOY_INGEST_URL: "https://zeus.1991computer.com/api/deploy-reports",
+  ZEUS_INGEST_TOKEN: "CHANGE-ME",
 
   // OTLP trace ingestion (IKN-87) — both optional, shown at their defaults. Requests a minute per
   // write token, and per client address whatever token it presents. The tokens themselves are

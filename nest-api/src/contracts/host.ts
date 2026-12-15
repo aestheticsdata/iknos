@@ -100,3 +100,6 @@ export type HostSeries = {
   thresholds: HostThresholds;
   meta: Meta;
 };
+
+/** The machines Iknos has samples from, the one it runs on first (IKN-122). */
+export type HostList = { hosts: string[] };

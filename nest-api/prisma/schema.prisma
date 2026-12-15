@@ -40,6 +40,10 @@ model Service {
   /// is how a site without an access log of its own still reaches Traffic.
   hosts String? @db.VarChar(255)
 
+  /// The machine the service runs on, as its collector's `IKNOS_HOST_LABEL` names it (IKN-122). Each
+  /// host's collector scrapes, probes and reads the nginx files of its own rows only.
+  host String @default("ks-b") @db.VarChar(64)
+
   enabled   Boolean  @default(true)
   createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
 
@@ -84,7 +88,9 @@ model AppUser {
 /// Where the tailer got to in each file. `(dev, inode)` is how rotation is detected: a new
 /// inode means the file was replaced and reading restarts at zero.
 model IngestOffset {
-  filePath String @id @map("file_path") @db.VarChar(512)
+  /// The collector that reads the file (IKN-122): two hosts have files at the same path.
+  host     String @default("ks-b") @db.VarChar(64)
+  filePath String @map("file_path") @db.VarChar(512)
 
   dev   BigInt @db.UnsignedBigInt
   inode BigInt @db.UnsignedBigInt
@@ -94,6 +100,7 @@ model IngestOffset {
 
   updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(3)
 
+  @@id([host, filePath])
   @@map("ingest_offset")
 }
 
@@ -225,6 +232,10 @@ model HostSample {
   id BigInt   @default(autoincrement()) @db.UnsignedBigInt
   ts DateTime @db.DateTime(3)
 
+  /// The machine sampled (IKN-122). `cores` travels with it: the reader runs on another host.
+  host  String @default("ks-b") @db.VarChar(64)
+  cores Int?
+
   cpuPct Float? @map("cpu_pct")
   load1  Float
   load5  Float
@@ -238,6 +249,7 @@ model HostSample {
 
   @@id([id, ts])
   @@index([ts])
+  @@index([host, ts])
   @@map("host_sample")
 }
 
@@ -247,6 +259,9 @@ model HostSample {
 model ProcessSample {
   id BigInt   @default(autoincrement()) @db.UnsignedBigInt
   ts DateTime @db.DateTime(3)
+
+  /// The machine whose pm2 answered (IKN-122).
+  host String @default("ks-b") @db.VarChar(64)
 
   pm2Name String @map("pm2_name") @db.VarChar(64)
   pm2Id   Int?   @map("pm2_id")

@@ -87,6 +87,9 @@ const prisma = new PrismaClient({
  * Alphabetical, which is also the order `/api/services` returns and therefore the order of the
  * rail — a list this long is scanned, not read.
  */
+/** ks-5-canada since 2026-12-15: Photophore (PHO-160), Tomos (TOM-122), Iknos itself (IKN-122). */
+const KS_5 = "ks-5-canada";
+
 const SERVICES: {
   name: string;
   pm2Name: string;
@@ -102,6 +105,11 @@ const SERVICES: {
    * under the row. A new site reaches Traffic with this one field and nothing in its own project.
    */
   hosts?: string;
+  /**
+   * The machine it runs on, as that host's collector names itself (IKN-122). Absent: ks-b. Each
+   * host's collector scrapes, probes and reads the nginx files of its own rows only.
+   */
+  host?: string;
 }[] = [
   { name: "1991chat-backend", pm2Name: "1991chat-backend", metricsUrl: null, healthUrl: null },
   {
@@ -201,6 +209,7 @@ const SERVICES: {
   {
     name: "iknos-api",
     pm2Name: "iknos-api",
+    host: KS_5,
     metricsUrl: null,
     // Outside /api, unlike PFA — the vhost routes /health straight to the Nest port, and this
     // is the URL Zeus's registry probes too.
@@ -209,6 +218,7 @@ const SERVICES: {
   {
     name: "iknos-front",
     pm2Name: "iknos-front",
+    host: KS_5,
     metricsUrl: null,
     healthUrl: "http://127.0.0.1:3006/",
     // `deploy/nginx/iknos.conf` writes its own file, so it never reaches the shared one.
@@ -262,6 +272,7 @@ const SERVICES: {
   {
     name: "photophore-front",
     pm2Name: "photophore-front",
+    host: KS_5,
     metricsUrl: null,
     // The sign-in page: `/` redirects there, and it is what Operon's deploy probes.
     healthUrl: "http://127.0.0.1:3034/connexion",
@@ -270,6 +281,7 @@ const SERVICES: {
   {
     name: "photophore-nest-api",
     pm2Name: "photophore-nest-api",
+    host: KS_5,
     metricsUrl: null,
     // Outside `/api`: nginx strips that prefix, the API itself serves `/health`.
     healthUrl: "http://127.0.0.1:8700/health",
@@ -377,6 +389,7 @@ const SERVICES: {
   {
     name: "tomos-front",
     pm2Name: "tomos-front",
+    host: KS_5,
     metricsUrl: null,
     healthUrl: "http://127.0.0.1:3020/",
     logGlob: "/var/log/nginx/tomos.access.log",
@@ -384,6 +397,7 @@ const SERVICES: {
   {
     name: "tomos-nest-api",
     pm2Name: "tomos-nest-api",
+    host: KS_5,
     metricsUrl: "http://127.0.0.1:7800/api/metrics",
     healthUrl: "http://127.0.0.1:7800/api/health",
   },

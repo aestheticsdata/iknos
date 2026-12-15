@@ -41,6 +41,7 @@ const makeIo = (overrides: Partial<ScrapeIo> = {}): ScrapeIo => ({
   fetchHealth: vi.fn().mockImplementation(() => Promise.resolve({ status: 200, body: stream('{"status":"ok"}') })),
   readProcStat: () => Promise.resolve(null),
   cpus: () => [{ times: { user: 100, nice: 0, sys: 50, idle: 800, irq: 10 } }] as never,
+  cores: () => 8,
   loadavg: () => [0.5, 0.4, 0.3],
   freemem: () => 4_000_000_000,
   totalmem: () => 16_000_000_000,
@@ -177,5 +178,44 @@ describe("ScrapeService.sampleTick", () => {
 
     expect(prisma.processSample.createMany).toHaveBeenCalledTimes(1);
     expect(prisma.processSample.createMany.mock.calls[0][0].data).toHaveLength(2);
+  });
+});
+
+describe("ScrapeService on one host of several (IKN-122)", () => {
+  const settings = { scrapeIntervalMs: 30_000, host: "ks-5-canada" };
+
+  it("scrapes and probes only the services registered on its own host", async () => {
+    const prisma = makePrisma([]);
+    const service = new ScrapeService(prisma, makeIo(), settings);
+
+    await service.scrapeTick();
+    await service.probeTick();
+
+    for (const call of prisma.service.findMany.mock.calls) {
+      expect(call[0].where.host).toBe("ks-5-canada");
+    }
+    expect(prisma.service.findMany).toHaveBeenCalledTimes(2);
+  });
+
+  it("tags its host and process samples with its host, and the host sample with its cores", async () => {
+    const prisma = makePrisma([]);
+    const jlist = () =>
+      Promise.resolve(
+        JSON.stringify([
+          { name: "tomos-front", pm_id: 5, monit: { cpu: 0, memory: 1 }, pm2_env: { status: "online" } },
+        ]),
+      );
+    const service = new ScrapeService(prisma, makeIo({ jlist }), settings);
+
+    await service.sampleTick();
+
+    expect(prisma.hostSample.create.mock.calls[0][0].data).toMatchObject({ host: "ks-5-canada", cores: 8 });
+    expect(prisma.processSample.createMany.mock.calls[0][0].data[0]).toMatchObject({ host: "ks-5-canada" });
+  });
+
+  it("is ks-b's when no host is given — every row before IKN-122 was", async () => {
+    const prisma = makePrisma([]);
+    await new ScrapeService(prisma, makeIo()).sampleTick();
+    expect(prisma.hostSample.create.mock.calls[0][0].data.host).toBe("ks-b");
   });
 });

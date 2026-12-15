@@ -15,8 +15,13 @@ import { defaultScrapeIo, ScrapeService } from "./scrape.service";
   providers: [
     {
       provide: ScrapeService,
-      useFactory: (prisma: PrismaService) =>
-        new ScrapeService(prisma, defaultScrapeIo(), parseEnv({ ...process.env }).scrapeIntervalMs),
+      useFactory: (prisma: PrismaService) => {
+        const env = parseEnv({ ...process.env });
+        return new ScrapeService(prisma, defaultScrapeIo(), {
+          scrapeIntervalMs: env.scrapeIntervalMs,
+          host: env.hostLabel,
+        });
+      },
       inject: [PrismaService],
     },
   ],

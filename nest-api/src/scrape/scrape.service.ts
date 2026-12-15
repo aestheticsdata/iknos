@@ -4,6 +4,7 @@ import os from "node:os";
 import { promisify } from "node:util";
 import { logger } from "@common/logger";
 import { DEFAULT_SCRAPE_INTERVAL_SECONDS } from "@config/env.validation";
+import { DEFAULT_HOST } from "@config/role";
 import { PrismaService } from "@db/prisma.service";
 import { Injectable } from "@nestjs/common";
 import { type CpuTimes, cpuPctBetween, cpuTimesFromOs, diskUsage, parseProcStat } from "./host-stats";
@@ -15,6 +16,7 @@ import { scrapeTarget } from "./scrape-target";
 import type { Prisma } from "@generated/prisma/client";
 import type { OnApplicationBootstrap, OnApplicationShutdown } from "@nestjs/common";
 import type { StatfsReading } from "./interfaces/host-stats-types";
+import type { ScrapeSettings } from "./interfaces/scrape-types";
 import type { ProbeFetch } from "./probe-health";
 import type { FetchLike } from "./scrape-target";
 
@@ -34,6 +36,8 @@ export type ScrapeIo = {
   fetchHealth: ProbeFetch;
   readProcStat: () => Promise<string | null>;
   cpus: () => os.CpuInfo[];
+  /** Logical cores, stored with each host sample: the reader may run on another machine (IKN-122). */
+  cores: () => number;
   loadavg: () => number[];
   freemem: () => number;
   totalmem: () => number;
@@ -47,6 +51,7 @@ export function defaultScrapeIo(): ScrapeIo {
     fetchHealth: fetch,
     readProcStat: () => readFile("/proc/stat", "utf8").catch(() => null),
     cpus: () => os.cpus(),
+    cores: () => os.availableParallelism(),
     loadavg: () => os.loadavg(),
     freemem: () => os.freemem(),
     totalmem: () => os.totalmem(),
@@ -96,13 +101,20 @@ export class ScrapeService implements OnApplicationBootstrap, OnApplicationShutd
   constructor(
     private readonly prisma: PrismaService,
     private readonly io: ScrapeIo,
-    /** `IKNOS_SCRAPE_INTERVAL_SECONDS`, in ms (IKN-63). The probe and sample cadences are not it. */
-    private readonly scrapeIntervalMs: number = DEFAULT_SCRAPE_INTERVAL_SECONDS * 1000,
+    /**
+     * `IKNOS_SCRAPE_INTERVAL_SECONDS` in ms (IKN-63; the probe and sample cadences are not it), and
+     * the host this collector runs on: it scrapes and probes that host's services only, whose URLs
+     * are on its loopback, and tags its samples with it (IKN-122).
+     */
+    private readonly settings: ScrapeSettings = {
+      scrapeIntervalMs: DEFAULT_SCRAPE_INTERVAL_SECONDS * 1000,
+      host: DEFAULT_HOST,
+    },
   ) {}
 
   onApplicationBootstrap(): void {
     this.timers.push(
-      setInterval(() => void this.scrapeTick(), this.scrapeIntervalMs),
+      setInterval(() => void this.scrapeTick(), this.settings.scrapeIntervalMs),
       setInterval(() => void this.probeTick(), PROBE_INTERVAL_MS),
       setInterval(() => void this.sampleTick(), SAMPLE_INTERVAL_MS),
     );
@@ -119,7 +131,7 @@ export class ScrapeService implements OnApplicationBootstrap, OnApplicationShutd
     this.scraping = true;
     try {
       const services = await this.prisma.service.findMany({
-        where: { enabled: true, metricsUrl: { not: null } },
+        where: { enabled: true, host: this.settings.host, metricsUrl: { not: null } },
         select: { name: true, metricsUrl: true },
       });
 
@@ -150,7 +162,7 @@ export class ScrapeService implements OnApplicationBootstrap, OnApplicationShutd
     this.probing = true;
     try {
       const services = await this.prisma.service.findMany({
-        where: { enabled: true, healthUrl: { not: null } },
+        where: { enabled: true, host: this.settings.host, healthUrl: { not: null } },
         select: { name: true, healthUrl: true },
       });
 
@@ -207,6 +219,8 @@ export class ScrapeService implements OnApplicationBootstrap, OnApplicationShutd
     await this.prisma.hostSample.create({
       data: {
         ts: new Date(),
+        host: this.settings.host,
+        cores: this.io.cores(),
         cpuPct,
         load1,
         load5,
@@ -243,6 +257,7 @@ export class ScrapeService implements OnApplicationBootstrap, OnApplicationShutd
     await this.prisma.processSample.createMany({
       data: readings.map((r) => ({
         ts,
+        host: this.settings.host,
         pm2Name: r.pm2Name,
         pm2Id: r.pm2Id,
         status: r.status,

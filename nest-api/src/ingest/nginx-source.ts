@@ -1,3 +1,4 @@
+import { DEFAULT_HOST } from "@config/role";
 import { SITE_WHERE } from "@traffic/sites";
 import { parseCombined, trailingHost } from "./nginx-parser";
 
@@ -34,10 +35,14 @@ export class NginxSource implements Source {
   /** Host to service, rebuilt with the file list on every tick so a new row is read at once. */
   private sites = new Map<string, string>();
 
-  /** `sharedLog` is `null` where there is no shared file to read — a laptop, the test suite. */
+  /**
+   * `sharedLog` is `null` where there is no shared file to read — a laptop, the test suite. `host`
+   * is this collector's label: only the sites registered on this machine are read here (IKN-122).
+   */
   constructor(
     private readonly prisma: PrismaService,
     private readonly sharedLog: string | null,
+    private readonly host: string = DEFAULT_HOST,
   ) {}
 
   /**
@@ -51,7 +56,7 @@ export class NginxSource implements Source {
    */
   async files(): Promise<SourceFile[]> {
     const rows = await this.prisma.service.findMany({
-      where: { enabled: true, ...SITE_WHERE },
+      where: { enabled: true, host: this.host, ...SITE_WHERE },
       orderBy: { name: "asc" },
       select: { name: true, logGlob: true, hosts: true },
     });
