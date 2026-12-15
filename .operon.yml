@@ -117,7 +117,9 @@ workflows:
           root: /var/www/iknos
           pm2: iknos-collector
           migrate: false
-          rollback_file: rollback-collector.sh
+          # Zeus accepts only rollback-api.sh / rollback-front.sh as a report's rollback script, and
+          # ks-b's /var/www/iknos no longer holds the central API's: the name is free here.
+          rollback_file: rollback-api.sh
           keep: 2
           # Zeus runs on ks-b: its own files hold the loopback ingest URL and token. Zeus records the
           # report under the `iknos-collector` app (its registry, IKN-122).
