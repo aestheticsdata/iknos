@@ -108,6 +108,7 @@ workflows:
       # ks-b's collector (IKN-122): the same build with IKNOS_ROLE=collector, writing into ks-5's
       # MySQL and Redis through the `iknos-tunnel` pm2 process. It migrates nothing: the central
       # target does. Its ecosystem file on ks-b declares `iknos-collector`, on 6901 (loopback only).
+      # Zeus registers it as an app of its own, `iknos-collector`, so its deploy reports land.
       - target: nest-api
         app: iknos-collector
         path: [nest-api/**, .operon.yml]
@@ -118,3 +119,7 @@ workflows:
           migrate: false
           rollback_file: rollback-collector.sh
           keep: 2
+          # Zeus runs on ks-b: its own files hold the loopback ingest URL and token. Zeus records the
+          # report under the `iknos-collector` app (its registry, IKN-122).
+          zeus_ecosystem: /var/www/zeus/ecosystem.config.js
+          zeus_env: /var/www/zeus/nest-api/.env
