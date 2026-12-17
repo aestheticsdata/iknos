@@ -2,7 +2,7 @@ import { INGEST_SKIP_MARKER } from "@common/logger";
 import { KafkaJS } from "@confluentinc/kafka-javascript";
 import { KAFKA_TOPIC } from "./topics";
 
-import type { MessageSender, OutgoingMessage, ProducerSettings } from "./interfaces/kafkaTypes";
+import type { KafkaTopic, MessageSender, OutgoingMessage, ProducerSettings } from "./interfaces/kafkaTypes";
 
 /** How long librdkafka keeps trying one record before the send rejects: the publisher then retries. */
 const MESSAGE_TIMEOUT_MS = 15_000;
@@ -39,9 +39,21 @@ export class KafkaProducer implements MessageSender {
   constructor(private readonly settings: ProducerSettings) {}
 
   async send(messages: OutgoingMessage[]): Promise<void> {
+    await this.sendTo(KAFKA_TOPIC.logs, messages);
+  }
+
+  /** Any topic of `KAFKA_TOPIC`: the writer consumer sends its dead letters through here (IKN-116). */
+  async sendTo(topic: KafkaTopic, messages: OutgoingMessage[]): Promise<void> {
     if (messages.length === 0) return;
     const producer = await this.connected();
-    await producer.send({ topic: KAFKA_TOPIC.logs, messages });
+    await producer.send({ topic, messages });
+  }
+
+  /** A client of the same cluster, for the consumers of this process: same brokers, same quiet logs. */
+  client(): KafkaJS.Kafka {
+    return new KafkaJS.Kafka({
+      kafkaJS: { brokers: this.settings.brokers, clientId: this.settings.clientId, logger: quiet("iknos") },
+    });
   }
 
   async close(): Promise<void> {
@@ -54,10 +66,7 @@ export class KafkaProducer implements MessageSender {
   private connected(): Promise<KafkaJS.Producer> {
     if (this.producer !== null) return Promise.resolve(this.producer);
     if (this.connecting === null) {
-      const kafka = new KafkaJS.Kafka({
-        kafkaJS: { brokers: this.settings.brokers, clientId: this.settings.clientId, logger: quiet("iknos") },
-      });
-      const producer = kafka.producer({
+      const producer = this.client().producer({
         kafkaJS: { idempotent: true, acks: -1 },
         "message.timeout.ms": MESSAGE_TIMEOUT_MS,
       });

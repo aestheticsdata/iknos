@@ -1,5 +1,6 @@
 import { AuthModule } from "@auth/auth.module";
 import { PrismaService } from "@db/prisma.service";
+import { WriterConsumerService } from "@kafka/writer-consumer.service";
 import { Module } from "@nestjs/common";
 import { LogBus } from "@stream/log-bus";
 import { LogRelaySubscriber } from "@stream/log-relay";
@@ -37,6 +38,8 @@ import type { KafkaProducer } from "@kafka/kafka-producer";
     HttpIngestService,
     // The other hosts' collectors' lines, onto the same bus (IKN-122).
     LogRelaySubscriber,
+    // IKN-116: `iknos.logs.v1` into `log_entry`, when IKNOS_INGEST_TRANSPORT=kafka. Idle otherwise.
+    WriterConsumerService,
     { provide: KAFKA_PRODUCER, useFactory: buildKafkaProducer },
     {
       provide: IngestService,
