@@ -152,6 +152,60 @@ Then retire `deploy/deploy-mock.sh` and `mock/`, and pick up `IKN-4` for the rea
 rsync to a timestamped release directory, atomic switch, automatic rollback, deploy changelog — the
 shape pfa, zeus and trekker already share.
 
+## Kafka (IKN-114, ADR 0001)
+
+The broker that M5 (IKN-112) puts between reading and storing. Why it runs on ks-5-canada and under
+systemd, and what it guarantees, is in [ADR 0001](docs/adr/0001-kafka-between-ingestion-and-storage.md).
+Until `IKNOS_INGEST_TRANSPORT=kafka` is set somewhere, nothing produces to it: Iknos's own path is
+unchanged.
+
+| | |
+|---|---|
+| Host | `ks-5-canada`, systemd unit `kafka` (user `kafka`), Kafka 4.4.0 from the Apache tarball, OpenJDK 21 |
+| Ports | `6902` clients, `6903` controller, both loopback only, inside Iknos's `6900` block |
+| Files | `/opt/kafka/current` (link to the release), `/etc/kafka/server.properties`, data `/var/lib/kafka/data`, logs `/var/log/kafka` |
+| Heap | `-Xms512m -Xmx1g`; ~440 MB RSS idle on the day it was installed |
+| Topics | `iknos.logs.v1` (6 partitions), `iknos.logs.dlq.v1` (1), 72 h and 1 GiB per partition |
+| From ks-b | `iknos-tunnel` forwards `127.0.0.1:6902` to ks-5's; the tunnel key's `permitopen` allows it |
+
+Everything is in `deploy/kafka/`: `server.properties`, `kafka.service`, `versions.sh` (the
+release), `install.sh`, `topics.sh`, `dev.sh`.
+
+**Install or upgrade.** Change `KAFKA_VERSION` in `versions.sh` for an upgrade, then:
+
+```bash
+scp -r deploy/kafka ks-5-canada:/tmp/ && ssh ks-5-canada 'sudo bash /tmp/kafka/install.sh'
+```
+
+Idempotent. It installs Java if missing, unpacks a new release beside the old one and moves the
+`current` link, formats storage **only if it was never formatted**, restarts the unit and
+re-asserts the topics. The previous release stays in `/opt/kafka` as the rollback: point
+`current` back at it and `systemctl restart kafka`.
+
+**Start, stop, look.**
+
+```bash
+ssh ks-5-canada 'sudo systemctl status kafka'      # start | stop | restart
+ssh ks-5-canada 'journalctl -u kafka -n 100; tail -n 100 /var/log/kafka/server.log'
+ssh ks-5-canada '/opt/kafka/current/bin/kafka-consumer-groups.sh --bootstrap-server 127.0.0.1:6902 --describe --all-groups'
+```
+
+A stop is a controlled shutdown (SIGTERM, up to 120 s). `Restart=on-failure` brings the broker back
+after a crash: killed with `-9` on 2026-12-17, back within 25 s with its topics.
+
+**Wipe** (every record in every topic, and the consumer groups' offsets):
+
+```bash
+ssh ks-5-canada 'sudo systemctl stop kafka && sudo rm -rf /var/lib/kafka/data/* && sudo bash /tmp/kafka/install.sh'
+```
+
+The file offsets in `ingest_offset` survive this, so producers resume where they were. What was in
+the topic and not yet in MySQL is lost: drain first (consumer lag 0) if that matters.
+
+**Locally.** `pnpm --dir nest-api kafka:dev` starts the same release, with the same config and
+topics, under `.kafka/` (git-ignored). It needs a JRE (`brew install openjdk@21`). Ctrl-C stops it;
+`rm -rf .kafka` wipes it. No Docker.
+
 ## nginx access logs (IKN-16)
 
 Three things on the box, none of them in this repository, and all three failing **silently** when

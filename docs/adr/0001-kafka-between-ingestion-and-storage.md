@@ -51,8 +51,8 @@ said. That draft came before IKN-122.
 - Measured on 2026-12-17: ks-5 has 24 GB of memory available and 376 GB of free disk; ks-b has
   16 GB available and 38 GB of free disk (64% used). The 1.5 GB budget fits on either host, but
   72 hours of retention belongs on the large disk.
-- ks-b's collector produces through `iknos-tunnel`, with one more forward: `-L 9092:127.0.0.1:9092`.
-  The single broker advertises `127.0.0.1:9092`, and that address is correct on both ends,
+- ks-b's collector produces through `iknos-tunnel`, with one more forward: `-L 6902:127.0.0.1:6902`.
+  The single broker advertises `127.0.0.1:6902` (Iknos's 6900 block in Zeus's registry, not Kafka's default 9092; the controller is on 6903), and that address is correct on both ends,
   because the tunnel keeps the port number. This works only with one broker. It is fine here:
   multi-broker is out of scope.
 - `listeners` are bound to 127.0.0.1 on ks-5. The broker is never exposed, and nginx never
