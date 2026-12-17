@@ -227,6 +227,21 @@ const SERVICES: {
     logGlob: "/var/log/nginx/iknos.access.log",
   },
   /*
+   * Itinera (its ITI-2): the fleet's API reference and console, on ks-5-canada. For now a static
+   * announcement page that Operon publishes into /var/www/itinera/front, so the row names no process
+   * (`pm2Name` repeats `name`, as `landing-page`'s does) and has no health or metrics URL. Its vhost,
+   * `deploy/nginx/itinera.conf`, writes its own access log, already there when this row was added.
+   * When the app ships it becomes `itinera-front` and `itinera-nest-api` on 3035 and 8500 (Zeus).
+   */
+  {
+    name: "itinera",
+    pm2Name: "itinera",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: null,
+    logGlob: "/var/log/nginx/itinera.access.log",
+  },
+  /*
    * The portfolio at 1991computer.com, and the first row in this table that names no process at
    * all: a Next `output: "export"` build rsynced to a document root, with no PM2 entry, no port
    * and no stdout. `pm2Name` repeats `name` because there is nothing else to put there — the
