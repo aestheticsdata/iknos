@@ -77,7 +77,7 @@ async function bootstrap() {
   app.useBodyParser("text", OTLP_BODY_PARSER);
   app.useBodyParser("json", { limit: JSON_BODY_LIMIT });
 
-  // IKN-120: `/api/docs` and `/api/docs-json`, off with IKNOS_OPENAPI_ENABLED=false.
+  // IKN-120: `/api/docs-json` (no UI, IKN-123), off with IKNOS_OPENAPI_ENABLED=false.
   if (openapiEnabled) mountOpenApi(app);
 
   // Loopback only, never 0.0.0.0 — nginx is the sole thing that should reach this port, and
