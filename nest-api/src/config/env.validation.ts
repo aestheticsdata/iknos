@@ -205,7 +205,7 @@ class EnvironmentVariables {
   IKNOS_INGEST_TRANSPORT?: IngestTransport;
 
   /**
-   * IKN-120. The OpenAPI document at `/api/docs-json` and its UI at `/api/docs`. On unless set to
+   * IKN-120. The OpenAPI document at `/api/docs-json` (no UI since IKN-123: Itinera reads it). On unless set to
    * `false`: the ingest and OTLP contracts are meant to be read by the apps that call them, and every
    * session-only route still needs the cookie to be tried.
    */

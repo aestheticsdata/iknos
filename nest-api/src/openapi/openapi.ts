@@ -5,8 +5,11 @@ import { applySecurity, SECURITY } from "./security";
 
 import type { INestApplication } from "@nestjs/common";
 
-/** No global prefix: every API route carries `api/` itself, and nginx sends `/api/` to this process. */
-export const OPENAPI_PATH = { ui: "api/docs", json: "api/docs-json" } as const;
+/**
+ * No global prefix: every API route carries `api/` itself, and nginx sends `/api/` to this process.
+ * `base` is only the mount point Nest needs: with the UI off (IKN-123), nothing is served there.
+ */
+export const OPENAPI_PATH = { base: "api/docs", json: "api/docs-json" } as const;
 
 /**
  * The OpenAPI document (IKN-120), generated from the controllers by the Swagger CLI plugin
@@ -35,11 +38,14 @@ export function buildOpenApiDocument(app: INestApplication) {
   return applySecurity(SwaggerModule.createDocument(app, config));
 }
 
-/** The UI at `/api/docs`, the JSON at `/api/docs-json`. Served by Express, outside the session guard. */
+/**
+ * The JSON at `/api/docs-json`, served by Express outside the session guard. No Swagger UI (IKN-123):
+ * Itinera (itinera.1991computer.com) reads this document and is the reference and console for it.
+ */
 export function mountOpenApi(app: INestApplication): void {
-  SwaggerModule.setup(OPENAPI_PATH.ui, app, () => buildOpenApiDocument(app), {
+  SwaggerModule.setup(OPENAPI_PATH.base, app, () => buildOpenApiDocument(app), {
+    ui: false,
+    raw: ["json"],
     jsonDocumentUrl: OPENAPI_PATH.json,
-    customSiteTitle: "Iknos API",
-    swaggerOptions: { persistAuthorization: false, docExpansion: "none", tagsSorter: "alpha" },
   });
 }

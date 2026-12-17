@@ -98,7 +98,7 @@ const prodConfig = {
   // the collectors after; back to `direct` in the reverse order. A change is a reload with
   // --update-env, not a deploy. The broker is 127.0.0.1:6902 on both hosts (ks-b: iknos-tunnel).
   IKNOS_INGEST_TRANSPORT: "direct",
-  // IKN-120. The API docs at /api/docs and /api/docs-json; on unless "false".
+  // IKN-120. The OpenAPI document at /api/docs-json, read by Itinera (no UI, IKN-123); on unless "false".
   IKNOS_OPENAPI_ENABLED: "true",
 
   // Deploy reports to Zeus, read by Operon's deploy from this file (IKN-122): Zeus is on ks-b, so
