@@ -7,6 +7,7 @@ import { Pending } from "@components/ui/Pending";
 import { Tooltip } from "@components/ui/Tooltip";
 import { CHART_SURFACE } from "@lib/charts/chartSurface";
 import { METRIC } from "@lib/charts/metricTokens";
+import { KAFKA_LAG_WARN } from "@lib/collectorTypes";
 import { formatBytes, formatCount } from "@lib/format";
 import { TOUR_ANCHOR } from "@lib/tourState";
 import { useCollectorStatus, useCollectorStorage } from "@lib/useCollector";
@@ -83,6 +84,36 @@ export const IngestCard = () => {
                 <span>{formatBytes(rate.bytes)}</span>
               </span>
             </>
+          )}
+
+          {/*
+           * The pipeline between reading and storing (IKN-117): `direct`, or `kafka` and how far the
+           * writer is behind the topic. The lag is left out while the broker has not been read,
+           * rather than shown as a reassuring zero.
+           */}
+          {status !== null && (
+            <span
+              className="flex w-full justify-between text-micro tabular-nums text-chassis-text-dim max-rail:sr-only"
+              data-testid="ingest-pipeline"
+            >
+              <span>
+                {CHASSIS_TEXT.ingestTransport} {status.pipeline.transport}
+              </span>
+              {status.pipeline.writerLag !== null && (
+                <span
+                  className={`transition-colors duration-200 ${status.pipeline.writerLag > KAFKA_LAG_WARN ? "text-chassis-warn" : ""}`}
+                >
+                  {CHASSIS_TEXT.ingestWriterLag(formatCount(status.pipeline.writerLag))}
+                </span>
+              )}
+            </span>
+          )}
+
+          {/* A record in the dead-letter topic is a line not in the database: shown, like drops, only when there is one. */}
+          {status !== null && status.pipeline.deadLetters !== null && status.pipeline.deadLetters > 0 && (
+            <span className="text-micro text-chassis-error max-rail:sr-only">
+              {CHASSIS_TEXT.ingestDeadLetters(formatCount(status.pipeline.deadLetters))}
+            </span>
           )}
 
           {/*

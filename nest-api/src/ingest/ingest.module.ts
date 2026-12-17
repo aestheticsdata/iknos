@@ -1,5 +1,7 @@
 import { AuthModule } from "@auth/auth.module";
 import { PrismaService } from "@db/prisma.service";
+import { KafkaLagService } from "@kafka/kafka-lag.service";
+import { SelfMetricsController } from "@kafka/self-metrics.controller";
 import { WriterConsumerService } from "@kafka/writer-consumer.service";
 import { Module } from "@nestjs/common";
 import { LogBus } from "@stream/log-bus";
@@ -32,7 +34,7 @@ import type { KafkaProducer } from "@kafka/kafka-producer";
   // For `RateLimitService`. The ingestion route is `@Public()`, so a ceiling is the only thing
   // between it and a page stuck in a render loop.
   imports: [AuthModule],
-  controllers: [HttpIngestController],
+  controllers: [HttpIngestController, SelfMetricsController],
   providers: [
     LogBus,
     HttpIngestService,
@@ -40,6 +42,8 @@ import type { KafkaProducer } from "@kafka/kafka-producer";
     LogRelaySubscriber,
     // IKN-116: `iknos.logs.v1` into `log_entry`, when IKNOS_INGEST_TRANSPORT=kafka. Idle otherwise.
     WriterConsumerService,
+    // IKN-117: the writer's lag and the DLQ, read from the broker, for `/metrics` and the status route.
+    KafkaLagService,
     { provide: KAFKA_PRODUCER, useFactory: buildKafkaProducer },
     {
       provide: IngestService,
@@ -48,6 +52,6 @@ import type { KafkaProducer } from "@kafka/kafka-producer";
       inject: [LogBus, PrismaService, KAFKA_PRODUCER],
     },
   ],
-  exports: [LogBus, IngestService],
+  exports: [LogBus, IngestService, KafkaLagService],
 })
 export class IngestModule {}

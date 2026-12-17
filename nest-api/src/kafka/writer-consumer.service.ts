@@ -4,6 +4,7 @@ import { KAFKA_PRODUCER } from "@ingest/ingest-factory";
 import { toRow } from "@ingest/log-row";
 import { Inject, Injectable } from "@nestjs/common";
 import { LogBus } from "@stream/log-bus";
+import { retryDelayMs } from "./retry";
 import { KAFKA_GROUP, KAFKA_HEADER, KAFKA_TOPIC } from "./topics";
 import { WriterLoop } from "./writer-loop";
 
@@ -11,9 +12,6 @@ import type { KafkaJS } from "@confluentinc/kafka-javascript";
 import type { OnApplicationBootstrap, OnApplicationShutdown } from "@nestjs/common";
 import type { IncomingMessage, KeyedRecord } from "./interfaces/kafkaTypes";
 import type { KafkaProducer } from "./kafka-producer";
-
-/** How long a failed batch waits before it is fetched again: MySQL down must not become a hot loop. */
-const RETRY_PAUSE_MS = 2_000;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -44,7 +42,8 @@ function incoming(message: KafkaJS.KafkaMessage): IncomingMessage {
  * Runs on the central host when `IKNOS_INGEST_TRANSPORT=kafka`, and does nothing otherwise. The
  * logic is `WriterLoop`, which has its own tests; this file is the client around it. Auto-commit is
  * off: the loop commits each partition's offset itself, after MySQL. A batch that throws (MySQL
- * down, the DLQ not acking) is fetched again from its first offset, after a pause.
+ * down, the DLQ not acking) is fetched again from its first offset, after a backoff that doubles up
+ * to thirty seconds (`retry.ts`).
  */
 @Injectable()
 export class WriterConsumerService implements OnApplicationBootstrap, OnApplicationShutdown {
@@ -64,10 +63,16 @@ export class WriterConsumerService implements OnApplicationBootstrap, OnApplicat
       deadLetter: async (letters) => {
         await this.producer?.sendTo(
           KAFKA_TOPIC.deadLetters,
-          letters.map(({ message, reason }) => ({
+          letters.map(({ message, partition, reason, error }) => ({
             key: message.key ?? "",
             value: message.value ?? "",
-            headers: { ...message.headers, [KAFKA_HEADER.reason]: reason },
+            headers: {
+              ...message.headers,
+              [KAFKA_HEADER.reason]: reason,
+              [KAFKA_HEADER.sourcePartition]: String(partition),
+              [KAFKA_HEADER.sourceOffset]: message.offset,
+              ...(error === undefined ? {} : { [KAFKA_HEADER.error]: error }),
+            },
           })),
         );
       },
@@ -90,8 +95,13 @@ export class WriterConsumerService implements OnApplicationBootstrap, OnApplicat
           try {
             await this.loop.handle({ partition: batch.partition, messages: batch.messages.map(incoming) });
           } catch (err) {
-            process.stderr.write(`${INGEST_SKIP_MARKER} writer consumer: batch not stored, retried: ${String(err)}\n`);
-            await sleep(RETRY_PAUSE_MS);
+            // Capped exponential backoff (IKN-117): MySQL down must not become a hot loop, and its
+            // return must be noticed within half a minute.
+            const delay = retryDelayMs(this.loop.failuresInARow);
+            process.stderr.write(
+              `${INGEST_SKIP_MARKER} writer consumer: batch not stored, retried in ${delay} ms: ${String(err)}\n`,
+            );
+            await sleep(delay);
             throw err;
           }
         },

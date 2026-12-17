@@ -15,6 +15,11 @@ export const KAFKA_HEADER = {
   source: "source",
   /** On the dead-letter topic only: one of `DEAD_LETTER_REASON`. */
   reason: "reason",
+  /** On the dead-letter topic only: what MySQL said, for `unstorable` (IKN-117). */
+  error: "error",
+  /** On the dead-letter topic only: where the record was in `iknos.logs.v1`, to find it or replay it. */
+  sourcePartition: "source-partition",
+  sourceOffset: "source-offset",
 } as const;
 
 /** Where a record was read: the `source` header. `pm2` and `nginx` are the tailer's sources' names. */
@@ -34,4 +39,6 @@ export const KAFKA_GROUP = {
 export const DEAD_LETTER_REASON = {
   undecodable: "undecodable",
   noEventId: "no-event-id",
+  /** Decoded and keyed, and refused by MySQL on its own after every retry (IKN-117). */
+  unstorable: "unstorable",
 } as const;

@@ -1,4 +1,6 @@
+import { INGEST_TRANSPORT } from "@config/transport";
 import { IngestService } from "@ingest/ingest.service";
+import { KafkaLagService } from "@kafka/kafka-lag.service";
 import { Controller, Get } from "@nestjs/common";
 import { StorageService } from "./storage.service";
 
@@ -16,6 +18,7 @@ export class CollectorController {
   constructor(
     private readonly ingest: IngestService,
     private readonly storage: StorageService,
+    private readonly lag: KafkaLagService,
   ) {}
 
   /**
@@ -44,6 +47,13 @@ export class CollectorController {
       rate:
         stats.rate === null ? null : { perMinute: stats.rate.lines, lines: stats.rate.total, bytes: stats.rate.bytes },
       files: stats.files,
+      pipeline: this.lag.enabled
+        ? {
+            transport: INGEST_TRANSPORT.kafka,
+            writerLag: this.lag.snapshot.writerLag,
+            deadLetters: this.lag.snapshot.deadLetters,
+          }
+        : { transport: INGEST_TRANSPORT.direct, writerLag: null, deadLetters: null },
       observedAt: new Date().toISOString(),
       meta: { tookMs: Math.round(performance.now() - startedAt) },
     };

@@ -1,5 +1,14 @@
 import { Prisma } from "@generated/prisma/client";
-import { GAUGE_FRESH_MS, OUTBOX_LAG_FOR_MS, OUTBOX_LAG_SECONDS, TRIAL_BALANCE_FOR_MS } from "../thresholds";
+import { SELF_METRIC } from "@kafka/metrics-text";
+import {
+  GAUGE_FRESH_MS,
+  KAFKA_DEAD_LETTERS_FOR_MS,
+  KAFKA_WRITER_LAG_FOR_MS,
+  KAFKA_WRITER_LAG_MESSAGES,
+  OUTBOX_LAG_FOR_MS,
+  OUTBOX_LAG_SECONDS,
+  TRIAL_BALANCE_FOR_MS,
+} from "../thresholds";
 
 import type { Observation, Rule, RuleContext } from "../rule";
 
@@ -102,4 +111,37 @@ export const outboxLag: Rule = {
   // Seconds, which no unit here spells; the expression carries the `s`.
   unit: null,
   evaluate: (ctx) => observeGauge(ctx, OUTBOX_LAG_GAUGE, (value) => value > OUTBOX_LAG_SECONDS),
+};
+
+/**
+ * The writer consumer behind the topic for minutes (IKN-117): MySQL down, or the consumer stuck.
+ *
+ * Read from Iknos's own `/metrics`, where the figure comes from the broker rather than from the
+ * writer — so it climbs during the very outage it is about, which the writer's own lag cannot do
+ * (see `ingest_lag` in `index.ts`). Lines are not lost meanwhile: they wait in the topic.
+ */
+export const kafkaWriterLag: Rule = {
+  key: "kafka_writer_lag",
+  severity: "warning",
+  title: "Kafka writer lag above threshold",
+  expr: `${SELF_METRIC.writerLag} > ${KAFKA_WRITER_LAG_MESSAGES}`,
+  forMs: KAFKA_WRITER_LAG_FOR_MS,
+  threshold: KAFKA_WRITER_LAG_MESSAGES,
+  unit: "count",
+  evaluate: (ctx) => observeGauge(ctx, SELF_METRIC.writerLag, (value) => value > KAFKA_WRITER_LAG_MESSAGES),
+};
+
+/**
+ * Anything in the dead-letter topic: a record the writer could not decode, key or store. It resolves
+ * once the topic's 72 h retention has let it go, or once someone has replayed and deleted it.
+ */
+export const kafkaDeadLetters: Rule = {
+  key: "kafka_dead_letters",
+  severity: "warning",
+  title: "Records in the Kafka dead-letter topic",
+  expr: `${SELF_METRIC.deadLetters} > 0`,
+  forMs: KAFKA_DEAD_LETTERS_FOR_MS,
+  threshold: 0,
+  unit: "count",
+  evaluate: (ctx) => observeGauge(ctx, SELF_METRIC.deadLetters, (value) => value > 0),
 };

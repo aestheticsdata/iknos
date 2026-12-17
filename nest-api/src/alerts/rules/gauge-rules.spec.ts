@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { reconcile } from "../reconcile";
-import { OUTBOX_LAG_SECONDS } from "../thresholds";
-import { outboxLag, trialBalance } from "./gauge-rules";
+import { KAFKA_WRITER_LAG_MESSAGES, OUTBOX_LAG_SECONDS } from "../thresholds";
+import { kafkaDeadLetters, kafkaWriterLag, outboxLag, trialBalance } from "./gauge-rules";
 
 import type { PrismaService } from "@db/prisma.service";
 import type { Rule, RuleContext, Target } from "../rule";
@@ -66,5 +66,29 @@ describe("outbox_lag", () => {
     const [past] = await observe(outboxLag, [{ service: ledger.name, value: OUTBOX_LAG_SECONDS + 1 }]);
     expect(at.breached).toBe(false);
     expect(past.breached).toBe(true);
+  });
+});
+
+describe("kafka_writer_lag", () => {
+  it("breaches only past the threshold, and waits its `for`", async () => {
+    const [at] = await observe(kafkaWriterLag, [{ service: ledger.name, value: KAFKA_WRITER_LAG_MESSAGES }]);
+    const [past] = await observe(kafkaWriterLag, [{ service: ledger.name, value: KAFKA_WRITER_LAG_MESSAGES + 1 }]);
+    expect(at.breached).toBe(false);
+    expect(past.breached).toBe(true);
+    expect(reconcile(kafkaWriterLag, past, null, T0)).toMatchObject({ kind: "open", state: "pending" });
+  });
+
+  it("has no opinion where the gauge is absent: on direct, or a broker nobody could read", async () => {
+    const [observation] = await observe(kafkaWriterLag, []);
+    expect(observation).toEqual({ service: ledger.name, value: null, breached: false });
+  });
+});
+
+describe("kafka_dead_letters", () => {
+  it("fires on the first record in the dead-letter topic", async () => {
+    const [none] = await observe(kafkaDeadLetters, [{ service: ledger.name, value: 0 }]);
+    const [one] = await observe(kafkaDeadLetters, [{ service: ledger.name, value: 1 }]);
+    expect(none.breached).toBe(false);
+    expect(reconcile(kafkaDeadLetters, one, null, T0)).toMatchObject({ kind: "open", state: "firing" });
   });
 });

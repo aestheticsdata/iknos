@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { ageOfPoll, healthOf, LAG_WARN_MS, POLL_STALE_MS, WRITE_STALL_MS } from "./collectorTypes";
+import {
+  ageOfPoll,
+  healthOf,
+  KAFKA_LAG_WARN,
+  LAG_WARN_MS,
+  PIPELINE_TRANSPORT,
+  POLL_STALE_MS,
+  WRITE_STALL_MS,
+} from "./collectorTypes";
 
 import type { CollectorStatus } from "./collectorTypes";
 
@@ -16,6 +24,7 @@ const status = (over: Partial<CollectorStatus> = {}): CollectorStatus => ({
   bytesRead: 4096,
   rate: null,
   files: [],
+  pipeline: { transport: PIPELINE_TRANSPORT.direct, writerLag: null, deadLetters: null },
   observedAt: new Date(T).toISOString(),
   meta: { tookMs: 1 },
   ...over,
@@ -34,6 +43,13 @@ describe("healthOf", () => {
   it("is neutral when the collector has not completed a pass yet", () => {
     // A cold start: the process is up, the tailer has not finished its first sweep.
     expect(healthOf(status({ lastPollAt: null, lagMs: null }), T, T)).toBe("unknown");
+  });
+
+  it("is amber when the Kafka writer has fallen behind, and green while it keeps up", () => {
+    const kafka = (writerLag: number) =>
+      status({ pipeline: { transport: PIPELINE_TRANSPORT.kafka, writerLag, deadLetters: 0 } });
+    expect(healthOf(kafka(KAFKA_LAG_WARN + 1), T, T)).toBe("warn");
+    expect(healthOf(kafka(12), T, T)).toBe("ok");
   });
 
   it("is green on a fresh heartbeat and ordinary lag", () => {

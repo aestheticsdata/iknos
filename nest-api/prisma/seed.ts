@@ -210,7 +210,9 @@ const SERVICES: {
     name: "iknos-api",
     pm2Name: "iknos-api",
     host: KS_5,
-    metricsUrl: null,
+    // Iknos scraping its own pipeline: the Kafka writer's lag and the DLQ (IKN-117). Loopback only;
+    // the vhost sends `/metrics` to the front, never here.
+    metricsUrl: "http://127.0.0.1:6900/metrics",
     // Outside /api, unlike PFA — the vhost routes /health straight to the Nest port, and this
     // is the URL Zeus's registry probes too.
     healthUrl: "http://127.0.0.1:6900/health",

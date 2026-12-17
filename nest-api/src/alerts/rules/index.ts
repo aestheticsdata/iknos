@@ -1,5 +1,5 @@
 import { diskSpace } from "./disk-space";
-import { outboxLag, trialBalance } from "./gauge-rules";
+import { kafkaDeadLetters, kafkaWriterLag, outboxLag, trialBalance } from "./gauge-rules";
 import { healthDown } from "./health-down";
 import { actionFailures, browserErrors } from "./log-content-rules";
 import { errorRate, latencyP95 } from "./metric-rules";
@@ -30,6 +30,8 @@ export const rulesFor = (host: string): Rule[] => [
   errorRate,
   latencyP95,
   outboxLag,
+  kafkaWriterLag,
+  kafkaDeadLetters,
   noLogs,
   browserErrors,
 ];

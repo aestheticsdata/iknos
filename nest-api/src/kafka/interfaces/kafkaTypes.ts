@@ -1,3 +1,4 @@
+import type { IngestTransport } from "@config/interfaces/transport-types";
 import type { LogRecord } from "@ingest/log-record";
 import type { OffsetRow } from "@ingest/writer";
 import type { DEAD_LETTER_REASON, KAFKA_TOPIC, RECORD_SOURCE } from "../topics";
@@ -36,11 +37,11 @@ export type IncomingMessage = {
 /** One fetch from one partition, in offset order. */
 export type IncomingBatch = { partition: number; messages: IncomingMessage[] };
 
-/** A record ready for `log_entry`, with the id that makes storing it twice a no-op. */
-export type KeyedRecord = { record: LogRecord; eventId: Buffer };
+/** A record ready for `log_entry`, with the id that makes storing it twice a no-op, and its message. */
+export type KeyedRecord = { record: LogRecord; eventId: Buffer; message: IncomingMessage };
 
-/** A message the consumer cannot store, on its way to the dead-letter topic. */
-export type DeadLetter = { message: IncomingMessage; reason: DeadLetterReason };
+/** A message the consumer cannot store, on its way to the dead-letter topic, and from where. */
+export type DeadLetter = { message: IncomingMessage; partition: number; reason: DeadLetterReason; error?: string };
 
 /** What the writer loop needs around it: MySQL, the broker's offsets, the DLQ and the live tail. */
 export type WriterPorts = {
@@ -53,3 +54,33 @@ export type WriterPorts = {
 };
 
 export type KafkaTopic = (typeof KAFKA_TOPIC)[keyof typeof KAFKA_TOPIC];
+
+/** One partition's offsets in a topic: the first still kept, and the next to be written. */
+export type PartitionWatermark = { partition: number; low: bigint; high: bigint };
+
+/** A group's committed offset on one partition; `null` when the group has never committed there. */
+export type CommittedOffset = { partition: number; offset: bigint | null };
+
+/**
+ * The pipeline seen from the broker (IKN-117). `null` fields are "not read yet" or "broker not
+ * answering", never zero: a lag of zero is a claim.
+ */
+export type LagSnapshot = {
+  /** Messages in `iknos.logs.v1` the writer group has not committed yet. */
+  writerLag: number | null;
+  /** Messages kept in the dead-letter topic (72 h retention): anything above zero is a fault. */
+  deadLetters: number | null;
+  readAt: Date | null;
+};
+
+/** The writer consumer's counters since the process started. */
+export type WriterCounters = { stored: number; duplicates: number; deadLettered: number; retries: number };
+
+/** Everything Iknos's own `/metrics` says about its pipeline (IKN-117). */
+export type SelfMetrics = {
+  transport: IngestTransport;
+  /** `null` on `direct`, where there is no broker to ask. */
+  lag: LagSnapshot | null;
+  /** `null` on `direct`, and on a host that runs no writer consumer. */
+  writer: WriterCounters | null;
+};

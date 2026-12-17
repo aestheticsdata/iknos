@@ -1,3 +1,4 @@
+import { INGEST_TRANSPORT } from "@config/transport";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildTestApp, login } from "./helpers";
@@ -47,6 +48,8 @@ describe("GET /api/collector/status", () => {
     expect(typeof body.degraded).toBe("number");
     expect(typeof body.bytesRead).toBe("number");
     expect(Array.isArray(body.files)).toBe(true);
+    // No broker in a test app: the pipeline says `direct`, and its Kafka figures are unknown, not zero.
+    expect(body.pipeline).toEqual({ transport: INGEST_TRANSPORT.direct, writerLag: null, deadLetters: null });
 
     // A test app has a tailer, so the heartbeat is either a timestamp or null — never a number
     // that could be read as "zero seconds ago".
