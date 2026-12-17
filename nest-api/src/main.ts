@@ -12,6 +12,7 @@ import { NestFactory } from "@nestjs/core";
 import { buildOtlpCors, OTLP_BODY_PARSER } from "@otlp/otlp-http";
 import { TokenRegistry } from "@otlp/token-registry.service";
 import { RedisService } from "@redis/redis.service";
+import { mountOpenApi } from "@src/openapi/openapi";
 import { Logger } from "nestjs-pino";
 import { AppModule } from "./app.module";
 import { CollectorAppModule } from "./collector-app.module";
@@ -44,7 +45,7 @@ async function bootstrap() {
 
   // Already validated by ConfigModule at module load; parsed again here only to get the typed
   // value rather than a string off process.env.
-  const { port, cookieSecret, ingestOrigins } = parseEnv({ ...process.env });
+  const { port, cookieSecret, ingestOrigins, openapiEnabled } = parseEnv({ ...process.env });
 
   // Behind nginx. Without this, req.ip is the proxy — so the login rate limit counts the whole
   // internet as one client — and a Secure cookie is never set.
@@ -75,6 +76,9 @@ async function bootstrap() {
   // `text/plain` a `sendBeacon` sends, and the JSON parser after it skips a request already read.
   app.useBodyParser("text", OTLP_BODY_PARSER);
   app.useBodyParser("json", { limit: JSON_BODY_LIMIT });
+
+  // IKN-120: `/api/docs` and `/api/docs-json`, off with IKNOS_OPENAPI_ENABLED=false.
+  if (openapiEnabled) mountOpenApi(app);
 
   // Loopback only, never 0.0.0.0 — nginx is the sole thing that should reach this port, and
   // Node with no bind host listens on every interface.

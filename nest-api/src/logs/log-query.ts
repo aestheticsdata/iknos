@@ -1,6 +1,7 @@
 import { Prisma } from "@generated/prisma/client";
 import { LEVELS } from "@ingest/parser";
 import { BadRequestException } from "@nestjs/common";
+import { ApiProperty } from "@nestjs/swagger";
 import { IsOptional, IsString } from "class-validator";
 import { decodeCursor } from "./cursor";
 import { routeClause } from "./route-template";
@@ -22,8 +23,16 @@ import { routeClause } from "./route-template";
  * configuration.
  */
 export class LogQueryDto {
-  @IsOptional() @IsString() from?: string;
-  @IsOptional() @IsString() to?: string;
+  // Optional to the validator so that a missing one gets this module's own 400; required in the
+  // contract, which is what the docs say (IKN-120).
+  @ApiProperty({ required: true, description: "ISO 8601. Required: the range is what prunes partitions." })
+  @IsOptional()
+  @IsString()
+  from?: string;
+  @ApiProperty({ required: true, description: "ISO 8601, exclusive. Required, like `from`." })
+  @IsOptional()
+  @IsString()
+  to?: string;
   @IsOptional() @IsString() service?: string;
   /** A minimum: `?level=warn` (or `?level=40`) means warnings and everything worse. */
   @IsOptional() @IsString() level?: string;

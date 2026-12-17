@@ -8,6 +8,7 @@ import {
   Req,
   UnauthorizedException,
 } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { RedisService } from "@redis/redis.service";
 import { IsEmail, IsOptional, IsString, MinLength } from "class-validator";
 import { MIN_PASSPHRASE, MIN_PASSWORD, verifyPassphrase } from "./passphrase.util";
@@ -74,6 +75,7 @@ class ChangePasswordDto {
  * Registration is gated by whether the account exists, never by an environment variable. There
  * is no flag to set, none to forget, and no way to reopen it by editing a `.env` in a hurry.
  */
+@ApiTags("auth")
 @Controller("api/auth")
 export class AccountController {
   constructor(

@@ -1,4 +1,5 @@
 import { Controller, Get, Query } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { LogQueryDto, parseWindow } from "./log-query";
 import { SearchService } from "./search.service";
 
@@ -14,6 +15,7 @@ import type { SearchResults } from "@contracts/search";
  * Behind the global session guard like everything else. The route names services, paths and trace
  * ids — a map of what runs on the host, which is not something to hand out unsigned-in.
  */
+@ApiTags("search")
 @Controller("api/search")
 export class SearchController {
   constructor(private readonly search: SearchService) {}

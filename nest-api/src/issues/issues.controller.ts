@@ -3,6 +3,9 @@ import { chooseBucketMs } from "@logs/histogram.service";
 import { LogQueryDto, parseRowId, parseWindow } from "@logs/log-query";
 import { LogsService } from "@logs/logs.service";
 import { Controller, Get, NotFoundException, Param, Post, Query } from "@nestjs/common";
+import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ISSUE_PAGE_SCHEMA } from "@src/openapi/examples";
+import { schemaFromExample } from "@src/openapi/schema-from-example";
 import {
   IssueQueryDto,
   OccurrenceQueryDto,
@@ -34,6 +37,7 @@ import type { OccurrenceSeries } from "@contracts/occurrence-series";
  * `issue_event.issue_id` can be narrow; it names nothing the reader has seen. Routing on it would
  * mean the identifier printed on the row is not the one in the address bar.
  */
+@ApiTags("issues")
 @Controller("api/issues")
 export class IssuesController {
   constructor(
@@ -81,6 +85,8 @@ export class IssuesController {
   }
 
   @Get()
+  @ApiOperation({ summary: "A page of issues (grouped errors)" })
+  @ApiOkResponse({ schema: schemaFromExample(ISSUE_PAGE_SCHEMA) })
   async list(@Query() p: IssueQueryDto): Promise<IssuePage> {
     const filters = parseFilters(p);
     const sort = parseSort(p.sort);

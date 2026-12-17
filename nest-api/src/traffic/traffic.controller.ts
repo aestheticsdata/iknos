@@ -9,6 +9,7 @@ import {
   Query,
   UnprocessableEntityException,
 } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { IsOptional, IsString, MaxLength } from "class-validator";
 import { safeTimeZone } from "./buckets";
 import { isSite } from "./sites";
@@ -31,6 +32,7 @@ export class TrafficQueryDto {
 }
 
 /** Both behind the global session guard — nothing here is `@Public()`. */
+@ApiTags("traffic")
 @Controller("api")
 export class TrafficController {
   constructor(

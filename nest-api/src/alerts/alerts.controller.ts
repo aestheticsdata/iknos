@@ -1,5 +1,8 @@
 import { encodeKeysetCursor } from "@common/keyset-cursor";
 import { Controller, Get, NotFoundException, Param, Post, Query } from "@nestjs/common";
+import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ALERT_PAGE_SCHEMA } from "@src/openapi/examples";
+import { schemaFromExample } from "@src/openapi/schema-from-example";
 import { EVAL_INTERVAL_MS } from "./alert-engine.service";
 import { AlertQueryDto, parseAlertId, parseFilters, parseLimit, resolveCursor } from "./alert-query";
 import { toAlertRow } from "./alert-row";
@@ -20,6 +23,7 @@ import type { AlertRow } from "@contracts/alert-row";
  * parameter above a literal segment swallows it. Third time this codebase has written that down
  * (`logs.controller.ts:98-103`, `issues.controller.ts`), and the first two were bugs.
  */
+@ApiTags("alerts")
 @Controller("api/alerts")
 export class AlertsController {
   constructor(private readonly alerts: AlertsService) {}
@@ -30,6 +34,8 @@ export class AlertsController {
   }
 
   @Get()
+  @ApiOperation({ summary: "A page of alerts, open first" })
+  @ApiOkResponse({ schema: schemaFromExample(ALERT_PAGE_SCHEMA) })
   async list(@Query() p: AlertQueryDto): Promise<AlertPage> {
     const filters = parseFilters(p);
     const limit = parseLimit(p.limit);

@@ -1,4 +1,7 @@
 import { Controller, Get, NotFoundException, Param, Query } from "@nestjs/common";
+import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { LOG_PAGE_SCHEMA } from "@src/openapi/examples";
+import { schemaFromExample } from "@src/openapi/schema-from-example";
 import { encodeCursor } from "./cursor";
 import { HistogramService } from "./histogram.service";
 import { IpGroupsService } from "./ip-groups.service";
@@ -22,6 +25,7 @@ import type { Trace } from "@contracts/trace";
  * looking at a single row. A widened default would turn one forgotten parameter into a full scan
  * of the retention period.
  */
+@ApiTags("logs")
 @Controller("api/logs")
 export class LogsController {
   constructor(
@@ -32,6 +36,8 @@ export class LogsController {
   ) {}
 
   @Get()
+  @ApiOperation({ summary: "A page of log lines, newest first, by keyset cursor" })
+  @ApiOkResponse({ schema: schemaFromExample(LOG_PAGE_SCHEMA) })
   async list(@Query() p: LogQueryDto): Promise<LogPage> {
     const filters = parseFilters(p);
     const limit = parseLimit(p.limit);

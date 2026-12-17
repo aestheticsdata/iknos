@@ -1,5 +1,6 @@
 import { Public } from "@auth/public.decorator";
 import { Controller, Get } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 
 /**
  * The only public route.
@@ -15,6 +16,7 @@ import { Controller, Get } from "@nestjs/common";
  * no cookie, so a 401 here reads as the whole app being down.
  */
 @Public()
+@ApiTags("health")
 @Controller()
 export class HealthController {
   @Get("health")

@@ -571,6 +571,7 @@ hosts, per-user roles. The schema keeps each of those additive.
 | [`design/`](docs/design/) | The mockup, and the exploration that produced it |
 | [`kafka-tutorial.md`](docs/kafka-tutorial.md) | Kafka from zero: what it is, why Iknos uses it, and how a log line travels through it |
 | [`adr/0001-kafka-between-ingestion-and-storage.md`](docs/adr/0001-kafka-between-ingestion-and-storage.md) | The decision behind it, with the rejected options and every crash point |
+| [`/api/docs`](https://iknos.1991computer.com/api/docs) | The API reference (OpenAPI, IKN-120): the ingest and OTLP contracts for the apps that call Iknos, every route of the front. JSON at `/api/docs-json`; `pnpm --dir nest-api openapi:export` writes `openapi.json` |
 | [`DEPLOY.md`](DEPLOY.md) | The box, the ports, the vhost, and how the mock gets shipped |
 | [`mock/index.html`](mock/index.html) | The static mock behind the URL above — one file, no build |
 

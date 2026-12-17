@@ -1,5 +1,6 @@
 import { parseWindow } from "@logs/log-query";
 import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { IsInt, IsISO8601, IsOptional, IsString, MaxLength, Min, MinLength } from "class-validator";
 import { AiRunsService } from "./runs/ai-runs.service";
 import { matchesFilters, runFacets, runKpis } from "./runs/run-list";
@@ -58,6 +59,7 @@ const elapsed = (startedAt: number): number => Math.round(performance.now() - st
  * `from` and `to` are required on every route, as on every log route, and for the same reason: the
  * range is the partition pruning. The static routes are declared before `:traceId`.
  */
+@ApiTags("traces")
 @Controller("api/traces")
 export class TracesController {
   constructor(

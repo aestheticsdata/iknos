@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { Body, Controller, Get, HttpException, Post, Req, Res, UnauthorizedException } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { RedisService } from "@redis/redis.service";
 import { IsEmail, IsString, MinLength } from "class-validator";
 import { verifyPassword } from "./password.util";
@@ -34,6 +35,7 @@ class LoginDto {
   password!: string;
 }
 
+@ApiTags("auth")
 @Controller("api")
 export class AuthController {
   constructor(

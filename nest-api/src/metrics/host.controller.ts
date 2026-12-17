@@ -3,6 +3,7 @@ import { DISK_CRITICAL_PCT, DISK_WARN_PCT } from "@alerts/thresholds";
 import { HOST_LABEL } from "@config/host-label";
 import { parseWindow } from "@logs/log-query";
 import { Controller, Get, Inject, Query } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { HostService } from "./host.service";
 import { HostNowQueryDto, HostSeriesQueryDto } from "./host-query.dto";
 import { overallLevel } from "./host-series";
@@ -19,6 +20,7 @@ const DISK_THRESHOLDS: HostThresholds = { warnPct: DISK_WARN_PCT, criticalPct: D
  * the disk is and how loaded the box is are a map of where it would hurt, and nobody's business
  * unsigned-in.
  */
+@ApiTags("metrics")
 @Controller("api/host")
 export class HostController {
   constructor(

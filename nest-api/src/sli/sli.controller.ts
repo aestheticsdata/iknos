@@ -12,6 +12,7 @@ import {
   UnauthorizedException,
   UnprocessableEntityException,
 } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { isSite } from "@traffic/sites";
 import { IsOptional, IsString, MaxLength } from "class-validator";
 import { SliService } from "./sli.service";
@@ -41,6 +42,7 @@ const BEARER = /^Bearer (.+)$/;
  * "Iknos is not set up for this", 401 a token that disagrees, 404 a service name Zeus has wrong,
  * 422 a service that is not a site and has no access lines to measure.
  */
+@ApiTags("sli")
 @Controller("api")
 export class SliController {
   private readonly token: string | null;

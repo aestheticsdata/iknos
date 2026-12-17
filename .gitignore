@@ -62,3 +62,6 @@ front/e2e/demo/out/
 
 # Local Kafka (deploy/kafka/dev.sh): the tarball, its data and its logs.
 .kafka/
+
+# IKN-120: `pnpm --dir nest-api openapi:export` writes it; generated, never committed
+nest-api/openapi.json

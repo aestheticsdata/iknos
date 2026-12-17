@@ -15,6 +15,8 @@ import {
   ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
+import { ApiBody, ApiHeader, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { INGEST_BODY_SCHEMA, INGEST_DESCRIPTION, INGEST_RESULT_SCHEMA } from "@src/openapi/ingest-schemas";
 import { ArrayMaxSize, IsArray, IsString, MaxLength, MinLength } from "class-validator";
 import { BrokerUnavailableError, HttpIngestService, MAX_EVENTS_PER_REQUEST } from "./http-ingest.service";
 
@@ -56,6 +58,7 @@ class IngestDto {
  * in a JavaScript bundle, so it identifies rather than authenticates. The registry lookup, the
  * origin allowlist and the rate limit are what actually hold.
  */
+@ApiTags("ingest")
 @Controller("api")
 export class HttpIngestController {
   private readonly token: string | null;
@@ -74,6 +77,25 @@ export class HttpIngestController {
 
   @Public()
   @Post("ingest")
+  @ApiOperation({
+    summary: "Post ECS log events (browsers, apps outside the collectors)",
+    description: INGEST_DESCRIPTION,
+  })
+  @ApiHeader({ name: INGEST_TOKEN_HEADER, required: true, description: "The ingest token (IKNOS_INGEST_TOKEN)." })
+  @ApiBody({ schema: INGEST_BODY_SCHEMA })
+  @ApiResponse({
+    status: 202,
+    description: "Stored (direct) or acked by the broker (kafka).",
+    schema: INGEST_RESULT_SCHEMA,
+  })
+  @ApiResponse({ status: 400, description: "Malformed body, or a service not in the registry." })
+  @ApiResponse({ status: 401, description: "Missing or wrong token." })
+  @ApiResponse({ status: 403, description: "An `Origin` outside IKNOS_INGEST_ORIGINS." })
+  @ApiResponse({ status: 429, description: "Rate limit for this address." })
+  @ApiResponse({
+    status: 503,
+    description: "Ingestion not configured, or (kafka) the broker unavailable: retry after `Retry-After`.",
+  })
   // 202: the events are committed before this returns, but the caller is a fire-and-forget
   // beacon — "accepted" describes the exchange better than "created", and there is no resource
   // to point it at.
