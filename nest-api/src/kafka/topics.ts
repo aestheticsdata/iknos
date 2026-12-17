@@ -13,6 +13,8 @@ export const KAFKA_HEADER = {
   eventId: "event-id",
   host: "host",
   source: "source",
+  /** On the dead-letter topic only: one of `DEAD_LETTER_REASON`. */
+  reason: "reason",
 } as const;
 
 /** Where a record was read: the `source` header. `pm2` and `nginx` are the tailer's sources' names. */
@@ -20,4 +22,16 @@ export const RECORD_SOURCE = {
   pm2: "pm2",
   nginx: "nginx",
   http: "http",
+} as const;
+
+/** The consumer groups of ADR 0001 §3. Each keeps its own offsets, which is what makes replay one reset. */
+export const KAFKA_GROUP = {
+  writer: "iknos-writer",
+  grouper: "iknos-grouper",
+} as const;
+
+/** Why a record went to the dead-letter topic: the `reason` header. */
+export const DEAD_LETTER_REASON = {
+  undecodable: "undecodable",
+  noEventId: "no-event-id",
 } as const;

@@ -136,10 +136,16 @@ model LogEntry {
   /// Everything the columns above do not claim.
   attrs Json?
 
+  /// IKN-116. The record's deterministic id on the Kafka path (ADR 0001 §5); NULL on the direct
+  /// path. Unique with `ts`, which a partitioned table requires — see the migration for why that
+  /// still dedupes.
+  eventId Bytes? @map("event_id") @db.Binary(16)
+
   /// Composite, and in this order. MySQL requires every unique key of a partitioned table to
   /// contain the partitioning column; InnoDB requires the AUTO_INCREMENT column to lead an
   /// index. `(id, ts)` is the only shape that satisfies both.
   @@id([id, ts])
+  @@unique([eventId, ts])
   @@index([service, ts])
   @@index([level, ts])
   @@index([traceId, ts])
