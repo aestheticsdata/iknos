@@ -2,9 +2,11 @@ import { hostname } from "node:os";
 import { plainToInstance } from "class-transformer";
 import { IsIn, IsInt, IsOptional, IsString, Max, Min, MinLength, validateSync } from "class-validator";
 import { ROLE } from "./role";
+import { DEFAULT_KAFKA_BROKER, INGEST_TRANSPORT } from "./transport";
 
 import type { ValidationError } from "class-validator";
 import type { Role } from "./interfaces/role-types";
+import type { IngestTransport } from "./interfaces/transport-types";
 
 /** IKN-63 — see `IKNOS_SCRAPE_INTERVAL_SECONDS` below. Was a hard-coded 15 until then. */
 export const DEFAULT_SCRAPE_INTERVAL_SECONDS = 30;
@@ -193,6 +195,21 @@ class EnvironmentVariables {
   IKNOS_NGINX_SHARED_LOG?: string;
 
   /**
+   * IKN-115, ADR 0001 §9. `direct` (the default) writes lines straight into MySQL, as Iknos always
+   * has; `kafka` publishes them to `iknos.logs.v1` and leaves the storing to the writer consumer.
+   */
+  @IsOptional()
+  @IsIn(Object.values(INGEST_TRANSPORT), {
+    message: `IKNOS_INGEST_TRANSPORT must be one of ${Object.values(INGEST_TRANSPORT).join(", ")}`,
+  })
+  IKNOS_INGEST_TRANSPORT?: IngestTransport;
+
+  /** IKN-115. Comma-separated `host:port`; unset means the broker on loopback, `127.0.0.1:6902`. */
+  @IsOptional()
+  @IsString()
+  IKNOS_KAFKA_BROKERS?: string;
+
+  /**
    * Requests a minute one OTLP token may make on `POST /api/otlp/v1/traces` (IKN-87). Optional —
    * 120 unless said otherwise.
    *
@@ -279,6 +296,10 @@ export type Config = {
   role: Role;
   /** IKN-84. `null` when set blank — no shared access log on this machine. */
   nginxSharedLog: string | null;
+  /** IKN-115. Where log lines go once read: MySQL directly, or Kafka. */
+  ingestTransport: IngestTransport;
+  /** IKN-115. The brokers, never empty. */
+  kafkaBrokers: string[];
   /** IKN-87. Requests per minute per OTLP token. */
   otlpTokenRatePerMinute: number;
   /** IKN-87. Requests per minute per client address on the OTLP route. */
@@ -342,6 +363,8 @@ export function parseEnv(source: Record<string, unknown>): Config {
     hostLabel: parsed.IKNOS_HOST_LABEL?.trim() || hostname(),
     role: parsed.IKNOS_ROLE ?? ROLE.central,
     nginxSharedLog: sharedLog(parsed.IKNOS_NGINX_SHARED_LOG),
+    ingestTransport: parsed.IKNOS_INGEST_TRANSPORT ?? INGEST_TRANSPORT.direct,
+    kafkaBrokers: brokers(parsed.IKNOS_KAFKA_BROKERS),
     otlpTokenRatePerMinute: parsed.IKNOS_OTLP_TOKEN_RATE_PER_MINUTE ?? DEFAULT_OTLP_TOKEN_RATE_PER_MINUTE,
     otlpIpRatePerMinute: parsed.IKNOS_OTLP_IP_RATE_PER_MINUTE ?? DEFAULT_OTLP_IP_RATE_PER_MINUTE,
     contentMaxRetentionDays: parsed.IKNOS_CONTENT_MAX_RETENTION_DAYS ?? DEFAULT_CONTENT_MAX_RETENTION_DAYS,
@@ -362,3 +385,12 @@ const sharedLog = (raw: string | undefined) => {
   if (raw === undefined) return "/var/log/nginx/access.log";
   return raw.trim() === "" ? null : raw.trim();
 };
+
+/** The configured brokers, or the one on loopback when unset or blank. */
+function brokers(value: string | undefined): string[] {
+  const list = (value ?? "")
+    .split(",")
+    .map((broker) => broker.trim())
+    .filter((broker) => broker !== "");
+  return list.length > 0 ? list : [DEFAULT_KAFKA_BROKER];
+}

@@ -1,4 +1,6 @@
 import { parseEnv } from "@config/env.validation";
+import { INGEST_TRANSPORT } from "@config/transport";
+import { KafkaProducer } from "@kafka/kafka-producer";
 import { IngestService } from "./ingest.service";
 import { NginxSource } from "./nginx-source";
 import { Pm2Source } from "./pm2-source";
@@ -14,14 +16,31 @@ import type { RecordSink } from "./writer";
  * PM2 first, so on a tick where the database is unreachable the source that does not need it has
  * already run.
  */
-export function buildIngestService(sink: RecordSink, prisma: PrismaService): IngestService {
+export function buildIngestService(
+  sink: RecordSink,
+  prisma: PrismaService,
+  producer: KafkaProducer | null,
+): IngestService {
   const env = parseEnv({ ...process.env });
   return new IngestService(
     {
       sources: [new Pm2Source(env.pm2LogGlob), new NginxSource(prisma, env.nginxSharedLog, env.hostLabel)],
       host: env.hostLabel,
+      producer,
     },
     sink,
     prisma,
   );
+}
+
+/**
+ * The Nest token of the process's one Kafka producer (IKN-115): `null` unless
+ * `IKNOS_INGEST_TRANSPORT=kafka`. The tailer's chunks and the posted events share it.
+ */
+export const KAFKA_PRODUCER = Symbol("KAFKA_PRODUCER");
+
+export function buildKafkaProducer(): KafkaProducer | null {
+  const env = parseEnv({ ...process.env });
+  if (env.ingestTransport !== INGEST_TRANSPORT.kafka) return null;
+  return new KafkaProducer({ brokers: env.kafkaBrokers, clientId: `iknos-${env.hostLabel}` });
 }

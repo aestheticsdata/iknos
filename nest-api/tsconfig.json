@@ -25,6 +25,7 @@
       "@generated/*": ["./generated/*"],
       "@ingest/*": ["./src/ingest/*"],
       "@issues/*": ["./src/issues/*"],
+      "@kafka/*": ["./src/kafka/*"],
       "@logs/*": ["./src/logs/*"],
       "@maintenance/*": ["./src/maintenance/*"],
       "@metrics/*": ["./src/metrics/*"],

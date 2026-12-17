@@ -6,7 +6,9 @@ import { LogRelaySubscriber } from "@stream/log-relay";
 import { HttpIngestController } from "./http-ingest.controller";
 import { HttpIngestService } from "./http-ingest.service";
 import { IngestService } from "./ingest.service";
-import { buildIngestService } from "./ingest-factory";
+import { buildIngestService, buildKafkaProducer, KAFKA_PRODUCER } from "./ingest-factory";
+
+import type { KafkaProducer } from "@kafka/kafka-producer";
 
 /**
  * The two ways a log line gets in, and the bus they both publish to.
@@ -35,10 +37,12 @@ import { buildIngestService } from "./ingest-factory";
     HttpIngestService,
     // The other hosts' collectors' lines, onto the same bus (IKN-122).
     LogRelaySubscriber,
+    { provide: KAFKA_PRODUCER, useFactory: buildKafkaProducer },
     {
       provide: IngestService,
-      useFactory: (bus: LogBus, prisma: PrismaService) => buildIngestService(bus, prisma),
-      inject: [LogBus, PrismaService],
+      useFactory: (bus: LogBus, prisma: PrismaService, producer: KafkaProducer | null) =>
+        buildIngestService(bus, prisma, producer),
+      inject: [LogBus, PrismaService, KAFKA_PRODUCER],
     },
   ],
   exports: [LogBus, IngestService],

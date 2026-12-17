@@ -25,6 +25,8 @@ const chunk = (n: number) => ({
   records: Array.from({ length: n }, (_, i) => record(`line ${i}`)),
   offset: { filePath: "/tmp/a.log", dev: 1n, inode: 2n, byteOffset: 10n },
   bytes: n * 10,
+  starts: Array.from({ length: n }, (_, i) => BigInt(i * 10)),
+  source: "pm2",
 });
 
 describe("Writer backpressure", () => {
@@ -70,11 +72,15 @@ describe("Writer backpressure", () => {
     const w = new Writer({ persist }, { emit: vi.fn() });
 
     w.submit({
+      starts: [],
+      source: "pm2",
       records: Array.from({ length: 150 }, (_, i) => record(`a${i}`)),
       offset: { filePath: "/tmp/a.log", dev: 1n, inode: 2n, byteOffset: 1000n },
       bytes: 1000,
     });
     w.submit({
+      starts: [],
+      source: "pm2",
       records: Array.from({ length: 150 }, (_, i) => record(`b${i}`)),
       offset: { filePath: "/tmp/a.log", dev: 1n, inode: 2n, byteOffset: 2000n },
       bytes: 1000,
@@ -112,6 +118,8 @@ describe("Writer instrumentation", () => {
     // Out of order on purpose: two files are tailed independently, so a batch routinely carries
     // an older line after a newer one.
     w.submit({
+      starts: [],
+      source: "pm2",
       records: [at("2026-08-21T12:00:08Z"), at("2026-08-21T12:00:04Z")],
       offset: { filePath: "/tmp/a.log", dev: 1n, inode: 2n, byteOffset: 10n },
       bytes: 200,
@@ -127,6 +135,8 @@ describe("Writer instrumentation", () => {
     vi.setSystemTime(Date.parse("2026-08-21T12:00:00Z"));
 
     w.submit({
+      starts: [],
+      source: "pm2",
       records: [at("2026-08-21T12:05:00Z")],
       offset: { filePath: "/tmp/a.log", dev: 1n, inode: 2n, byteOffset: 10n },
       bytes: 100,
@@ -161,6 +171,8 @@ describe("Writer instrumentation", () => {
   it("counts lines that had to be stored degraded", async () => {
     const w = new Writer({ persist: vi.fn() }, { emit: vi.fn() });
     w.submit({
+      starts: [],
+      source: "pm2",
       records: [record("clean"), { ...record("{not json"), degraded: true }],
       offset: { filePath: "/tmp/a.log", dev: 1n, inode: 2n, byteOffset: 10n },
       bytes: 200,

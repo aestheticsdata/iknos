@@ -1,9 +1,13 @@
+import { parseEnv } from "@config/env.validation";
 import { PrismaService } from "@db/prisma.service";
-import { Injectable } from "@nestjs/common";
+import { httpMessage } from "@kafka/messages";
+import { Inject, Injectable } from "@nestjs/common";
 import { LogBus } from "@stream/log-bus";
+import { KAFKA_PRODUCER } from "./ingest-factory";
 import { parse } from "./parser";
 import { persistBatch } from "./writer";
 
+import type { KafkaProducer } from "@kafka/kafka-producer";
 import type { LogRecord } from "./log-record";
 
 /**
@@ -42,12 +46,33 @@ function toRecord(event: unknown, service: string): LogRecord | null {
   }
 }
 
+/**
+ * The event's own ECS `event.id`, dotted or nested, when it sent one: what makes a retried POST the
+ * same event on the Kafka path (ADR 0001 §5).
+ */
+function clientEventId(event: unknown): string | null {
+  if (typeof event !== "object" || event === null) return null;
+  const e = event as Record<string, unknown>;
+  const nested = typeof e.event === "object" && e.event !== null ? (e.event as Record<string, unknown>).id : undefined;
+  const id = e["event.id"] ?? nested;
+  return typeof id === "string" && id !== "" ? id : null;
+}
+
+/** Thrown when the broker did not ack: the controller answers 503 with `Retry-After`. */
+export class BrokerUnavailableError extends Error {}
+
 @Injectable()
 export class HttpIngestService {
+  private readonly host: string;
+
+  /** `producer` is `null` on the direct path (IKN-115). */
   constructor(
     private readonly prisma: PrismaService,
     private readonly bus: LogBus,
-  ) {}
+    @Inject(KAFKA_PRODUCER) private readonly producer: KafkaProducer | null,
+  ) {
+    this.host = parseEnv({ ...process.env }).hostLabel;
+  }
 
   /**
    * Written straight through rather than queued on the `Writer`, and the difference is a
@@ -67,12 +92,22 @@ export class HttpIngestService {
    * keeps it — a server-side relay forwarding someone else's logs knows better than we do.
    */
   async ingest(service: string, events: unknown[], clientIp: string | null = null): Promise<IngestResult> {
-    const records = events
-      .map((event) => toRecord(event, service))
-      .filter((r): r is LogRecord => r !== null)
-      .map((r) => (r.clientIp === null ? { ...r, clientIp } : r));
+    const read = events
+      .map((event) => ({ record: toRecord(event, service), clientId: clientEventId(event) }))
+      .filter((e): e is { record: LogRecord; clientId: string | null } => e.record !== null)
+      .map((e) => (e.record.clientIp === null ? { ...e, record: { ...e.record, clientIp } } : e));
+    const records = read.map((e) => e.record);
 
-    if (records.length > 0) {
+    if (records.length > 0 && this.producer !== null) {
+      // The Kafka path (IKN-115): "accepted" means acked by the broker, durable in the log, stored
+      // a moment later by the writer consumer, which also feeds the live tail. Nothing is queued in
+      // memory: a broker that does not ack is the caller's 503 to retry.
+      try {
+        await this.producer.send(read.map((e) => httpMessage(e.record, { host: this.host, clientId: e.clientId })));
+      } catch (err) {
+        throw new BrokerUnavailableError(String(err));
+      }
+    } else if (records.length > 0) {
       await persistBatch(this.prisma, records, []);
       // After the commit, never before — the live tail must not show a line a rollback then
       // un-writes. Same ordering the writer keeps.

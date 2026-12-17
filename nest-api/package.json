@@ -31,6 +31,7 @@
     "test:watch": "NODE_OPTIONS=--expose-gc vitest"
   },
   "dependencies": {
+    "@confluentinc/kafka-javascript": "^1.11.1",
     "@elastic/ecs-pino-format": "^1.5.0",
     "@nestjs/common": "^12.2.0",
     "@nestjs/config": "^12.0.1",

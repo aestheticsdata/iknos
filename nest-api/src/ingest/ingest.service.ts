@@ -1,13 +1,14 @@
 import { logger } from "@common/logger";
 import { PrismaService } from "@db/prisma.service";
+import { KafkaPublisher } from "@kafka/publisher";
 import { Injectable } from "@nestjs/common";
 import { Tailer } from "./tailer";
 import { FLUSH_INTERVAL_MS, persistBatch, Writer } from "./writer";
 
 import type { OnApplicationBootstrap, OnApplicationShutdown } from "@nestjs/common";
-import type { CollectorSpec } from "./interfaces/ingest-types";
+import type { ChunkSink, CollectorSpec } from "./interfaces/ingest-types";
 import type { RateSnapshot } from "./rate-window";
-import type { RecordSink } from "./writer";
+import type { OffsetRow, RecordSink } from "./writer";
 
 const POLL_INTERVAL_MS = 1000;
 
@@ -40,7 +41,8 @@ export type IngestStats = {
  */
 @Injectable()
 export class IngestService implements OnApplicationBootstrap, OnApplicationShutdown {
-  private writer!: Writer;
+  /** The direct `Writer`, or the Kafka publisher (IKN-115). Everything below reads it the same way. */
+  private writer!: ChunkSink;
   private tailer!: Tailer;
   private timers: NodeJS.Timeout[] = [];
   private polling = false;
@@ -57,22 +59,25 @@ export class IngestService implements OnApplicationBootstrap, OnApplicationShutd
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    const { host, sources } = this.collector;
-    this.writer = new Writer(
-      {
-        persist: (records, offsets) =>
-          persistBatch(
-            this.prisma,
-            records,
-            offsets.map((o) => ({ ...o, host })),
-          ),
+    const { host, sources, producer } = this.collector;
+    const withHost = (offsets: OffsetRow[]) => offsets.map((o) => ({ ...o, host }));
+    this.writer =
+      producer === null
+        ? new Writer({ persist: (records, offsets) => persistBatch(this.prisma, records, withHost(offsets)) }, this.bus)
+        : // The live tail is fed by the writer consumer after its commit, not here (ADR 0001 §8).
+          new KafkaPublisher({
+            sender: producer,
+            host,
+            persistOffsets: (offsets) => persistBatch(this.prisma, [], withHost(offsets)),
+          });
+    this.tailer = new Tailer(
+      sources,
+      (chunk) => {
+        this.writer.submit(chunk);
+        this.offsets.set(chunk.offset.filePath, chunk.offset.byteOffset);
       },
-      this.bus,
+      () => this.writer.hasRoom(),
     );
-    this.tailer = new Tailer(sources, (chunk) => {
-      this.writer.submit(chunk);
-      this.offsets.set(chunk.offset.filePath, chunk.offset.byteOffset);
-    });
 
     // The stored positions are the other half of no-loss-no-duplicate: whatever the last
     // committed transaction accounted for is where reading resumes.
@@ -160,5 +165,6 @@ export class IngestService implements OnApplicationBootstrap, OnApplicationShutd
     // One last drain, so a clean shutdown ships what the queue still holds instead of leaving it
     // for the restart to re-read.
     await this.writer.flush();
+    await this.collector.producer?.close();
   }
 }

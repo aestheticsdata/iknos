@@ -2,8 +2,9 @@ import { open, stat } from "node:fs/promises";
 import { logger } from "@common/logger";
 import { LineBuffer } from "./line-buffer";
 import { decide } from "./rotation";
-import { foldStackLines } from "./stack-fold";
+import { foldStackSpans } from "./stack-fold";
 
+import type { PositionedLine } from "./interfaces/ingest-types";
 import type { LogRecord } from "./log-record";
 import type { StoredOffset } from "./rotation";
 import type { Source, SourceFile } from "./source";
@@ -42,9 +43,15 @@ export class Tailer {
    */
   lastPollAt: Date | null = null;
 
+  /**
+   * `hasRoom` is asked before every read (IKN-115). On the Kafka path the file is the buffer: when
+   * the publisher holds as many unacked records as it allows, the tailer stops reading, and resumes
+   * from the same byte once the broker has caught up. The direct writer always answers yes.
+   */
   constructor(
     private readonly sources: Source[],
     private readonly submit: (chunk: Chunk) => void,
+    private readonly hasRoom: () => boolean = () => true,
   ) {}
 
   /**
@@ -129,6 +136,7 @@ export class Tailer {
       const buf = Buffer.alloc(READ_CHUNK);
 
       for (;;) {
+        if (!this.hasRoom()) break;
         const { bytesRead } = await fh.read(buf, 0, READ_CHUNK, Number(pos));
         if (bytesRead === 0) break;
 
@@ -146,13 +154,23 @@ export class Tailer {
         // this module exists to prevent, so the two facts move together or not at all.
         entry.offset = { dev: now.dev, inode: now.inode, byteOffset: pos };
 
-        const lines: string[] = [];
-        for (let line = entry.buffer.nextLine(); line !== null; line = entry.buffer.nextLine()) lines.push(line);
+        // Where the buffer's first byte sits in the file: everything before `pos` that is still in
+        // the buffer. Each line then starts where the previous one ended (IKN-115).
+        let cursor = pos - BigInt(entry.buffer.pendingBytes);
+        const lines: PositionedLine[] = [];
+        for (let span = entry.buffer.nextSpan(); span !== null; span = entry.buffer.nextSpan()) {
+          lines.push({ text: span.line, start: cursor });
+          cursor += BigInt(span.bytes);
+        }
         // A stack printed to stderr becomes one row, not one per frame (IKN-75).
         const records: LogRecord[] = [];
-        for (const line of stream === "err" ? foldStackLines(lines) : lines) {
-          const record = source.parse(line, service, stream);
-          if (record) records.push(record);
+        const starts: bigint[] = [];
+        for (const line of stream === "err" ? foldStackSpans(lines) : lines) {
+          const record = source.parse(line.text, service, stream);
+          if (record) {
+            records.push(record);
+            starts.push(line.start);
+          }
         }
         if (records.length === 0) continue;
 
@@ -171,6 +189,8 @@ export class Tailer {
           records,
           offset: { filePath: file, dev: now.dev, inode: now.inode, byteOffset: committed },
           bytes,
+          starts,
+          source: source.name,
         });
       }
     } finally {

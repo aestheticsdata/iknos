@@ -15,6 +15,8 @@
  */
 export const MAX_LINE_BYTES = 1024 * 1024;
 
+import type { LineSpan } from "./interfaces/ingest-types";
+
 const LF = 0x0a;
 const CR = 0x0d;
 
@@ -33,6 +35,15 @@ export class LineBuffer {
    * Returns the next complete line, or null if no newline has arrived yet.
    */
   nextLine(): string | null {
+    return this.nextSpan()?.line ?? null;
+  }
+
+  /**
+   * The next complete line and how many bytes it took off the buffer, newline included. The byte
+   * count is what lets the tailer know where each line started in the file (IKN-115), which is
+   * what a record's `event_id` is made of.
+   */
+  nextSpan(): LineSpan | null {
     const idx = this.buf.indexOf(LF);
     if (idx === -1) return null;
 
@@ -43,7 +54,7 @@ export class LineBuffer {
     // A view, not a copy. The next push() concatenates into a fresh allocation, so the original
     // chunk is released then; nothing accumulates.
     this.buf = this.buf.subarray(idx + 1);
-    return line;
+    return { line, bytes: idx + 1 };
   }
 
   get pendingBytes(): number {

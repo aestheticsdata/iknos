@@ -1,5 +1,7 @@
 import { stripVTControlCharacters } from "node:util";
 
+import type { PositionedLine } from "./interfaces/ingest-types";
+
 /**
  * One exception printed to stderr, put back into one line before it is parsed (IKN-75).
  *
@@ -33,10 +35,14 @@ const MAX_MESSAGE_LINES = 4;
 const isFrame = (line: string): boolean => FRAME.test(line);
 const isHeader = (line: string): boolean => HEADER.test(stripVTControlCharacters(line).trim());
 
-type Block = { lines: string[]; framed: boolean };
+type Block = { lines: PositionedLine[]; framed: boolean };
 
-/** A block's lines as they go out: one joined line if a frame proved it a stack, else each alone. */
-const release = (block: Block): string[] => (block.framed ? [block.lines.join("\n")] : block.lines);
+/**
+ * A block's lines as they go out: one joined line if a frame proved it a stack, else each alone.
+ * A joined stack starts where its header did: that is the position its `event_id` is made of.
+ */
+const release = (block: Block): PositionedLine[] =>
+  block.framed ? [{ text: block.lines.map((l) => l.text).join("\n"), start: block.lines[0].start }] : block.lines;
 
 /** A line that may extend a header still waiting for its first frame. */
 const extendsMessage = (block: Block, line: string): boolean =>
@@ -54,20 +60,25 @@ const extendsMessage = (block: Block, line: string): boolean =>
  * before — folding must never glue together lines that were not one exception.
  */
 export function foldStackLines(lines: string[]): string[] {
-  const out: string[] = [];
+  return foldStackSpans(lines.map((text) => ({ text, start: 0n }))).map((l) => l.text);
+}
+
+/** `foldStackLines`, carrying where each line starts in its file (IKN-115). */
+export function foldStackSpans(lines: PositionedLine[]): PositionedLine[] {
+  const out: PositionedLine[] = [];
   let open: Block | null = null;
 
   for (const line of lines) {
-    if (open !== null && (isFrame(line) || extendsMessage(open, line))) {
+    if (open !== null && (isFrame(line.text) || extendsMessage(open, line.text))) {
       open.lines.push(line);
-      open.framed ||= isFrame(line);
+      open.framed ||= isFrame(line.text);
       continue;
     }
 
     if (open !== null) out.push(...release(open));
     // A frame with no open header is an orphan whose header was in the previous chunk: stored
     // alone, as it always was.
-    open = isHeader(line) ? { lines: [line], framed: false } : null;
+    open = isHeader(line.text) ? { lines: [line], framed: false } : null;
     if (open === null) out.push(line);
   }
   if (open !== null) out.push(...release(open));
