@@ -206,6 +206,16 @@ the topic and not yet in MySQL is lost: drain first (consumer lag 0) if that mat
 topics, under `.kafka/` (git-ignored). It needs a JRE (`brew install openjdk@21`). Ctrl-C stops it;
 `rm -rf .kafka` wipes it. No Docker.
 
+**Rebuild the issues from the topic** (IKN-118, ADR §11). This applies only when the central host runs on `kafka`;
+on `direct` the route answers 409. It empties `issue`, `issue_event` and `grouped_event`, triage
+included, and regroups the last 72 h under the current fingerprint rules:
+
+```bash
+ssh ks-5-canada 'cd /var/www/iknos/nest-api && IKNOS_PORT=6900 pnpm issues:rebuild'
+```
+
+Its progress is the grouper's lag on `/metrics` (`iknos_kafka_grouper_lag_messages`) falling to 0.
+
 ## nginx access logs (IKN-16)
 
 Three things on the box, none of them in this repository, and all three failing **silently** when

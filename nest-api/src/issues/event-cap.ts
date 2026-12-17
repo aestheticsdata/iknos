@@ -26,6 +26,11 @@ export class EventCap {
 
   constructor(private readonly perMinute: number) {}
 
+  /** Forget every booking: after a rebuild, `issue_event` is empty again (IKN-118). */
+  reset(): void {
+    this.seen.clear();
+  }
+
   /**
    * Whether this occurrence may be written as a row, and books it if so.
    *

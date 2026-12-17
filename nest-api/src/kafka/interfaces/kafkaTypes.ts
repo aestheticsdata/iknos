@@ -1,7 +1,7 @@
 import type { IngestTransport } from "@config/interfaces/transport-types";
 import type { LogRecord } from "@ingest/log-record";
 import type { OffsetRow } from "@ingest/writer";
-import type { DEAD_LETTER_REASON, KAFKA_TOPIC, RECORD_SOURCE } from "../topics";
+import type { DEAD_LETTER_REASON, KAFKA_GROUP, KAFKA_TOPIC, RECORD_SOURCE } from "../topics";
 
 export type RecordSource = (typeof RECORD_SOURCE)[keyof typeof RECORD_SOURCE];
 
@@ -55,6 +55,8 @@ export type WriterPorts = {
 
 export type KafkaTopic = (typeof KAFKA_TOPIC)[keyof typeof KAFKA_TOPIC];
 
+export type KafkaGroup = (typeof KAFKA_GROUP)[keyof typeof KAFKA_GROUP];
+
 /** One partition's offsets in a topic: the first still kept, and the next to be written. */
 export type PartitionWatermark = { partition: number; low: bigint; high: bigint };
 
@@ -68,6 +70,8 @@ export type CommittedOffset = { partition: number; offset: bigint | null };
 export type LagSnapshot = {
   /** Messages in `iknos.logs.v1` the writer group has not committed yet. */
   writerLag: number | null;
+  /** Messages in `iknos.logs.v1` the grouper group has not committed yet (IKN-118). */
+  grouperLag: number | null;
   /** Messages kept in the dead-letter topic (72 h retention): anything above zero is a fault. */
   deadLetters: number | null;
   readAt: Date | null;
