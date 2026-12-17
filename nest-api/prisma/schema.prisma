@@ -391,6 +391,17 @@ model IssueEvent {
   @@map("issue_event")
 }
 
+/// An error record the Kafka grouper has already counted (IKN-118): what makes a redelivered or
+/// re-published record count once. Only the heads of grouped exceptions, partitioned by day and
+/// pruned on the log window. See the migration for the reasoning.
+model GroupedEvent {
+  eventId Bytes    @map("event_id") @db.Binary(16)
+  ts      DateTime @db.DateTime(3)
+
+  @@id([eventId, ts])
+  @@map("grouped_event")
+}
+
 /// One alerting episode — a rule that became true for a service, and everything that happened to
 /// it since (IKN-10).
 ///

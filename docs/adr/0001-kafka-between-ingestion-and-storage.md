@@ -3,7 +3,7 @@
 - **Status:** accepted, 2026-12-17
 - **Ticket:** IKN-113, for the epic IKN-112 (M5)
 - **Followed by:** IKN-114 (broker), IKN-115 (producer), IKN-116 (writer consumer), IKN-117 (DLQ, lag),
-  IKN-118 (grouper and replay), IKN-119 (the proof)
+  IKN-118 (grouper and replay, §11), IKN-119 (the proof)
 
 ## Context
 
@@ -210,6 +210,73 @@ KafkaJS-compatible API). We do not use `kafkajs`: it has had no release since 20
 dropped the old protocol versions it relies on (KIP-896). The cost is a native module. It ships
 prebuilt binaries for linux-x64 (both servers) and darwin-arm64 (the laptop). The `node:24` CI
 image needs no toolchain.
+
+### 11. The grouper on the stream (IKN-118, recorded 2026-12-17)
+
+**Outcome: `coalesce` works on the stream, so the grouper consumes the topic.** On `kafka`, the
+`iknos-grouper` consumer group reads `iknos.logs.v1` and writes `issue` and `issue_event`. The table
+pass stays for rows written without an `event_id`, those of a collector still on `direct`, and is
+the only grouper on a host on `direct`.
+
+**What the table pass's settle lag was protecting against.** `GrouperService` reads `log_entry` only
+up to `now − SETTLE_MS` (30 s), behind a `(ts, id)` high-water mark. Rows reach the table in batches,
+from several files, stamped with the app's own clock. A row can therefore be committed *behind* a
+watermark that has already passed its `ts`. The settle lag waits until nothing can still land
+there. It covers two things:
+
+1. **Completeness:** a stack's header and frames, written in the same breath, are all in the window
+   before `coalesce` sees them.
+2. **A monotone cursor:** nothing is skipped, and nothing is read twice.
+
+**Why Kafka ordering covers both.**
+
+- **The cursor is the offset, not `ts`.** A partition is append-only and read in offset order, so
+  there is nothing "behind" to wait for. The settle lag goes, and an error becomes an issue within a
+  batch instead of 30 to 45 s later.
+- **The key is the service.** All of a service's records are in one partition, in the order the
+  collector read its file, which is the order `coalesce` needs. Since IKN-75, stacks are also
+  already folded into one record at read time, when they fit in one read chunk.
+- **What Kafka does not give is batch boundaries:** a batch can end between a header and its frames.
+  `coalesceStream` holds each service's last exception until the next batch, or until `HOLD_MS`
+  (2 s) has passed with nothing to join it. The committed offset never moves past a held
+  exception, so a restart re-reads it.
+
+**Idempotency on `event_id`.** The stream is at-least-once. A batch is redelivered after a crash
+before its commit; a line is re-published under the same `event_id` after a crash before its file
+offset was written (§6, rows 2–3). Issues count occurrences, so either would count twice.
+
+- `grouped_event (event_id, ts)` records the head of every exception counted, in the **same MySQL
+  transaction** as the `issue` upserts and `issue_event` rows.
+- The ids already there are not counted again, and a rollback leaves them uncounted too.
+- The table is partitioned by day and pruned on the log window. It guards a 72 h topic.
+- An offset fence stored in MySQL was considered and rejected: it misses the producer's re-publish,
+  which arrives at a *new* offset.
+
+**Failures.**
+
+- Transient errors are retried with `retry.ts`'s backoff, and nothing is committed meanwhile.
+- After `MAX_BATCH_ATTEMPTS`, a batch whose grouping keeps failing is given up and committed, with a
+  line on stderr. Issues are derived data: every row is still in `log_entry`, and a rebuild
+  recounts it.
+
+**Replay: `pnpm issues:rebuild`.**
+
+1. The command stops the grouper consumer.
+2. It truncates `issue`, `issue_event` and `grouped_event`.
+3. It deletes the `iknos-grouper` group. The broker refuses to reset the offsets of a group with a
+   member, and a group that no longer exists starts from the earliest offset.
+4. It starts the consumer again.
+
+It runs in the API process, through `POST /internal/issues/rebuild`. The route answers on loopback
+only: the vhost sends `/internal` to the front, and a proxied request is refused.
+
+**Limits:**
+
+- A replay reaches back as far as the topic's retention, **72 h**. Older issues are gone after a
+  rebuild.
+- **Triage is lost:** an issue that was resolved or ignored comes back unresolved.
+- Rows written on `direct` (NULL `event_id`) are not in the topic, so a rebuild does not regroup
+  them. It is meant for a fleet that is all on `kafka`.
 
 ## Rejected
 

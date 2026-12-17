@@ -5,7 +5,7 @@ import { groupLag, keptMessages } from "./lag";
 import { KAFKA_GROUP, KAFKA_TOPIC } from "./topics";
 
 import type { OnApplicationBootstrap, OnApplicationShutdown } from "@nestjs/common";
-import type { KafkaTopic, LagSnapshot, PartitionWatermark } from "./interfaces/kafkaTypes";
+import type { CommittedOffset, KafkaGroup, KafkaTopic, LagSnapshot, PartitionWatermark } from "./interfaces/kafkaTypes";
 import type { KafkaProducer } from "./kafka-producer";
 
 /** Fifteen seconds: half a scrape interval, so every scrape of `/metrics` reads a fresh figure. */
@@ -32,7 +32,7 @@ export class KafkaLagService implements OnApplicationBootstrap, OnApplicationShu
   private reading = false;
   /** The client refuses a second `connect()`: one connection, made again only after it failed. */
   private connection: Promise<void> | null = null;
-  snapshot: LagSnapshot = { writerLag: null, deadLetters: null, readAt: null };
+  snapshot: LagSnapshot = { writerLag: null, grouperLag: null, deadLetters: null, readAt: null };
 
   constructor(@Inject(KAFKA_PRODUCER) private readonly producer: KafkaProducer | null) {}
 
@@ -64,25 +64,27 @@ export class KafkaLagService implements OnApplicationBootstrap, OnApplicationShu
       this.connection ??= admin.connect();
       await this.connection;
       const logs = await this.watermarks(admin, KAFKA_TOPIC.logs);
-      const [group] = await admin.fetchOffsets({
-        groupId: KAFKA_GROUP.writer,
-        topics: [KAFKA_TOPIC.logs],
-        timeout: ADMIN_TIMEOUT_MS,
-      });
-      const committed = (group?.partitions ?? []).map(({ partition, offset }) => ({
-        partition,
-        offset: BigInt(offset) < 0n ? null : BigInt(offset),
-      }));
+      const writerLag = groupLag(logs, await this.committed(admin, KAFKA_GROUP.writer));
+      const grouperLag = groupLag(logs, await this.committed(admin, KAFKA_GROUP.grouper));
       const dlq = await this.watermarks(admin, KAFKA_TOPIC.deadLetters);
-      this.snapshot = { writerLag: groupLag(logs, committed), deadLetters: keptMessages(dlq), readAt: new Date() };
+      this.snapshot = { writerLag, grouperLag, deadLetters: keptMessages(dlq), readAt: new Date() };
     } catch {
       this.connection = null;
       // A broker that does not answer has no lag to report, and certainly not the last one read.
       // The client logs the failure itself, on stderr and out of the ingestion loop.
-      this.snapshot = { writerLag: null, deadLetters: null, readAt: this.snapshot.readAt };
+      this.snapshot = { writerLag: null, grouperLag: null, deadLetters: null, readAt: this.snapshot.readAt };
     } finally {
       this.reading = false;
     }
+  }
+
+  /** A group's committed offsets on the log topic; a partition it never committed on is `null`. */
+  private async committed(admin: Kafka.Admin, groupId: KafkaGroup): Promise<CommittedOffset[]> {
+    const [group] = await admin.fetchOffsets({ groupId, topics: [KAFKA_TOPIC.logs], timeout: ADMIN_TIMEOUT_MS });
+    return (group?.partitions ?? []).map(({ partition, offset }) => ({
+      partition,
+      offset: BigInt(offset) < 0n ? null : BigInt(offset),
+    }));
   }
 
   private async watermarks(admin: Kafka.Admin, topic: KafkaTopic): Promise<PartitionWatermark[]> {

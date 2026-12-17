@@ -4,6 +4,7 @@ import type { SelfMetrics } from "./interfaces/kafkaTypes";
 export const SELF_METRIC = {
   transport: "iknos_ingest_transport_info",
   writerLag: "iknos_kafka_writer_lag_messages",
+  grouperLag: "iknos_kafka_grouper_lag_messages",
   deadLetters: "iknos_kafka_dead_letter_messages",
   stored: "iknos_kafka_writer_stored_total",
   duplicates: "iknos_kafka_writer_duplicates_total",
@@ -39,6 +40,15 @@ export function renderMetrics(metrics: SelfMetrics): string {
         "Messages iknos-writer has not committed.",
         GAUGE,
         `${SELF_METRIC.writerLag} ${lag.writerLag}`,
+      ),
+    );
+  if (lag?.grouperLag != null)
+    blocks.push(
+      block(
+        SELF_METRIC.grouperLag,
+        "Messages iknos-grouper has not committed.",
+        GAUGE,
+        `${SELF_METRIC.grouperLag} ${lag.grouperLag}`,
       ),
     );
   if (lag?.deadLetters != null)

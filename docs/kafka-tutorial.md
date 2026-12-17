@@ -15,7 +15,7 @@ then the ADR when you want the reasons for one particular choice.
 3. [The picture: before and after](#3-the-picture-before-and-after)
 4. [The life of one log line](#4-the-life-of-one-log-line)
 5. [The guarantee: at-least-once, made idempotent](#5-the-guarantee-at-least-once-made-idempotent)
-6. [When things go wrong](#6-when-things-go-wrong)
+6. [When things go wrong](#6-when-things-go-wrong) (and [replay](#6b-replay-rebuilding-the-issues))
 7. [Watching it: lag, DLQ, alerts](#7-watching-it-lag-dlq-alerts)
 8. [Running it](#8-running-it)
 9. [Hands-on: commands to try](#9-hands-on-commands-to-try)
@@ -48,7 +48,7 @@ also go back and read them again: that is called a **replay**.
 | **Headers** | Small key/value strings beside the message. | `event-id`, `host`, `source` |
 | **Producer** | A client that appends messages. | the collector on each host, and `POST /api/ingest` |
 | **Consumer** | A client that reads messages. | the writer consumer, which stores them in MySQL |
-| **Consumer group** | A named set of consumers that share the work. Kafka remembers, **per group**, the next offset to read in each partition. | `iknos-writer` (and later `iknos-grouper`) |
+| **Consumer group** | A named set of consumers that share the work. Kafka remembers, **per group**, the next offset to read in each partition. | `iknos-writer` (stores rows) and `iknos-grouper` (builds issues) |
 | **Commit** | A consumer telling the broker "my group is done up to offset N". After a restart, the group resumes from there. | done by hand, only after MySQL has stored the rows |
 | **Ack** | The broker telling a producer "I have written your message". | the producer moves the file offset only after the ack |
 | **Lag** | Messages written to a partition that a group has not committed yet. The "to do" pile. | `iknos_kafka_writer_lag_messages` |
@@ -85,8 +85,8 @@ At this volume (about 5 M lines a day, one user), a job queue on the Redis we al
 enough to move lines from a reader to a writer. Kafka is here for three things a queue does not do
 (ADR §1):
 
-1. **Replay.** When a fingerprinting or grouping rule changes, reset the grouper's consumer group
-   and read the last 72 hours again to rebuild the issues (IKN-118).
+1. **Replay.** When a fingerprinting or grouping rule changes, `pnpm issues:rebuild` resets the
+   grouper's consumer group and reads the last 72 hours again to rebuild the issues (section 6b).
 2. **Independent readers.** Storage and grouping read the same messages, each at its own pace, each
    with its own committed offset. A slow MySQL no longer slows down reading the files.
 3. **Order per key.** See above.
@@ -126,6 +126,8 @@ flowchart LR
     H[POST /api/ingest] --> K
     K[(Kafka broker<br/>iknos.logs.v1)]
     K --> WC[WriterConsumerService<br/>group iknos-writer]
+    K --> GC[GrouperConsumerService<br/>group iknos-grouper]
+    GC -->|issue, issue_event| DB
     WC -->|INSERT IGNORE| DB[(MySQL)]
     WC -->|after commit| BUS[LogBus → live tail]
     WC -->|unstorable| DLQ[(iknos.logs.dlq.v1)]
@@ -210,10 +212,25 @@ The column conversion (clamping long strings, mapping fields to columns) is `toR
 `nest-api/src/ingest/log-row.ts`, the same function the `direct` path uses. Both paths produce the
 same rows.
 
-### Step 6 — it shows up
+### Step 6 — it becomes an issue
 
-The row is in `log_entry`, so search, the Logs view and the issue grouper see it. The live tail got
-it in step 5.4, after the commit, so it can never show a line that a rollback undid.
+Independently of the writer, a **second consumer group**, `iknos-grouper`, reads the same message
+(`nest-api/src/issues/grouper-consumer.service.ts`, logic in `grouper-loop.ts`). This is Kafka's
+"independent readers" at work: two groups, two sets of offsets, the same topic. The grouper's steps:
+
+1. keeps error records only, and rejoins stack lines with `coalesceStream`
+   (`stream-coalesce.ts`). A batch can end between a stack's header and its frames, so each
+   service's last exception is **held** until the next batch, or for 2 s;
+2. in **one MySQL transaction**: looks up the exceptions' `event_id`s in `grouped_event`, keeps only
+   the ones never counted, records their ids, and upserts their issues (`issue-fold.ts`,
+   `issue-store.ts`, the same code the table pass uses);
+3. commits its offset, but never past an exception it is still holding.
+
+### Step 7 — it shows up
+
+The row is in `log_entry`, so search and the Logs view see it, and its issue is in the Issues
+panel. The live tail got it in step 5.4, after the commit, so it can never show a line that a
+rollback undid.
 
 ---
 
@@ -306,6 +323,29 @@ A dead letter keeps its original key, value and headers, plus:
 The classifier lists what is **known to be transient**, not what is known to be poison. An error
 nobody foresaw is therefore retried, then split. It is never dead-lettered on the first try.
 
+### 6b. Replay: rebuilding the issues
+
+This is the feature that justifies Kafka over a job queue. Change a fingerprint rule in
+`nest-api/src/issues/fingerprint.ts`, deploy, then on ks-5:
+
+```bash
+cd /var/www/iknos/nest-api && pnpm issues:rebuild
+```
+
+The API stops its grouper consumer, empties `issue`, `issue_event` and `grouped_event`, deletes the
+`iknos-grouper` group (so that it starts again from the oldest message the topic still keeps), and
+starts the consumer again. Within minutes, every error of the last 72 hours is grouped under the new
+rule. The writer is not touched: `log_entry` does not change.
+
+Limits:
+
+- it reaches back 72 hours, the topic's retention;
+- resolved and ignored issues come back unresolved;
+- rows written by a host still on `direct` are not in the topic, so they are not regrouped.
+
+The route behind the command, `POST /internal/issues/rebuild`, answers on loopback only. ADR §11
+explains why the grouper could move onto the stream at all.
+
 ---
 
 ## 7. Watching it: lag, DLQ, alerts
@@ -325,6 +365,7 @@ its scraper reads every 30 seconds.
   ```
   iknos_ingest_transport_info{transport="kafka"} 1
   iknos_kafka_writer_lag_messages 0
+  iknos_kafka_grouper_lag_messages 0
   iknos_kafka_dead_letter_messages 0
   iknos_kafka_writer_stored_total 300
   iknos_kafka_writer_duplicates_total 0
@@ -483,6 +524,7 @@ the MySQL commit. "Accepted" means durably in the log, queryable a moment later.
 - [ADR 0001](adr/0001-kafka-between-ingestion-and-storage.md): the decision, the rejected options
   (Redpanda, NATS, Kafka transactions, a broker on ks-b), and the full crash-point table.
 - The code, in reading order: `nest-api/src/kafka/topics.ts`, `event-id.ts`, `messages.ts`,
-  `publisher.ts`, `writer-loop.ts`, `retry.ts`, `lag.ts`, `kafka-lag.service.ts`.
+  `publisher.ts`, `writer-loop.ts`, `retry.ts`, `lag.ts`, `kafka-lag.service.ts`, then
+  `nest-api/src/issues/stream-coalesce.ts` and `grouper-loop.ts`.
 - The tests show the guarantees one by one: `writer-loop.spec.ts`, `publisher.spec.ts`,
-  `tailer.spec.ts`.
+  `tailer.spec.ts`, `grouper-loop.spec.ts`, `stream-coalesce.spec.ts`.

@@ -4,37 +4,17 @@ import { KAFKA_PRODUCER } from "@ingest/ingest-factory";
 import { toRow } from "@ingest/log-row";
 import { Inject, Injectable } from "@nestjs/common";
 import { LogBus } from "@stream/log-bus";
+import { incoming } from "./incoming";
 import { retryDelayMs } from "./retry";
 import { KAFKA_GROUP, KAFKA_HEADER, KAFKA_TOPIC } from "./topics";
 import { WriterLoop } from "./writer-loop";
 
 import type { KafkaJS } from "@confluentinc/kafka-javascript";
 import type { OnApplicationBootstrap, OnApplicationShutdown } from "@nestjs/common";
-import type { IncomingMessage, KeyedRecord } from "./interfaces/kafkaTypes";
+import type { KeyedRecord } from "./interfaces/kafkaTypes";
 import type { KafkaProducer } from "./kafka-producer";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** A header as the client hands it over (Buffer, string, or a list of either), as one string. */
-function headerText(value: unknown): string | undefined {
-  const first = Array.isArray(value) ? value[0] : value;
-  if (first === undefined || first === null) return undefined;
-  return Buffer.isBuffer(first) ? first.toString("utf8") : String(first);
-}
-
-function incoming(message: KafkaJS.KafkaMessage): IncomingMessage {
-  const headers: Record<string, string> = {};
-  for (const [name, value] of Object.entries(message.headers ?? {})) {
-    const text = headerText(value);
-    if (text !== undefined) headers[name] = text;
-  }
-  return {
-    offset: message.offset,
-    key: message.key === null || message.key === undefined ? null : message.key.toString(),
-    value: message.value === null ? null : message.value.toString("utf8"),
-    headers,
-  };
-}
 
 /**
  * Consumer group `iknos-writer`: `iknos.logs.v1` into `log_entry` (IKN-116, ADR 0001 §6).

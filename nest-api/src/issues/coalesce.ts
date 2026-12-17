@@ -24,6 +24,8 @@ export type GroupableRow = {
   message: string;
   traceId: string | null;
   attrs: Record<string, unknown> | null;
+  /** The record's `event_id`, on the Kafka path only (IKN-118): what makes counting it idempotent. */
+  eventId?: Buffer;
 };
 
 /** One exception, reassembled: the head row plus whatever continuation lines belonged to it. */

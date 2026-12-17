@@ -28,6 +28,7 @@ export const MANAGED_TABLES = [
   "metric_rollup",
   "span",
   "span_event",
+  "grouped_event",
 ] as const;
 
 type ManagedTable = (typeof MANAGED_TABLES)[number];
@@ -61,6 +62,9 @@ const RETENTION_WINDOW: Record<ManagedTable, "logs" | "metrics" | "rollups"> = {
   span: "logs",
   // Their events (IKN-87 v2), partitioned on the span's own `ts`, go with them, day for day.
   span_event: "logs",
+  // The event ids the Kafka grouper has counted (IKN-118): it guards a 72 h topic, and a replay
+  // truncates it, so the log window is more than it ever needs.
+  grouped_event: "logs",
 };
 
 /** The one table whose partitions may not go before their hours are rolled up (IKN-20). */

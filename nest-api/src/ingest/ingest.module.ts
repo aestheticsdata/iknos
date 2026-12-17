@@ -52,6 +52,6 @@ import type { KafkaProducer } from "@kafka/kafka-producer";
       inject: [LogBus, PrismaService, KAFKA_PRODUCER],
     },
   ],
-  exports: [LogBus, IngestService, KafkaLagService],
+  exports: [LogBus, IngestService, KafkaLagService, KAFKA_PRODUCER],
 })
 export class IngestModule {}
