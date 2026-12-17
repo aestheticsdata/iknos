@@ -323,6 +323,18 @@ A dead letter keeps its original key, value and headers, plus:
 The classifier lists what is **known to be transient**, not what is known to be poison. An error
 nobody foresaw is therefore retried, then split. It is never dead-lettered on the first try.
 
+### 6a. Proving it: `pnpm kafka:chaos`
+
+`nest-api/scripts/kafka-chaos.ts` kills the API right after the broker's ack, and again right
+after the MySQL commit, through `IKNOS_CHAOS_CRASH`. It also `kill -9`s the broker and rotates the
+log file, all while lines are being written. It then checks that every line is stored exactly once,
+under the right `event_id`. The results are in the README under "Crash-tested".
+
+```bash
+pnpm --dir nest-api kafka:dev     # in one terminal
+pnpm --dir nest-api kafka:chaos   # in another: PASS or FAIL, in about 2 minutes
+```
+
 ### 6b. Replay: rebuilding the issues
 
 This is the feature that justifies Kafka over a job queue. Change a fingerprint rule in

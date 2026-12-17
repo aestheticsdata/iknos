@@ -25,6 +25,7 @@
     "mock:fleet:stop": "tsx mock/fleet.ts stop",
     "mock:fleet:status": "tsx mock/fleet.ts status",
     "kafka:dev": "bash ../deploy/kafka/dev.sh",
+    "kafka:chaos": "tsx --env-file=.env scripts/kafka-chaos.ts",
     "check": "biome check",
     "check:fix": "biome check --write",
     "typecheck": "tsc --noEmit",

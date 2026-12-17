@@ -2,6 +2,7 @@ import { logger } from "@common/logger";
 import { PrismaService } from "@db/prisma.service";
 import { KafkaPublisher } from "@kafka/publisher";
 import { Injectable } from "@nestjs/common";
+import { CRASH_POINT, crashPoint } from "@src/chaos/crash-point";
 import { Tailer } from "./tailer";
 import { FLUSH_INTERVAL_MS, persistBatch, Writer } from "./writer";
 
@@ -68,7 +69,10 @@ export class IngestService implements OnApplicationBootstrap, OnApplicationShutd
           new KafkaPublisher({
             sender: producer,
             host,
-            persistOffsets: (offsets) => persistBatch(this.prisma, [], withHost(offsets)),
+            persistOffsets: (offsets) => {
+              crashPoint(CRASH_POINT.afterPublish);
+              return persistBatch(this.prisma, [], withHost(offsets));
+            },
           });
     this.tailer = new Tailer(
       sources,
