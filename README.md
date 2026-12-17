@@ -526,6 +526,8 @@ hosts, per-user roles. The schema keeps each of those additive.
 | [`specs/2026-08-09-iknos-ui-design.md`](docs/superpowers/specs/2026-08-09-iknos-ui-design.md) | UI design and information architecture, from the mockup |
 | [`plans/2026-08-10-iknos-m1-logs-nestjs.md`](docs/superpowers/plans/2026-08-10-iknos-m1-logs-nestjs.md) | M1 implementation plan, 31 tasks, TDD step by step |
 | [`design/`](docs/design/) | The mockup, and the exploration that produced it |
+| [`kafka-tutorial.md`](docs/kafka-tutorial.md) | Kafka from zero: what it is, why Iknos uses it, and how a log line travels through it |
+| [`adr/0001-kafka-between-ingestion-and-storage.md`](docs/adr/0001-kafka-between-ingestion-and-storage.md) | The decision behind it, with the rejected options and every crash point |
 | [`DEPLOY.md`](DEPLOY.md) | The box, the ports, the vhost, and how the mock gets shipped |
 | [`mock/index.html`](mock/index.html) | The static mock behind the URL above — one file, no build |
 
