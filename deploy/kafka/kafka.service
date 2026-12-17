@@ -1,0 +1,22 @@
+# Iknos's Kafka broker on ks-5-canada (IKN-114). systemd rather than pm2 (ADR 0001 §2): a JVM wants
+# SIGTERM and time to close its logs, and the unit starts on boot without pm2 resurrect.
+[Unit]
+Description=Apache Kafka (KRaft, single node) for Iknos
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kafka
+Group=kafka
+Environment=KAFKA_HEAP_OPTS=-Xms512m -Xmx1g
+Environment=LOG_DIR=/var/log/kafka
+ExecStart=/opt/kafka/current/bin/kafka-server-start.sh /etc/kafka/server.properties
+ExecStop=/opt/kafka/current/bin/kafka-server-stop.sh
+TimeoutStopSec=120
+Restart=on-failure
+RestartSec=10
+LimitNOFILE=100000
+
+[Install]
+WantedBy=multi-user.target

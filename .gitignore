@@ -59,3 +59,6 @@ ACCOUNTS.md
 front/e2e/demo/out/
 **/e2e/.auth/
 !.env.test.local.example
+
+# Local Kafka (deploy/kafka/dev.sh): the tarball, its data and its logs.
+.kafka/

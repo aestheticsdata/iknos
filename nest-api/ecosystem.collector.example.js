@@ -7,7 +7,7 @@
  * MySQL on ks-5-canada. Lines reach the central live tail through the central Redis.
  *
  * Both are reached through `iknos-tunnel` (below): an SSH tunnel to ks-5 whose key may forward to
- * 127.0.0.1:3306 and 127.0.0.1:6379 there and do nothing else (`restrict,port-forwarding,
+ * 127.0.0.1:3306, 127.0.0.1:6379 and 127.0.0.1:6902 (Kafka) there and do nothing else (`restrict,port-forwarding,
  * permitopen=…` in ks-5's authorized_keys). Local ports 3307 and 6380: ks-b's own MySQL and Redis
  * keep 3306 and 6379.
  */
@@ -59,6 +59,10 @@ module.exports = {
         "127.0.0.1:3307:127.0.0.1:3306",
         "-L",
         "127.0.0.1:6380:127.0.0.1:6379",
+        // Kafka on ks-5 (IKN-114): same port on both ends, so the broker's advertised 127.0.0.1:6902
+        // is right here too. Needs permitopen="127.0.0.1:6902" on the key in ks-5's authorized_keys.
+        "-L",
+        "127.0.0.1:6902:127.0.0.1:6902",
         "debian@144.217.76.49",
       ],
       interpreter: "none",
