@@ -10,11 +10,7 @@
         "options": {
           "introspectComments": true,
           "classValidatorShim": true,
-          "dtoFileNameSuffix": [
-            ".dto.ts",
-            "-query.ts",
-            ".controller.ts"
-          ]
+          "dtoFileNameSuffix": [".dto.ts", "-query.ts", ".controller.ts"]
         }
       }
     ]
