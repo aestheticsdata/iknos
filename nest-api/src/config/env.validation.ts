@@ -204,6 +204,15 @@ class EnvironmentVariables {
   })
   IKNOS_INGEST_TRANSPORT?: IngestTransport;
 
+  /**
+   * IKN-120. The OpenAPI document at `/api/docs-json` and its UI at `/api/docs`. On unless set to
+   * `false`: the ingest and OTLP contracts are meant to be read by the apps that call them, and every
+   * session-only route still needs the cookie to be tried.
+   */
+  @IsOptional()
+  @IsIn(["true", "false"], { message: "IKNOS_OPENAPI_ENABLED must be true or false" })
+  IKNOS_OPENAPI_ENABLED?: string;
+
   /** IKN-115. Comma-separated `host:port`; unset means the broker on loopback, `127.0.0.1:6902`. */
   @IsOptional()
   @IsString()
@@ -298,6 +307,7 @@ export type Config = {
   nginxSharedLog: string | null;
   /** IKN-115. Where log lines go once read: MySQL directly, or Kafka. */
   ingestTransport: IngestTransport;
+  openapiEnabled: boolean;
   /** IKN-115. The brokers, never empty. */
   kafkaBrokers: string[];
   /** IKN-87. Requests per minute per OTLP token. */
@@ -364,6 +374,7 @@ export function parseEnv(source: Record<string, unknown>): Config {
     role: parsed.IKNOS_ROLE ?? ROLE.central,
     nginxSharedLog: sharedLog(parsed.IKNOS_NGINX_SHARED_LOG),
     ingestTransport: parsed.IKNOS_INGEST_TRANSPORT ?? INGEST_TRANSPORT.direct,
+    openapiEnabled: parsed.IKNOS_OPENAPI_ENABLED !== "false",
     kafkaBrokers: brokers(parsed.IKNOS_KAFKA_BROKERS),
     otlpTokenRatePerMinute: parsed.IKNOS_OTLP_TOKEN_RATE_PER_MINUTE ?? DEFAULT_OTLP_TOKEN_RATE_PER_MINUTE,
     otlpIpRatePerMinute: parsed.IKNOS_OTLP_IP_RATE_PER_MINUTE ?? DEFAULT_OTLP_IP_RATE_PER_MINUTE,

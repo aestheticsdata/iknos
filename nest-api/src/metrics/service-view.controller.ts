@@ -2,6 +2,7 @@ import { LATENCY_P95_MS } from "@alerts/thresholds";
 import { PrismaService } from "@db/prisma.service";
 import { parseWindow } from "@logs/log-query";
 import { Controller, Get, NotFoundException, Param, Query } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator";
 import { RouteMetricsService } from "./route-metrics.service";
 import { RuntimeService } from "./runtime.service";
@@ -48,6 +49,7 @@ export class RouteDetailQueryDto extends SignalsQueryDto {
   @IsString() @IsNotEmpty() @MaxLength(255) route!: string;
 }
 
+@ApiTags("metrics")
 @Controller("api/services/:service")
 export class ServiceViewController {
   constructor(

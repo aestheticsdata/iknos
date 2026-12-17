@@ -2,6 +2,7 @@ import { INGEST_TRANSPORT } from "@config/transport";
 import { IngestService } from "@ingest/ingest.service";
 import { KafkaLagService } from "@kafka/kafka-lag.service";
 import { Controller, Get } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { StorageService } from "./storage.service";
 
 import type { CollectorStatus, CollectorStorage } from "@contracts/collector";
@@ -13,6 +14,7 @@ import type { CollectorStatus, CollectorStorage } from "@contracts/collector";
  * here. The list of files being tailed and the byte offsets in them describe the host's layout,
  * and the ingest volume describes how busy it is; neither is anybody's business unsigned-in.
  */
+@ApiTags("collector")
 @Controller("api/collector")
 export class CollectorController {
   constructor(

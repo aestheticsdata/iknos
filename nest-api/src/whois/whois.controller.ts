@@ -1,4 +1,5 @@
 import { Controller, Get, Param } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { WhoisService } from "./whois.service";
 
 import type { IpWhois } from "@contracts/whois";
@@ -11,6 +12,7 @@ import type { IpWhois } from "@contracts/whois";
  * The lookup leaves from here and never from the browser, so the cache serves every viewer and no
  * provider detail ships in the front bundle.
  */
+@ApiTags("whois")
 @Controller("api/whois")
 export class WhoisController {
   constructor(private readonly whois: WhoisService) {}

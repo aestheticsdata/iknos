@@ -13,6 +13,8 @@ import {
   UnauthorizedException,
   UnsupportedMediaTypeException,
 } from "@nestjs/common";
+import { ApiBody, ApiConsumes, ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { OTLP_DESCRIPTION } from "@src/openapi/ingest-schemas";
 import { OTLP_CONTENT_TYPES, OTLP_TOKEN_HEADER, OTLP_TOKEN_QUERY } from "./otlp-limits";
 import { OtlpMalformedError, parseTraces } from "./otlp-parse";
 import { SpanWriter } from "./span-writer.service";
@@ -48,6 +50,7 @@ const MAX_REASONS = 5;
  * The token decides the service. `service.name` in the payload is never read, so a token for
  * Opifex cannot file spans as Vidar — or as Iknos.
  */
+@ApiTags("otlp")
 @Controller("api/otlp/v1")
 export class OtlpController {
   private readonly tokenRate: number;
@@ -70,6 +73,20 @@ export class OtlpController {
 
   @Public()
   @Post("traces")
+  @ApiOperation({ summary: "Export traces (OTLP/HTTP JSON)", description: OTLP_DESCRIPTION })
+  @ApiConsumes(...OTLP_CONTENT_TYPES)
+  @ApiHeader({ name: OTLP_TOKEN_HEADER, required: false, description: "A write token, or `?token=` for a beacon." })
+  @ApiQuery({ name: OTLP_TOKEN_QUERY, required: false, description: "The write token, for `sendBeacon`." })
+  @ApiBody({
+    schema: { type: "object", description: "An OTLP `ExportTraceServiceRequest` (`resourceSpans`), JSON encoding." },
+  })
+  @ApiResponse({
+    status: 200,
+    description: "An `ExportTraceServiceResponse`, with `partialSuccess` when spans were dropped.",
+  })
+  @ApiResponse({ status: 401, description: "Missing or unknown token." })
+  @ApiResponse({ status: 415, description: "Not JSON (protobuf is not accepted)." })
+  @ApiResponse({ status: 429, description: "Rate limit, per address or per token; honour `Retry-After`." })
   // 200, not 202: OTLP/HTTP defines success as 200 with an `ExportTraceServiceResponse` body, and
   // exporters read anything else as a failure to retry.
   @HttpCode(200)

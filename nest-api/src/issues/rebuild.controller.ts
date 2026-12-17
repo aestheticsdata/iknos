@@ -1,5 +1,6 @@
 import { Public } from "@auth/public.decorator";
 import { ConflictException, Controller, ForbiddenException, HttpCode, Post, Req } from "@nestjs/common";
+import { ApiExcludeController } from "@nestjs/swagger";
 import { GrouperConsumerService } from "./grouper-consumer.service";
 
 import type { Request } from "express";
@@ -15,6 +16,7 @@ const LOOPBACK = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
  *   **and** no proxy forwarded the request, which is what nginx's `X-Forwarded-For` would say.
  */
 @Public()
+@ApiExcludeController()
 @Controller("internal/issues")
 export class RebuildController {
   constructor(private readonly grouper: GrouperConsumerService) {}

@@ -1,6 +1,7 @@
 import { PrismaService } from "@db/prisma.service";
 import { Prisma } from "@generated/prisma/client";
 import { Controller, Get } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { isSite } from "@traffic/sites";
 import { HEALTH_WINDOW_MS, latestHealthByService, SPARKLINE_SLOTS, sparklinesByService } from "./service-rail";
 
@@ -19,6 +20,7 @@ import type { ServiceList } from "@contracts/service";
  * queries for the whole rail — never one query per service: the rail is on every view, and a
  * per-row query would be paid permanently.
  */
+@ApiTags("services")
 @Controller("api/services")
 export class ServicesController {
   constructor(private readonly prisma: PrismaService) {}

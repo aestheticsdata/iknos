@@ -1,4 +1,5 @@
 import { BadRequestException, Body, Controller, Delete, Get, Param, Post, Query } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { IsOptional, IsString, Matches, MaxLength, MinLength } from "class-validator";
 import { parseOptionalService } from "../runs/run-query";
 import { parseTraceId } from "../trace-rows";
@@ -32,6 +33,7 @@ const elapsed = (startedAt: number): number => Math.round(performance.now() - st
  * Test sets of AI runs (IKN-95), behind the session guard and its CSRF check like every route that
  * writes. There is no replay route: see `contracts/test-sets.ts`.
  */
+@ApiTags("traces")
 @Controller("api/test-sets")
 export class TestSetsController {
   constructor(private readonly sets: TestSetsService) {}

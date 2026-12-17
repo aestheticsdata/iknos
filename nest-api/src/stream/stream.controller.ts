@@ -1,6 +1,9 @@
 import { LogQueryDto, parseFilters } from "@logs/log-query";
 import { routeMatches } from "@logs/route-template";
 import { Controller, Get, Query, Req, Res } from "@nestjs/common";
+import { ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from "@nestjs/swagger";
+import { LOG_ROW_SCHEMA } from "@src/openapi/examples";
+import { STREAM_DESCRIPTION } from "@src/openapi/ingest-schemas";
 import { LogBus } from "./log-bus";
 
 import type { LogRow } from "@contracts/log-row";
@@ -34,6 +37,7 @@ const MAX_PENDING_BYTES = 256 * 1024;
 /** nginx closes an idle upstream connection; a comment line every fifteen seconds keeps it open. */
 const HEARTBEAT_MS = 15_000;
 
+@ApiTags("stream")
 @Controller("api/logs")
 export class StreamController implements BeforeApplicationShutdown {
   /** The tails still open, so a shutdown can end them (IKN-80). */
@@ -52,6 +56,16 @@ export class StreamController implements BeforeApplicationShutdown {
   }
 
   @Get("stream")
+  @ApiOperation({ summary: "Live tail (Server-Sent Events)", description: STREAM_DESCRIPTION })
+  @ApiProduces("text/event-stream")
+  @ApiOkResponse({
+    content: {
+      "text/event-stream": {
+        schema: { type: "string" },
+        example: `: connected\n\nevent: log\ndata: ${JSON.stringify(LOG_ROW_SCHEMA.example)}\n\nevent: lagged\ndata: 12\n\n`,
+      },
+    },
+  })
   stream(@Query() p: LogQueryDto, @Req() req: Request, @Res() res: Response): void {
     // Parsed before a single byte is written, so a bad request is still an ordinary 400 with a
     // JSON body rather than an error event inside a stream that already claimed success.
