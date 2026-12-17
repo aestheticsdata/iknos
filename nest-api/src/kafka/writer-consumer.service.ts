@@ -3,6 +3,7 @@ import { PrismaService } from "@db/prisma.service";
 import { KAFKA_PRODUCER } from "@ingest/ingest-factory";
 import { toRow } from "@ingest/log-row";
 import { Inject, Injectable } from "@nestjs/common";
+import { CRASH_POINT, crashPoint } from "@src/chaos/crash-point";
 import { LogBus } from "@stream/log-bus";
 import { incoming } from "./incoming";
 import { retryDelayMs } from "./retry";
@@ -38,6 +39,7 @@ export class WriterConsumerService implements OnApplicationBootstrap, OnApplicat
     this.loop = new WriterLoop({
       store: (records) => this.store(records),
       commit: async (partition, offset) => {
+        crashPoint(CRASH_POINT.afterStore);
         await this.consumer?.commitOffsets([{ topic: KAFKA_TOPIC.logs, partition, offset }]);
       },
       deadLetter: async (letters) => {

@@ -237,6 +237,49 @@ empty and there is nothing to move. The collector queues 20,000 records before i
 two-second stall is absorbed unless the fleet is writing more than 10,000 lines a second, which is
 roughly two thousand times what it does.
 
+### Crash-tested: zero loss, zero duplicates (IKN-119)
+
+With `IKNOS_INGEST_TRANSPORT=kafka`, a log line goes from the file to Kafka, and from Kafka to
+MySQL ([ADR 0001](docs/adr/0001-kafka-between-ingestion-and-storage.md),
+[the tutorial](docs/kafka-tutorial.md)). `pnpm --dir nest-api kafka:chaos` checks the delivery
+guarantees by force:
+
+1. A generator writes numbered lines to a fake PM2 file at 50 a second.
+2. A real API process, built and booted for the run, tails that file.
+3. While lines are still being written, the API is killed at the two points that matter, the broker is `kill -9`ed, and the
+   file is rotated.
+4. At the end, `log_entry` must hold exactly one row per line, under the `event_id` that the line's place in the file
+   determines.
+
+The crashes happen at exact points: `IKNOS_CHAOS_CRASH` (`src/chaos/crash-point.ts`) makes the process
+`SIGKILL` itself at a named point. A random `kill -9` would only hit these windows by luck.
+
+| Crash | Without the design | What holds |
+|---|---|---|
+| API killed after the broker's ack, before the file offset is written | The lines are read again and stored twice | They are re-published under the same `event_id`, and `INSERT IGNORE` on `(event_id, ts)` stores them once |
+| API killed after the MySQL commit, before the Kafka offset commit | The batch is redelivered and stored twice | Same dedup: the redelivered rows are ignored |
+| Broker `kill -9`, down for 10 s, then restarted | Lines read while it is down are dropped | Unacked records are capped and the tailer pauses; the file offset only moves after an ack |
+| File rotated in place (copy, then truncate, as pm2-logrotate does) | The old offset points into a file that no longer exists | The tailer detects the truncation and starts again from byte 0; the event ids change because the file's content changed |
+
+**Measured, three runs in a row on a laptop, 2026-12-17:**
+
+| Run | Lines written | Records published | Rows stored | Missing / duplicated / unexpected |
+|---|---|---|---|---|
+| 1 | 5,010 | 5,606 | **5,010** | 0 / 0 / 0 |
+| 2 | 4,068 | 4,663 | **4,068** | 0 / 0 / 0 |
+| 3 | 4,401 | 4,996 | **4,401** | 0 / 0 / 0 |
+
+In each run about 600 records reached Kafka twice, after the crash between the ack and the offset
+write. Not one was stored twice. Delivery is at-least-once, and the stored result is
+exactly-once.
+
+The one limit is documented, not hidden: a file rotated away **before** the tailer has read
+its tail loses that tail, with Kafka or without it. So the script rotates a file the tailer has
+caught up on.
+
+The run needs the local broker (`pnpm kafka:dev`) and the dev MySQL. It is on demand only, and it is not part of
+the fast checks.
+
 ## The choices, and what they cost
 
 ### ECS, and why not OpenTelemetry
