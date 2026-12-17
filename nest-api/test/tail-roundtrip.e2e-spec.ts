@@ -38,7 +38,11 @@ describe("tail roundtrip", () => {
     const published: LogRecord[] = [];
     bus.subscribe((r) => published.push(r));
 
-    const ingest = new IngestService({ sources: [new Pm2Source(`${dir}/*.log`)], host: "ks-b" }, bus, prisma);
+    const ingest = new IngestService(
+      { sources: [new Pm2Source(`${dir}/*.log`)], host: "ks-b", producer: null },
+      bus,
+      prisma,
+    );
     await ingest.onApplicationBootstrap();
 
     // Append after startup, proving new bytes are picked up and not just the contents present

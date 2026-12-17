@@ -11,13 +11,17 @@ import {
   HttpException,
   Post,
   Req,
+  Res,
   ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
 import { ArrayMaxSize, IsArray, IsString, MaxLength, MinLength } from "class-validator";
-import { HttpIngestService, MAX_EVENTS_PER_REQUEST } from "./http-ingest.service";
+import { BrokerUnavailableError, HttpIngestService, MAX_EVENTS_PER_REQUEST } from "./http-ingest.service";
 
-import type { Request } from "express";
+/** How soon a sender may retry once the broker failed to ack (IKN-115). */
+const BROKER_RETRY_AFTER_SECONDS = 5;
+
+import type { Request, Response } from "express";
 import type { IngestResult } from "./http-ingest.service";
 
 /** Named like Sentry's, and public for the same reason: it identifies a sender, it hides nothing. */
@@ -74,7 +78,11 @@ export class HttpIngestController {
   // beacon — "accepted" describes the exchange better than "created", and there is no resource
   // to point it at.
   @HttpCode(202)
-  async post(@Body() body: IngestDto, @Req() req: Request): Promise<IngestResult> {
+  async post(
+    @Body() body: IngestDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<IngestResult> {
     if (!this.token) {
       // Closed until deliberately configured, and it says so rather than answering 401 to a
       // correct token — an operator debugging this deserves to know which of the two is wrong.
@@ -104,6 +112,13 @@ export class HttpIngestController {
       throw new BadRequestException(`unknown or disabled service '${body.service}'`);
     }
 
-    return this.ingest.ingest(body.service, body.events, ip === "unknown" ? null : ip);
+    try {
+      return await this.ingest.ingest(body.service, body.events, ip === "unknown" ? null : ip);
+    } catch (err) {
+      if (!(err instanceof BrokerUnavailableError)) throw err;
+      // The Kafka path, broker not acking (IKN-115): the caller keeps the events and tries again.
+      res.setHeader("Retry-After", String(BROKER_RETRY_AFTER_SECONDS));
+      throw new ServiceUnavailableException("ingestion is temporarily unavailable");
+    }
   }
 }

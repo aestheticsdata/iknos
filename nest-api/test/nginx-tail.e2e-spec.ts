@@ -42,7 +42,11 @@ describe("nginx tail roundtrip", () => {
       data: { name: service, pm2Name: service, logGlob: file, enabled: true },
     });
 
-    const ingest = new IngestService({ sources: [new NginxSource(prisma, null)], host: "ks-b" }, new LogBus(), prisma);
+    const ingest = new IngestService(
+      { sources: [new NginxSource(prisma, null)], host: "ks-b", producer: null },
+      new LogBus(),
+      prisma,
+    );
     await ingest.onApplicationBootstrap();
 
     // Appended after startup, proving new bytes are picked up rather than only what was present
@@ -97,7 +101,7 @@ describe("nginx tail roundtrip", () => {
     await prisma.service.create({ data: { name: service, pm2Name: service, hosts: `${host} www.${host}` } });
 
     const ingest = new IngestService(
-      { sources: [new NginxSource(prisma, shared)], host: "ks-b" },
+      { sources: [new NginxSource(prisma, shared)], host: "ks-b", producer: null },
       new LogBus(),
       prisma,
     );

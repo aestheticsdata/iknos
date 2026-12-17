@@ -1,4 +1,5 @@
 allowBuilds:
+  "@confluentinc/kafka-javascript": true
   "@prisma/client": true
   "@prisma/engines": true
   "@swc/core": true

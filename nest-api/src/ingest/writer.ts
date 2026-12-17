@@ -27,7 +27,18 @@ export type OffsetRow = { filePath: string; dev: bigint; inode: bigint; byteOffs
  * stored messages back up would report a volume well under what the disk actually served. It is
  * required rather than optional so that a future caller cannot silently halve the ingest card.
  */
-export type Chunk = { records: LogRecord[]; offset: OffsetRow; bytes: number };
+export type Chunk = {
+  records: LogRecord[];
+  offset: OffsetRow;
+  bytes: number;
+  /**
+   * Where each record's first line starts in the file, one per record (IKN-115). A record's
+   * `event_id` is made of it on the Kafka path; the direct path does not read it.
+   */
+  starts: bigint[];
+  /** The `Source` that read it, `pm2` or `nginx`: the record's `source` header on the Kafka path. */
+  source: string;
+};
 
 /** The one method the writer needs from the live tail. `LogBus` satisfies it structurally. */
 export type RecordSink = { emit: (record: LogRecord) => void };
@@ -149,6 +160,14 @@ export class Writer {
     return this.queued;
   }
 
+  /**
+   * Always: the direct path never pauses the tailer, it drops past `MAX_QUEUED_RECORDS` instead,
+   * because MySQL is its only buffer. The Kafka path answers otherwise (ADR 0001 §7).
+   */
+  hasRoom(): boolean {
+    return true;
+  }
+
   submit(chunk: Chunk): void {
     const room = MAX_QUEUED_RECORDS - this.queued;
 
@@ -169,7 +188,7 @@ export class Writer {
     // The offset still advances past dropped lines: the tailer's read head already has, so
     // holding the offset back would not save them — it would only re-ingest their neighbours
     // as duplicates after a restart. Dropped means dropped, and counted.
-    this.queue.push({ records, offset: chunk.offset, bytes });
+    this.queue.push({ ...chunk, records, starts: chunk.starts.slice(0, records.length), bytes });
     this.queued += records.length;
   }
 

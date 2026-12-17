@@ -2,7 +2,9 @@ import { PrismaService } from "@db/prisma.service";
 import { Module } from "@nestjs/common";
 import { LogRelayPublisher } from "@stream/log-relay";
 import { IngestService } from "./ingest.service";
-import { buildIngestService } from "./ingest-factory";
+import { buildIngestService, buildKafkaProducer, KAFKA_PRODUCER } from "./ingest-factory";
+
+import type { KafkaProducer } from "@kafka/kafka-producer";
 
 /**
  * The ingest half of a collector host (IKN-122): the same tailer and writer as the central host's,
@@ -12,10 +14,12 @@ import { buildIngestService } from "./ingest-factory";
 @Module({
   providers: [
     LogRelayPublisher,
+    { provide: KAFKA_PRODUCER, useFactory: buildKafkaProducer },
     {
       provide: IngestService,
-      useFactory: (relay: LogRelayPublisher, prisma: PrismaService) => buildIngestService(relay, prisma),
-      inject: [LogRelayPublisher, PrismaService],
+      useFactory: (relay: LogRelayPublisher, prisma: PrismaService, producer: KafkaProducer | null) =>
+        buildIngestService(relay, prisma, producer),
+      inject: [LogRelayPublisher, PrismaService, KAFKA_PRODUCER],
     },
   ],
 })

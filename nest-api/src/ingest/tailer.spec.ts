@@ -118,3 +118,62 @@ describe("Tailer over several sources", () => {
     expect(chunks.length).toBe(after);
   });
 });
+
+describe("Tailer record positions (IKN-115)", () => {
+  it("gives each record the byte where its first line starts, a folded stack its header's", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "iknos-pos-"));
+    const file = path.join(dir, "app-error.log");
+    const lines = ["first é\r\n", "Error: boom\n", "    at f (/a.js:1:2)\n", "    at g (/a.js:3:4)\n", "last\n"];
+    await writeFile(file, lines.join(""));
+
+    const chunks: Chunk[] = [];
+    await new Tailer([sourceOver("pm2", [{ file, service: "app", stream: "err" }])], (c) => chunks.push(c)).poll();
+
+    const starts = chunks.flatMap((c) => c.starts);
+    const at = (i: number) => BigInt(Buffer.byteLength(lines.slice(0, i).join("")));
+    expect(chunks.flatMap((c) => c.records)).toHaveLength(3);
+    expect(starts).toEqual([at(0), at(1), at(4)]);
+    expect(chunks.every((c) => c.source === "pm2")).toBe(true);
+  });
+
+  it("finds the same positions after a restart that resumes from the stored offset", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "iknos-pos-"));
+    const file = path.join(dir, "app-out.log");
+    await writeFile(file, "a\nbb\n");
+    const sources = [sourceOver("pm2", [{ file, service: "app", stream: "out" }])];
+
+    const before: Chunk[] = [];
+    await new Tailer(sources, (c) => before.push(c)).poll();
+    await writeFile(file, "a\nbb\nccc\n");
+
+    // A restart with the offset stored after "a\n": "bb" is read again, at the same byte.
+    const { dev, inode } = before[0].offset;
+    const after: Chunk[] = [];
+    const restarted = new Tailer(sources, (c) => after.push(c));
+    restarted.hydrate([{ filePath: file, dev, inode, byteOffset: 2n }]);
+    await restarted.poll();
+
+    expect(before.flatMap((c) => c.starts)).toEqual([0n, 2n]);
+    expect(after.flatMap((c) => c.starts)).toEqual([2n, 5n]);
+  });
+
+  it("stops reading while the sink has no room, and resumes from the same byte", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "iknos-pos-"));
+    const file = path.join(dir, "app-out.log");
+    await writeFile(file, "one\ntwo\n");
+
+    let room = false;
+    const chunks: Chunk[] = [];
+    const tailer = new Tailer(
+      [sourceOver("pm2", [{ file, service: "app", stream: "out" }])],
+      (c) => chunks.push(c),
+      () => room,
+    );
+    await tailer.poll();
+    expect(chunks).toHaveLength(0);
+
+    room = true;
+    await tailer.poll();
+    expect(chunks.flatMap((c) => c.starts)).toEqual([0n, 4n]);
+  });
+});

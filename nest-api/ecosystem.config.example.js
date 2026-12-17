@@ -94,6 +94,11 @@ const prodConfig = {
   // on ks-b). Every row a host's collector writes carries its IKNOS_HOST_LABEL.
   IKNOS_ROLE: "central",
 
+  // IKN-115 (ADR 0001 §9). `direct` until M5 is switched on: then `kafka`, the central host first,
+  // the collectors after; back to `direct` in the reverse order. A change is a reload with
+  // --update-env, not a deploy. The broker is 127.0.0.1:6902 on both hosts (ks-b: iknos-tunnel).
+  IKNOS_INGEST_TRANSPORT: "direct",
+
   // Deploy reports to Zeus, read by Operon's deploy from this file (IKN-122): Zeus is on ks-b, so
   // its public URL, which lets ks-5-canada through (ZEU-141). The token is Zeus's own
   // ZEUS_INGEST_TOKEN. Not read by the API.
