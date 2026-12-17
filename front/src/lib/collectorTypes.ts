@@ -23,6 +23,21 @@ export type IngestRate = {
   bytes: number;
 };
 
+/** Mirrors `config/transport.ts`: how ingested lines reach MySQL (IKN-117). */
+export const PIPELINE_TRANSPORT = {
+  direct: "direct",
+  kafka: "kafka",
+} as const;
+
+export type PipelineTransport = (typeof PIPELINE_TRANSPORT)[keyof typeof PIPELINE_TRANSPORT];
+
+/** Mirrors `contracts/collector.ts`. On `kafka`, read from the broker; `null` is unknown, never zero. */
+export type CollectorPipeline = {
+  transport: PipelineTransport;
+  writerLag: number | null;
+  deadLetters: number | null;
+};
+
 /** Mirrors `contracts/collector.ts`. */
 export type CollectorStatus = {
   lagMs: number | null;
@@ -36,6 +51,7 @@ export type CollectorStatus = {
   bytesRead: number;
   rate: IngestRate | null;
   files: CollectorFile[];
+  pipeline: CollectorPipeline;
   /** The server's clock when the snapshot was taken — see `ageOfPoll`. */
   observedAt: string;
   meta: Meta;
@@ -103,6 +119,13 @@ export const LAG_WARN_MS = 10_000;
 export const WRITE_STALL_MS = 30_000;
 
 /**
+ * When the Kafka writer is too far behind (IKN-117): the same figure as the API's
+ * `kafka_writer_lag` rule, about a minute of the fleet's lines. The rule waits five minutes before
+ * it fires; the pastille says it at once, the way it does for `lagMs`.
+ */
+export const KAFKA_LAG_WARN = 5_000;
+
+/**
  * How stale the heartbeat is, in milliseconds, entirely without comparing two machines' clocks.
  *
  * `observedAt - lastPollAt` is server-minus-server. `now - receivedAt` is browser-minus-browser.
@@ -141,6 +164,9 @@ export const healthOf = (status: CollectorStatus | null, receivedAt: number, now
 
   if (isWriteStalled(status)) return "warn";
   if (status.lagMs !== null && status.lagMs > LAG_WARN_MS) return "warn";
+  // On `kafka`, the read side publishes and nothing above sees MySQL: the writer's lag is the stall.
+  const { writerLag } = status.pipeline;
+  if (writerLag !== null && writerLag > KAFKA_LAG_WARN) return "warn";
   return "ok";
 };
 

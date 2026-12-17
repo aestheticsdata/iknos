@@ -1,3 +1,4 @@
+import type { IngestTransport } from "@config/interfaces/transport-types";
 import type { Meta } from "./meta";
 
 /**
@@ -10,6 +11,19 @@ import type { Meta } from "./meta";
  * would make a cold start indistinguishable from an outage — which is precisely the failure this
  * route exists to make visible.
  */
+
+/**
+ * The pipeline between reading and storing (IKN-117). On `kafka`, the figures are read from the
+ * broker every fifteen seconds; `null` is a broker not read yet or not answering, never zero.
+ */
+export type CollectorPipeline = {
+  /** `INGEST_TRANSPORT` in `config/transport.ts`. */
+  transport: IngestTransport;
+  /** Messages the writer consumer has not committed. Climbs while MySQL is down, falls once it is back. */
+  writerLag: number | null;
+  /** Messages kept in the dead-letter topic. Anything above zero is a record that was not stored. */
+  deadLetters: number | null;
+};
 
 /** One tailed file and where reading resumes from. */
 export type CollectorFile = {
@@ -57,6 +71,7 @@ export type CollectorStatus = {
   /** `null` until the first line has been written — an empty window is not a flat one. */
   rate: IngestRate | null;
   files: CollectorFile[];
+  pipeline: CollectorPipeline;
   /**
    * The server's clock when this snapshot was taken.
    *

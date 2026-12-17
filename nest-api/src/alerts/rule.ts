@@ -31,6 +31,8 @@ export const RULE_KEYS = [
   "action_failures",
   "trial_balance",
   "outbox_lag",
+  "kafka_writer_lag",
+  "kafka_dead_letters",
 ] as const;
 export type RuleKey = (typeof RULE_KEYS)[number];
 

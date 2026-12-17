@@ -54,7 +54,8 @@ import { HealthController } from "./health.controller";
         ...httpLoggerOptions,
         // The collector polls these; logging every hit would drown the file the collector is
         // reading, which is a loop worth avoiding on principle.
-        autoLogging: { ignore: (req) => req.url === "/health" },
+        // `/metrics` too (IKN-117): Iknos scraping itself every 30 s would otherwise ingest its own scrapes.
+        autoLogging: { ignore: (req) => req.url === "/health" || req.url === "/metrics" },
       },
     }),
     PrismaModule,

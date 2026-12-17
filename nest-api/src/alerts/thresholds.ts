@@ -161,3 +161,18 @@ export const OUTBOX_LAG_SECONDS = 15 * 60;
 
 /** And it must hold five minutes more, like the other metric rules. */
 export const OUTBOX_LAG_FOR_MS = 5 * 60_000;
+
+/* ── kafka_writer_lag / kafka_dead_letters (IKN-117) ─────────────────────────────────────────── */
+
+/**
+ * Messages the writer consumer may be behind. The fleet publishes about 80 lines a second, so this is
+ * a minute or two of it: a writer catching up after a deploy is under it within seconds, a MySQL
+ * that is down crosses it in a minute and keeps climbing.
+ */
+export const KAFKA_WRITER_LAG_MESSAGES = 5_000;
+
+/** And it must hold five minutes, like the other metric rules: a long batch is not an outage. */
+export const KAFKA_WRITER_LAG_FOR_MS = 5 * 60_000;
+
+/** One reading: a record in the dead-letter topic is a line that is not in `log_entry`. */
+export const KAFKA_DEAD_LETTERS_FOR_MS = 0;

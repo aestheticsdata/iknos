@@ -141,4 +141,69 @@ describe("WriterLoop", () => {
     await expect(new WriterLoop(p).handle(b)).rejects.toThrow("broker down");
     expect(p.commit).not.toHaveBeenCalled();
   });
+
+  it("retries a transient failure without committing, however many times", async () => {
+    const p = ports();
+    p.store.mockRejectedValue(Object.assign(new Error("Can't reach database server"), { code: "P1001" }));
+    const loop = new WriterLoop(p);
+    for (let i = 0; i < 5; i += 1) await expect(loop.handle(batch(0, 3))).rejects.toThrow();
+    expect(p.commit).not.toHaveBeenCalled();
+    expect(p.deadLetter).not.toHaveBeenCalled();
+    expect(loop.retries).toBe(5);
+    expect(loop.failuresInARow).toBe(5);
+  });
+
+  it("sends a record MySQL keeps refusing to the dead-letter topic after the attempts, and moves on", async () => {
+    const t = table();
+    const p = ports(t.store);
+    const poison = "line 1";
+    const insert = t.store.getMockImplementation();
+    p.store.mockImplementation(async (records: KeyedRecord[]) => {
+      if (records.some((r) => r.record.message === poison)) throw new Error("Data too long for column 'message'");
+      return insert === undefined ? 0 : insert(records);
+    });
+    const loop = new WriterLoop(p);
+
+    await expect(loop.handle(batch(0, 3))).rejects.toThrow("Data too long");
+    await expect(loop.handle(batch(0, 3))).rejects.toThrow("Data too long");
+    expect(p.commit).not.toHaveBeenCalled();
+
+    await loop.handle(batch(0, 3));
+    expect(p.deadLetter).toHaveBeenCalledWith([
+      expect.objectContaining({
+        reason: DEAD_LETTER_REASON.unstorable,
+        partition: 3,
+        error: "Data too long for column 'message'",
+        message: expect.objectContaining({ offset: "101" }),
+      }),
+    ]);
+    expect([...t.rows.values()].map((r) => r.record.message)).toEqual(["line 0", "line 2"]);
+    expect(p.commit).toHaveBeenCalledWith(3, "103");
+    expect(p.emit).toHaveBeenCalledTimes(2);
+    expect(loop.deadLettered).toBe(1);
+    expect(loop.failuresInARow).toBe(0);
+  });
+
+  it("does not dead-letter a whole batch MySQL refuses record by record: that is the database", async () => {
+    const p = ports();
+    p.store.mockRejectedValue(new Error("Unknown column 'event_id'"));
+    const loop = new WriterLoop(p);
+    for (let i = 0; i < 4; i += 1) await expect(loop.handle(batch(0, 3))).rejects.toThrow("Unknown column");
+    expect(p.deadLetter).not.toHaveBeenCalled();
+    expect(p.commit).not.toHaveBeenCalled();
+  });
+
+  it("stops splitting as soon as the database itself goes away", async () => {
+    const p = ports();
+    let calls = 0;
+    p.store.mockImplementation(async () => {
+      calls += 1;
+      if (calls <= 3) throw new Error("Deadlock found");
+      throw Object.assign(new Error("connection lost"), { code: "PROTOCOL_CONNECTION_LOST" });
+    });
+    const loop = new WriterLoop(p);
+    for (let i = 0; i < 3; i += 1) await expect(loop.handle(batch(0, 3))).rejects.toThrow();
+    expect(p.deadLetter).not.toHaveBeenCalled();
+    expect(p.commit).not.toHaveBeenCalled();
+  });
 });

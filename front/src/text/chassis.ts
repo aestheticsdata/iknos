@@ -65,6 +65,9 @@ export const CHASSIS_TEXT = {
   ingestOpen: "Storage and retention",
   ingestDropped: (count: string) => `${count} dropped`,
   ingestDegraded: (count: string) => `${count} unreadable`,
+  ingestTransport: "via",
+  ingestWriterLag: (count: string) => `lag ${count}`,
+  ingestDeadLetters: (count: string) => `${count} in DLQ`,
   storageTitle: "Storage & retention",
   storageTag: "collector",
   /* Stem only; `<Pending>` draws the dots — see `SERVICE_TEXT.loading` (IKN-57). */
