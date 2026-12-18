@@ -12,7 +12,15 @@ describe("renderMetrics", () => {
   it("writes what Iknos's own scraper reads back", () => {
     const text = renderMetrics({
       transport: "kafka",
-      lag: { writerLag: 12, grouperLag: 3, deadLetters: 0, readAt: new Date() },
+      lag: {
+        writerLag: 12,
+        grouperLag: 3,
+        deadLetters: 0,
+        logsEndOffset: 900,
+        writerCommitted: 888,
+        detail: null,
+        readAt: new Date(),
+      },
       writer: { stored: 5, duplicates: 1, deadLettered: 0, retries: 2 },
     });
     const names = samples(text).map((s) => [s.name, s.value]);
@@ -20,6 +28,8 @@ describe("renderMetrics", () => {
     expect(names).toContainEqual([SELF_METRIC.grouperLag, 3]);
     expect(names).toContainEqual([SELF_METRIC.deadLetters, 0]);
     expect(names).toContainEqual([SELF_METRIC.retries, 2]);
+    expect(names).toContainEqual([SELF_METRIC.logsEndOffset, 900]);
+    expect(names).toContainEqual([SELF_METRIC.writerCommitted, 888]);
     expect(samples(text).find((s) => s.name === SELF_METRIC.transport)?.labels).toEqual({ transport: "kafka" });
   });
 
@@ -28,7 +38,15 @@ describe("renderMetrics", () => {
     expect(samples(text).map((s) => s.name)).toEqual([SELF_METRIC.transport]);
     const unread = renderMetrics({
       transport: "kafka",
-      lag: { writerLag: null, grouperLag: null, deadLetters: null, readAt: null },
+      lag: {
+        writerLag: null,
+        grouperLag: null,
+        deadLetters: null,
+        logsEndOffset: null,
+        writerCommitted: null,
+        detail: null,
+        readAt: null,
+      },
       writer: null,
     });
     expect(unread).not.toContain(SELF_METRIC.writerLag);

@@ -24,3 +24,19 @@ export function groupLag(watermarks: PartitionWatermark[], committed: CommittedO
 export function keptMessages(watermarks: PartitionWatermark[]): number {
   return Number(watermarks.reduce((sum, { low, high }) => sum + (high > low ? high - low : 0n), 0n));
 }
+
+/** Σ high watermark over the partitions: every message the topic has ever been given. */
+export function endOffset(watermarks: PartitionWatermark[]): number {
+  return Number(watermarks.reduce((sum, { high }) => sum + high, 0n));
+}
+
+/** Σ committed offset; null while the group has committed nothing. */
+export function committedTotal(committed: CommittedOffset[]): number | null {
+  const known = committed.filter((c) => c.offset !== null);
+  return known.length === 0 ? null : Number(known.reduce((sum, c) => sum + (c.offset ?? 0n), 0n));
+}
+
+/** librdkafka's group state as a word: `STABLE` → `stable`. */
+export function groupStateWord(state: number, names: Record<number, string>): string {
+  return (names[state] ?? "unknown").toLowerCase().replace(/_/g, " ");
+}

@@ -8,7 +8,7 @@ import Link from "next/link";
 import type { ViewRowProps } from "@components/shell/interfaces/shellTypes";
 
 /** One view row, 28 px (IKN-143): icon, label, and its count when it has one. */
-export const ViewRow = ({ view, label, active, count, search, nested = false }: ViewRowProps) => (
+export const ViewRow = ({ view, label, active, count, tone, search, nested = false }: ViewRowProps) => (
   <SidebarMenuItem>
     <SidebarMenuButton
       asChild
@@ -35,7 +35,8 @@ export const ViewRow = ({ view, label, active, count, search, nested = false }: 
       <SidebarMenuBadge
         className={cn(
           "top-1 h-5 rounded-full px-1.5 font-mono text-micro tabular-nums",
-          view.badge === VIEW_BADGE.alerts ? "bg-red-500/15 text-red-400" : "bg-ink-850 text-slate-400",
+          "transition-colors duration-200",
+          tone ?? (view.badge === VIEW_BADGE.alerts ? "bg-red-500/15 text-red-400" : "bg-ink-850 text-slate-400"),
         )}
         data-testid="rail-badge"
         data-view={view.key}

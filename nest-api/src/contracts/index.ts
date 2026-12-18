@@ -48,6 +48,7 @@ export type {
   StorageTable,
 } from "./collector";
 export type { Bucket, Histogram } from "./histogram";
+export type { IngestKafka, KafkaBucket, KafkaGroupRow, KafkaTopicRow } from "./ingest-kafka";
 export type { IpGroup, IpGroups } from "./ip-groups";
 export type { IssueDetail } from "./issue-detail";
 export type { IssueCounts, IssuePage, IssueStats, WidespreadIssue } from "./issue-page";

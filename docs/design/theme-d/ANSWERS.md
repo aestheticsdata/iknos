@@ -63,3 +63,7 @@ All drawn. See `screens/` and README §5:
 - two 390 px phone screens (logs as cards, full-screen detail).
 
 Register is the login card with a name field and the note "an admin approves new accounts".
+
+## Added after review
+- **Compact sidebar**: see README §4. Target: at least 15 services visible without scrolling at 800 px height.
+- **Kafka monitoring**: new page **Ingest** (sidebar view under Hosts, `18-ingest-kafka.png`). The sidebar footer and the ingest status shown in the top bar link to it. Add a default alert rule on consumer lag (e.g. ≥ 1 500 for 5 min) and on DLQ growth.

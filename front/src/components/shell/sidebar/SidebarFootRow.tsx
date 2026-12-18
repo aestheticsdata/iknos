@@ -34,7 +34,7 @@ export const SidebarFootRow = () => {
         <User className="size-3" />
       </span>
       <Link
-        href={`${ROUTES.hosts}#storage`}
+        href={ROUTES.ingest}
         aria-label={SHELL_TEXT.footerIngestOpen}
         className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-1 py-1 font-mono text-micro text-slate-400 tabular-nums transition-colors duration-150 hover:bg-ink-850 hover:text-slate-200 group-data-[collapsible=icon]:hidden"
         data-testid="ingest-card"

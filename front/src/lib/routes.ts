@@ -29,6 +29,8 @@ export const ROUTES = {
   tracesCompare: "/traces/compare",
   /** Each host's CPU, memory, load and disk, and Iknos's own storage (IKN-141). */
   hosts: "/hosts",
+  /** The Kafka pipeline (IKN-144). */
+  ingest: "/ingest",
   /** What the collector's rule engine is saying about the fleet (IKN-15). */
   alerts: "/alerts",
   /**

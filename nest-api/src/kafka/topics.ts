@@ -30,6 +30,12 @@ export const RECORD_SOURCE = {
 } as const;
 
 /** The consumer groups of ADR 0001 §3. Each keeps its own offsets, which is what makes replay one reset. */
+/**
+ * Retention of both topics, as `deploy/kafka/topics.sh` asserts it (ADR 0001 §3). The client has no
+ * `describeConfigs`, so the ingest page (IKN-144) shows this declared value; change both together.
+ */
+export const KAFKA_RETENTION_HOURS = 72;
+
 export const KAFKA_GROUP = {
   writer: "iknos-writer",
   grouper: "iknos-grouper",

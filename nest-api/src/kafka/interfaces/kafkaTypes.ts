@@ -63,6 +63,21 @@ export type PartitionWatermark = { partition: number; low: bigint; high: bigint 
 /** A group's committed offset on one partition; `null` when the group has never committed there. */
 export type CommittedOffset = { partition: number; offset: bigint | null };
 
+/** One topic as the ingest page shows it (IKN-144). */
+export type TopicDetail = {
+  name: KafkaTopic;
+  partitions: number;
+  /** Messages still held, all partitions. */
+  kept: number;
+  /** Σ high watermark: every message ever written; its difference over time is the produce rate. */
+  endOffset: number;
+};
+
+/** One consumer group (IKN-144). `state` is librdkafka's as a lower-case word (`stable`, `empty`…). */
+export type GroupDetail = { groupId: KafkaGroup; members: number; state: string; lag: number | null };
+
+export type KafkaDetail = { brokers: number; topics: TopicDetail[]; groups: GroupDetail[] };
+
 /**
  * The pipeline seen from the broker (IKN-117). `null` fields are "not read yet" or "broker not
  * answering", never zero: a lag of zero is a claim.
@@ -74,6 +89,11 @@ export type LagSnapshot = {
   grouperLag: number | null;
   /** Messages kept in the dead-letter topic (72 h retention): anything above zero is a fault. */
   deadLetters: number | null;
+  /** Σ end offset of the logs topic, and Σ of what `iknos-writer` committed on it (IKN-144). */
+  logsEndOffset: number | null;
+  writerCommitted: number | null;
+  /** Topics, groups and brokers for the ingest page (IKN-144). */
+  detail: KafkaDetail | null;
   readAt: Date | null;
 };
 

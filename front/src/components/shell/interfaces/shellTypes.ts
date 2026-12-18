@@ -35,7 +35,9 @@ export type ViewRowProps = {
   view: ShellView;
   label: string;
   active: boolean;
-  count: number | null;
+  count: number | string | null;
+  /** The badge's colours when they depend on the value (the Ingest row's lag); null for the view's own. */
+  tone: string | null;
   /** The current query, carried to the view (range, hosts…). */
   search: string;
   /** An AI group row, indented under the group. */

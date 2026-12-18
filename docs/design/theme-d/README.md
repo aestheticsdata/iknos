@@ -63,27 +63,22 @@ Les couleurs de statut (emerald, amber, red) ne servent **jamais** de couleur de
 
 ## 4. Structure commune
 
-- **Sidebar** (264 px, `bg-ink-950`, bordure droite `ink-800`), repliable (⌘B) en barre d'icônes. Voir `screens/components-sidebar.png` et `mockups-source/DSidebar.dc.html` :
-  - logo existant + wordmark + bouton replier (`PanelLeftClose`) ;
-  - sélecteur de nœud (ks-5-canada + ks-b) avec pastille de santé ;
-  - **vues avec icônes** (actif : `bg-cyan-950`, icône `cyan-400`, texte semibold), avec des compteurs en chip :
-    - Logs `Logs`
-    - Metrics `ChartColumn`
-    - Traffic `Activity`
-    - Hosts `Server` (nouvelle vue : jauges CPU, mémoire et charge par hôte, stockage)
-    - AI runs `Hourglass`
-    - AI quality `Star`
-    - AI versions `GitBranch`
-    - AI test sets `FlaskConical`
-    - Issues `TriangleAlert` (compteur)
-    - Alerts `Bell` (compteur en rouge)
-  - **services groupés par app** (Affinis, Anamnesis, Iknos…), repliables. Chaque groupe a une pastille avec son initiale et un point de santé agrégé. Chaque service a :
-    - une icône de type : `Monitor` front, `Server` api, `Cog` worker ;
-    - une mini sparkline de 40 px ;
-    - un point de santé.
-    
-    Un filtre de services (raccourci `S`) et un résumé « 31 OK · 2 DOWN » sont en tête de la liste ;
-  - bloc ingest (mini barres, kafka lag) puis profil + déconnexion (`LogOut`).
+- **Sidebar compacte** (232 px, `bg-ink-950`, bordure droite `ink-800`, hauteur 100vh). Elle doit montrer au moins 15 services sans défiler sur un écran de 800 px de haut. Voir `screens/components-sidebar.png` et `mockups-source/DSidebar.dc.html`.
+  - **Densité** : chaque vue fait 28 px de haut (texte 12,5 px, icône 15 px) ; chaque service et chaque groupe 24 px (texte 12 px, icône 12 px) ; écart entre blocs 10 px ; marges 8 px. Libellés de section en mono 9,5 px.
+  - **En-tête** (28 px) : logo existant 18 px, wordmark Sora 13,5 px, bouton replier (`PanelLeftClose`, ⌘B → barre d'icônes de 52 px).
+  - **Sélecteur de nœud** sur une ligne de 28 px.
+  - **Vues** :
+    - Logs, Metrics, Traffic, Hosts ;
+    - Ingest (badge `lag 0` vert, orange ou rouge selon le lag) ;
+    - **AI**, un groupe repliable (`Sparkles`) qui contient Runs, Quality, Versions et Test sets en retrait. Il est fermé par défaut, avec le compteur de runs sur la ligne du groupe, et s'ouvre automatiquement quand une de ses pages est active ;
+    - Issues, Alerts (compteurs).
+  - **Services** : la liste prend toute la hauteur restante (`flex-1 min-h-0 overflow-y-auto`), sans hauteur maximale fixe. Elle se compose de :
+    - une ligne de filtre de 26 px (placeholder « 66 services », raccourci `S`) avec à droite un bouton **« 2 ↓ »** qui ne garde que les services en erreur ;
+    - une section **Pinned** (services épinglés, persistés en localStorage, clic droit ou menu « Pin ») ;
+    - la section **All**, avec les compteurs OK / DOWN ;
+    - les groupes, **repliés par défaut**, avec leur nombre de services et un point de santé. Seuls les groupes qui ont un problème ou le service actif s'ouvrent automatiquement. Les services d'un groupe sont indentés sous un trait vertical `ink-800` ;
+    - chaque service : icône de type, nom (tronqué), sparkline de 30 px, point de santé.
+  - **Pied de sidebar** (30 px, une seule ligne) : avatar 20 px, résumé ingest cliquable (`● 877 ev/h · lag 0` → page Ingest), bouton déconnexion. Le grand bloc ingest et la ligne profil séparée sont supprimés.
 - **Topbar** (60 px) : fil d'Ariane, recherche globale ⌘K, état du collector, période (15m/1h/24h/7d/14d en segmented control), bouton LIVE (cyan), horloge (mono).
 - Contenu : `p-6`, `gap-4/5`. Arrondis réduits : cartes et panneaux `rounded-xl` (10 px), petits blocs 7–8 px, boutons et inputs `rounded-lg` (6 px), chips `rounded-full`. Cartes : `bg-card border border-border rounded-xl`. Un panneau de détail à droite (`ink-950`, 320–420 px) remplace les modales (Logs, Issues).
 
@@ -107,7 +102,8 @@ Les couleurs de statut (emerald, amber, red) ne servent **jamais** de couleur de
 | `14-login.png` | Connexion | formulaire ; panneau d'aperçu ; l'inscription réutilise cette carte (champ nom en plus) |
 | `15-states-empty-loading-error.png` | États | skeletons (table, graphique, panneau) ; 3 états vides ; erreur de requête ; bannières collector et Kafka ; session expirée |
 | `16-mobile-logs.png`, `17-mobile-event-detail.png` | Mobile 390 px | logs en cartes, filtres en chips qui défilent ; détail plein écran avec whois repliable et actions en bas |
-| `components-sidebar.png` | Sidebar | composant partagé |
+| `18-ingest-kafka.png` | Ingest (Kafka) | pipeline Sources → Kafka → Collector → Storage avec débit et état de chaque étape ; produit vs consommé sur 24 h ; lag du consumer avec seuil d'alerte ; tables des topics et des consumer groups |
+| `components-sidebar.png` | Sidebar compacte | composant partagé |
 
 Les données des maquettes sont des exemples : brancher les vraies API existantes. Les captures font environ 920 px de large ; les valeurs exactes sont dans `mockups-source/`.
 
@@ -149,3 +145,5 @@ Les données des maquettes sont des exemples : brancher les vraies API existante
 ## 9. Écrans sans maquette
 
 Hosts (voir ANSWERS.md §3) et l'inscription : appliquer les mêmes patterns.
+
+Les noms de topics, de consumer groups et les chiffres de la page Ingest sont des exemples : brancher les vrais (admin Kafka + métriques du collector).

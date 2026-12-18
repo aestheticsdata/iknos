@@ -2,6 +2,7 @@ import { IngestModule } from "@ingest/ingest.module";
 import { MaintenanceModule } from "@maintenance/maintenance.module";
 import { Module } from "@nestjs/common";
 import { CollectorController } from "./collector.controller";
+import { IngestKafkaService } from "./ingest-kafka.service";
 import { StorageService } from "./storage.service";
 
 /**
@@ -15,6 +16,6 @@ import { StorageService } from "./storage.service";
 @Module({
   imports: [IngestModule, MaintenanceModule],
   controllers: [CollectorController],
-  providers: [StorageService],
+  providers: [StorageService, IngestKafkaService],
 })
 export class CollectorModule {}
