@@ -53,6 +53,11 @@ export const AreaPlot = ({
                 stopOpacity={PLOT.areaTopOpacity}
               />
               <stop
+                offset={PLOT.areaMidOffset}
+                stopColor={single.color}
+                stopOpacity={PLOT.areaMidOpacity}
+              />
+              <stop
                 offset="100%"
                 stopColor={single.color}
                 stopOpacity={0}

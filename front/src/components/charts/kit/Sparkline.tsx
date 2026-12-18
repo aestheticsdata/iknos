@@ -48,6 +48,11 @@ export const Sparkline = ({ values, color = "var(--color-chart-1)", area = false
               stopOpacity={PLOT.areaTopOpacity}
             />
             <stop
+              offset={PLOT.areaMidOffset}
+              stopColor={color}
+              stopOpacity={PLOT.areaMidOpacity}
+            />
+            <stop
               offset="100%"
               stopColor={color}
               stopOpacity={0}

@@ -7,8 +7,14 @@ import type { HeatScale, PlotSeries, StateChange, StateSegment, StripWindow } fr
 export const PLOT = {
   /** Line and area strokes. Never thicker. */
   strokeWidth: 1.25,
-  /** Area fill: one hue, this opacity at the top fading to 0 at the baseline. */
-  areaTopOpacity: 0.2,
+  /**
+   * Area fill: one hue fading to transparent at the baseline. The gradient spans the area's own box,
+   * so its top is the tallest spike; on spiky traffic most of the area lies in the bottom tenth,
+   * where a straight 0.2 → 0 fade had already reached nothing. A middle stop keeps it visible there.
+   */
+  areaTopOpacity: 0.35,
+  areaMidOpacity: 0.12,
+  areaMidOffset: "70%",
   /** Bars: 1 px rounding on the top corners only. */
   barRadius: [1, 1, 0, 0] as [number, number, number, number],
   /** Gap between bars, in px. */
