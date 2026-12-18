@@ -54,7 +54,7 @@ export const AddToSet = ({ run }: AddToSetProps) => {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="h-7 rounded-control bg-work-accent px-3 text-dense font-semibold text-work-surface transition-[filter] duration-150 ease-out hover:brightness-110"
+        className="h-7 rounded-control bg-cyan-500 px-3 text-dense font-semibold text-ink-950 transition-[filter] duration-150 ease-out hover:brightness-110"
         data-testid="add-to-set"
       >
         {addedTo === null ? `+ ${TRACES_TEXT.addToSet}` : `✓ ${TRACES_TEXT.addedToSet(addedTo)}`}
@@ -99,19 +99,19 @@ export const AddToSet = ({ run }: AddToSetProps) => {
               data-testid="add-to-set-name"
             />
           )}
-          {error !== null && <p className="text-row text-chassis-error">{error}</p>}
+          {error !== null && <p className="text-row text-red-400">{error}</p>}
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="h-7 rounded-control border border-chassis-border-strong px-3 text-dense text-chassis-text-muted transition-colors duration-150 ease-out hover:text-chassis-text"
+              className="h-7 rounded-control border border-ink-700 px-3 text-dense text-slate-400 transition-colors duration-150 ease-out hover:text-slate-100"
             >
               {TRACES_TEXT.cancel}
             </button>
             <button
               type="submit"
               disabled={busy || (creating && name.trim() === "")}
-              className="h-7 rounded-control bg-chassis-accent px-3 text-dense font-semibold text-chassis-deep transition-[filter,opacity] duration-150 ease-out hover:brightness-110 disabled:opacity-50"
+              className="h-7 rounded-control bg-cyan-500 px-3 text-dense font-semibold text-ink-950 transition-[filter,opacity] duration-150 ease-out hover:brightness-110 disabled:opacity-50"
               data-testid="add-to-set-submit"
             >
               {busy ? TRACES_TEXT.adding : TRACES_TEXT.add}

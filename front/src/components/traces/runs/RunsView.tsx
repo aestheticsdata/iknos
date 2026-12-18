@@ -1,9 +1,9 @@
 "use client";
 
+import { PolledState } from "@components/states/PolledState";
 import { useRunFilters } from "@lib/aiRunsState";
 import { useSelectedService, useTimeRange } from "@lib/chassisState";
 import { useRunList } from "@lib/useAiRuns";
-import { LoadState } from "../shared/LoadState";
 import { RunCharts } from "./RunCharts";
 import { RunFilters } from "./RunFilters";
 import { RunKpis } from "./RunKpis";
@@ -52,7 +52,7 @@ export const RunsView = () => {
         />
       ) : (
         <section className="rounded-xl border border-ink-800 bg-ink-900">
-          <LoadState polled={list} />
+          <PolledState polled={list} />
         </section>
       )}
     </div>

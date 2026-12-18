@@ -1,11 +1,20 @@
 "use client";
 
-import { Modal } from "@components/legacyUi/Modal";
+import { PolledState } from "@components/states/PolledState";
+import { Button } from "@components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@components/ui/dialog";
 import { readApiError } from "@lib/api";
+import { downloadJson } from "@lib/setExport";
 import { deleteTestSet, removeRunFromSet, useTestSet } from "@lib/useTestSets";
 import { TRACES_TEXT } from "@text/traces";
 import { useState } from "react";
-import { LoadState } from "../shared/LoadState";
 import { SetRunRow } from "./SetRunRow";
 
 /**
@@ -19,12 +28,13 @@ export const SetDetail = ({ setId, onDeleted }: SetDetailProps) => {
 
   if (detail.data === null) {
     return (
-      <section className="min-w-0 flex-[3_1_40rem] rounded-card border border-work-border bg-work-surface">
-        <LoadState polled={detail} />
+      <section className="min-w-0 flex-[3_1_40rem] rounded-xl border border-ink-800 bg-ink-900">
+        <PolledState polled={detail} />
       </section>
     );
   }
-  const { set, runs } = detail.data;
+  const data = detail.data;
+  const { set, runs } = data;
 
   const remove = async (runId: number) => {
     setError(null);
@@ -49,31 +59,41 @@ export const SetDetail = ({ setId, onDeleted }: SetDetailProps) => {
   return (
     <section
       aria-label={set.name}
-      className="flex min-w-0 flex-[3_1_40rem] flex-col overflow-hidden rounded-card border border-work-border bg-work-surface"
+      className="flex min-w-0 flex-[3_1_40rem] flex-col overflow-hidden rounded-xl border border-ink-800 bg-ink-900"
       data-testid="test-set-detail"
     >
-      <header className="flex flex-wrap items-center gap-2.5 border-b border-work-border px-3.5 py-2.5">
-        <h2 className="font-sans text-ui font-medium text-work-text">{set.name}</h2>
-        <span className="text-row text-work-text-dim">
+      <header className="flex flex-wrap items-center gap-2.5 border-b border-ink-800 px-4 py-3">
+        <h2 className="font-display text-base font-semibold text-slate-50">{set.name}</h2>
+        <span className="font-mono text-xs text-slate-400">
           {set.service} · {TRACES_TEXT.setRuns(set.runs)}
         </span>
         <span className="flex-1" />
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="sm"
+          className="border-ink-800 text-xs"
+          onClick={() => downloadJson(data)}
+          data-testid="export-set"
+        >
+          {TRACES_TEXT.exportJson}
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          className="border-red-500/40 text-xs text-red-300 hover:bg-red-500/10"
           onClick={() => setConfirming(true)}
-          className="h-7 rounded-control border border-work-border-strong px-3 text-dense text-work-error transition-colors duration-150 ease-out hover:bg-work-inset"
           data-testid="delete-set"
         >
           {TRACES_TEXT.deleteSet}
-        </button>
+        </Button>
       </header>
-      <div className="flex flex-col gap-1 border-b border-work-border px-3.5 py-2.5 text-label text-work-text-muted">
+      <div className="flex flex-col gap-1 border-b border-ink-800 bg-ink-950/40 px-4 py-3 text-xs text-slate-400">
         <p>{TRACES_TEXT.copiesNote}</p>
         <p>{TRACES_TEXT.noReplay}</p>
-        {error !== null && <p className="text-work-error">{error}</p>}
+        {error !== null && <p className="text-red-400">{error}</p>}
       </div>
       {runs.length === 0 ? (
-        <p className="px-3.5 py-4 text-row text-work-text-dim">{TRACES_TEXT.setEmpty}</p>
+        <p className="px-4 py-6 text-xs text-slate-500">{TRACES_TEXT.setEmpty}</p>
       ) : (
         <ul className="flex flex-col">
           {runs.map((entry) => (
@@ -85,32 +105,38 @@ export const SetDetail = ({ setId, onDeleted }: SetDetailProps) => {
           ))}
         </ul>
       )}
-      <Modal
+      <Dialog
         open={confirming}
-        onClose={() => setConfirming(false)}
-        testId="delete-set-modal"
-        tag={TRACES_TEXT.addTag}
-        title={TRACES_TEXT.deleteSet}
-        hint={TRACES_TEXT.deleteSetConfirm(set.name, set.runs)}
+        onOpenChange={setConfirming}
       >
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => setConfirming(false)}
-            className="h-7 rounded-control border border-chassis-border-strong px-3 text-dense text-chassis-text-muted transition-colors duration-150 ease-out hover:text-chassis-text"
-          >
-            {TRACES_TEXT.cancel}
-          </button>
-          <button
-            type="button"
-            onClick={() => void destroy()}
-            className="h-7 rounded-control bg-chassis-error px-3 text-dense font-semibold text-chassis-deep transition-[filter] duration-150 ease-out hover:brightness-110"
-            data-testid="delete-set-confirm"
-          >
-            {TRACES_TEXT.confirmDelete}
-          </button>
-        </div>
-      </Modal>
+        <DialogContent
+          className="border-ink-800 bg-ink-900"
+          data-testid="delete-set-modal"
+        >
+          <DialogHeader>
+            <DialogTitle>{TRACES_TEXT.deleteSet}</DialogTitle>
+            <DialogDescription>{TRACES_TEXT.deleteSetConfirm(set.name, set.runs)}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-ink-800"
+              onClick={() => setConfirming(false)}
+            >
+              {TRACES_TEXT.cancel}
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={() => void destroy()}
+              data-testid="delete-set-confirm"
+            >
+              {TRACES_TEXT.confirmDelete}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 };

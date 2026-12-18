@@ -1,3 +1,4 @@
+import type { Polled } from "@lib/usePolledResource";
 /**
  * The three empty states of theme D (IKN-127, `docs/design/theme-d/screens/15-states-empty-loading-error.png`):
  * a filter that matched nothing, nothing yet (good news), a feature the service has not set up.
@@ -32,4 +33,12 @@ export type SkeletonProps = {
 
 export type TableSkeletonProps = SkeletonProps & {
   rows?: number;
+};
+
+export type PolledStateProps<T> = {
+  polled: Polled<T>;
+};
+
+export type ScreenNoticeProps = {
+  children: React.ReactNode;
 };
