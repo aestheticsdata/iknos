@@ -3,9 +3,11 @@ import { IngestService } from "@ingest/ingest.service";
 import { KafkaLagService } from "@kafka/kafka-lag.service";
 import { Controller, Get } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
+import { IngestKafkaService } from "./ingest-kafka.service";
 import { StorageService } from "./storage.service";
 
 import type { CollectorStatus, CollectorStorage } from "@contracts/collector";
+import type { IngestKafka } from "@contracts/ingest-kafka";
 
 /**
  * Iknos, observing itself (IKN-24).
@@ -21,6 +23,7 @@ export class CollectorController {
     private readonly ingest: IngestService,
     private readonly storage: StorageService,
     private readonly lag: KafkaLagService,
+    private readonly kafka: IngestKafkaService,
   ) {}
 
   /**
@@ -72,5 +75,13 @@ export class CollectorController {
     const snapshot = await this.storage.read();
 
     return { ...snapshot, meta: { tookMs: Math.round(performance.now() - startedAt) } };
+  }
+
+  /** The ingest page (IKN-144): the Kafka pipeline now and over the last 24 h. */
+  @Get("kafka")
+  async kafkaOverview(): Promise<IngestKafka> {
+    const startedAt = performance.now();
+    const overview = await this.kafka.read(new Date());
+    return { ...overview, meta: { tookMs: Math.round(performance.now() - startedAt) } };
   }
 }

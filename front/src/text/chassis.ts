@@ -25,6 +25,8 @@ export const CHASSIS_TEXT = {
   viewIssues: "Issues",
   viewAlerts: "Alerts",
   viewHosts: "Hosts",
+  viewIngest: "Ingest",
+  ingestLag: (lag: string) => `lag ${lag}`,
   /* The AI group's own rows in the compact sidebar (IKN-143): the group says "AI" already. */
   viewAi: "AI",
   viewAiShort: { traces: "Runs", quality: "Quality", versions: "Versions", sets: "Test sets" } as Record<

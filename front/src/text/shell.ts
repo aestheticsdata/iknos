@@ -35,7 +35,7 @@ export const SHELL_TEXT = {
   unpin: (name: string) => `Unpin ${name}`,
   pinHint: "Right-click a service to pin it",
   footerIngest: (events: string, lag: string) => `${events} ev/h · lag ${lag}`,
-  footerIngestOpen: "Open ingest and storage",
+  footerIngestOpen: "Open the ingest pipeline",
   footerAvatar: "You",
   filterKey: "S",
   standalone: "Standalone",

@@ -2,6 +2,7 @@ import { ROUTES } from "@lib/routes";
 import { CHASSIS_TEXT } from "@text/chassis";
 import {
   AlignLeft,
+  ArrowDownToLine,
   Bell,
   ChartColumn,
   FlaskConical,
@@ -14,7 +15,7 @@ import {
 } from "lucide-react";
 
 /** What sits at the right of a view row: nothing, the open-issue count, or the firing-alert count. */
-export const VIEW_BADGE = { none: "none", issues: "issues", alerts: "alerts" } as const;
+export const VIEW_BADGE = { none: "none", issues: "issues", alerts: "alerts", lag: "lag" } as const;
 
 type ViewBadge = (typeof VIEW_BADGE)[keyof typeof VIEW_BADGE];
 
@@ -32,6 +33,7 @@ const LABEL: Record<string, string> = {
   metrics: CHASSIS_TEXT.viewMetrics,
   traffic: CHASSIS_TEXT.viewTraffic,
   hosts: CHASSIS_TEXT.viewHosts,
+  ingest: CHASSIS_TEXT.viewIngest,
   traces: CHASSIS_TEXT.viewTraces,
   quality: CHASSIS_TEXT.viewQuality,
   versions: CHASSIS_TEXT.viewVersions,
@@ -49,6 +51,7 @@ export const MAIN_VIEWS = [
   view("metrics", ROUTES.metrics, ChartColumn),
   view("traffic", ROUTES.traffic, Waypoints),
   view("hosts", ROUTES.hosts, Server),
+  { ...view("ingest", ROUTES.ingest, ArrowDownToLine), badge: VIEW_BADGE.lag },
 ];
 
 export const AI_VIEWS = [

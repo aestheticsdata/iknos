@@ -2,9 +2,11 @@
 
 import { ageOfPoll, healthOf } from "@lib/collectorTypes";
 import { formatLag } from "@lib/format";
+import { ROUTES } from "@lib/routes";
 import { useCollectorStatus } from "@lib/useCollector";
 import { cn } from "@lib/utils";
 import { CHASSIS_TEXT } from "@text/chassis";
+import Link from "next/link";
 
 import type { CollectorHealth } from "@lib/collectorTypes";
 
@@ -32,8 +34,9 @@ export const CollectorState = () => {
         : CHASSIS_TEXT.collectorHint(CHASSIS_TEXT.collectorState[health], formatLag(age));
 
   return (
-    <span
-      className="hidden items-center gap-1.5 font-mono text-micro text-slate-400 lg:flex"
+    <Link
+      href={ROUTES.ingest}
+      className="hidden items-center gap-1.5 rounded-md px-1.5 py-1 font-mono text-micro text-slate-400 transition-colors duration-150 hover:bg-ink-850 hover:text-slate-200 lg:flex"
       title={title}
       data-testid="collector-pill"
     >
@@ -43,6 +46,6 @@ export const CollectorState = () => {
         aria-hidden="true"
       />
       <span className="text-slate-300 tabular-nums">{lag ?? CHASSIS_TEXT.collectorState[health]}</span>
-    </span>
+    </Link>
   );
 };

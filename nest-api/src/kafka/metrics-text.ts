@@ -1,6 +1,12 @@
 import type { SelfMetrics } from "./interfaces/kafkaTypes";
 
 /** The names the alert rules read (IKN-117). Kept here, beside the text that writes them. */
+/**
+ * The registry name Iknos's own `/metrics` is scraped under: its self-metrics are stored as this
+ * service's samples, which is where the ingest page reads their history from (IKN-144).
+ */
+export const SELF_SERVICE = "iknos-api";
+
 export const SELF_METRIC = {
   transport: "iknos_ingest_transport_info",
   writerLag: "iknos_kafka_writer_lag_messages",
@@ -10,6 +16,8 @@ export const SELF_METRIC = {
   duplicates: "iknos_kafka_writer_duplicates_total",
   deadLettered: "iknos_kafka_writer_dead_lettered_total",
   retries: "iknos_kafka_writer_retries_total",
+  logsEndOffset: "iknos_kafka_logs_end_offset",
+  writerCommitted: "iknos_kafka_writer_committed_offset",
 } as const;
 
 const GAUGE = "gauge";
@@ -58,6 +66,24 @@ export function renderMetrics(metrics: SelfMetrics): string {
         "Messages kept in the dead-letter topic.",
         GAUGE,
         `${SELF_METRIC.deadLetters} ${lag.deadLetters}`,
+      ),
+    );
+  if (lag?.logsEndOffset != null)
+    blocks.push(
+      block(
+        SELF_METRIC.logsEndOffset,
+        "Messages ever written to the logs topic (sum of end offsets).",
+        COUNTER,
+        `${SELF_METRIC.logsEndOffset} ${lag.logsEndOffset}`,
+      ),
+    );
+  if (lag?.writerCommitted != null)
+    blocks.push(
+      block(
+        SELF_METRIC.writerCommitted,
+        "Messages iknos-writer has committed on the logs topic (sum of offsets).",
+        COUNTER,
+        `${SELF_METRIC.writerCommitted} ${lag.writerCommitted}`,
       ),
     );
   if (writer !== null) {
