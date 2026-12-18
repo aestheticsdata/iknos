@@ -8,7 +8,7 @@ export const ALERTS_TEXT = {
   panelTitle: "Alerts",
   panelNote: "evaluated by the collector",
   more: (n: number) => `${n} more · open Alerts →`,
-  /* Stem only; `<Pending>` draws the dots — see `SERVICE_TEXT.loading` (IKN-57). */
+  /* Stem only; `<LoadingNote>` draws the spinner — see `SERVICE_TEXT.loading` (IKN-57). */
   loading: "reading",
   /*
    * Three absences, never collapsed into one — the rule `ISSUES_TEXT` states and `Signals.tsx`

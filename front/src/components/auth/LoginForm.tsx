@@ -4,7 +4,7 @@ import { AuthBanner } from "@components/auth/AuthBanner";
 import { AuthField, AuthInput } from "@components/auth/AuthField";
 import { loginSchema } from "@components/auth/schemas";
 import { useAuthForm } from "@components/auth/useAuthForm";
-import { Pending } from "@components/legacyUi/Pending";
+import { LoadingNote } from "@components/states/LoadingNote";
 import { Button } from "@components/ui/button";
 import { postJson, readApiError, statusOf } from "@lib/api";
 import { ROUTES } from "@lib/routes";
@@ -130,7 +130,7 @@ export const LoginForm = ({ notice, canRegister }: { notice?: LoginNotice; canRe
           disabled={busy}
           type="submit"
         >
-          {busy ? <Pending>{t.submitting}</Pending> : t.submit}
+          {busy ? <LoadingNote>{t.submitting}</LoadingNote> : t.submit}
         </Button>
         <span className="text-row text-slate-500">{t.or}</span>
         {/* Two names, not one with a flag. The `<a>` is the door to `/register`, which creates the

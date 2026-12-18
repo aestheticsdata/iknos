@@ -1,13 +1,11 @@
 "use client";
 
-import { Card } from "@components/legacyUi/Card";
-import { Pending } from "@components/legacyUi/Pending";
-import { SURFACE_SCROLL, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED } from "@components/legacyUi/surface";
+import { LoadingNote } from "@components/states/LoadingNote";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@components/ui/card";
 import { useOpenAlert } from "@lib/alertState";
 import { ROUTES } from "@lib/routes";
 import { useAlertCounts } from "@lib/useAlertCounts";
 import { RAIL_LIMIT, useAlerts } from "@lib/useAlerts";
-import { cn } from "@lib/utils";
 import { ALERTS_TEXT } from "@text/alerts";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -55,67 +53,71 @@ export const AlertsPanel = ({ service }: { service: string }) => {
 
   return (
     <Card
-      title={ALERTS_TEXT.panelTitle}
-      actions={<span className={cn("text-micro", SURFACE_TEXT_DIM.work)}>{ALERTS_TEXT.panelNote}</span>}
-      className="flex flex-none flex-col overflow-hidden"
-      bodyClassName={cn("flex max-h-[280px] flex-col overflow-y-auto", SURFACE_SCROLL.work)}
-      bodyTestid="alerts-panel-scroll"
+      className="gap-0 rounded-xl border-ink-800 bg-ink-900 py-0 shadow-none flex flex-none flex-col overflow-hidden"
       data-testid="alerts-panel"
     >
-      {rows.length > 0 ? (
-        <>
-          {rows.map((row) => (
-            <AlertCard
-              key={row.id}
-              alert={row}
-              now={now}
-              onOpen={() => openAlert(row.id)}
-            />
-          ))}
-          {remaining > 0 && (
-            <Link
-              href={search ? `${ROUTES.alerts}?${search}` : ROUTES.alerts}
-              className={cn(
-                "bg-ink-950 px-2.75 py-1.75 text-micro transition-colors duration-150 ease-out hover:text-slate-100",
-                SURFACE_TEXT_MUTED.work,
-              )}
-              data-testid="alerts-more-link"
-            >
-              {ALERTS_TEXT.more(remaining)}
-            </Link>
-          )}
-        </>
-      ) : recent.rows.length > 0 ? (
-        <>
-          {/* ⚠️ The cards under this heading are `alert-card` too — the same family as the firing
+      <CardHeader className="flex items-center gap-2 border-b border-ink-800 px-4 py-3 [.border-b]:pb-3">
+        <CardTitle className="text-sm font-medium text-slate-200">{ALERTS_TEXT.panelTitle}</CardTitle>
+        <CardAction className="ml-auto self-center">
+          <span className="text-micro text-slate-500">{ALERTS_TEXT.panelNote}</span>
+        </CardAction>
+      </CardHeader>
+      <CardContent
+        className="px-0 flex max-h-[280px] flex-col overflow-y-auto ik-scroll"
+        data-testid="alerts-panel-scroll"
+      >
+        {rows.length > 0 ? (
+          <>
+            {rows.map((row) => (
+              <AlertCard
+                key={row.id}
+                alert={row}
+                now={now}
+                onOpen={() => openAlert(row.id)}
+              />
+            ))}
+            {remaining > 0 && (
+              <Link
+                href={search ? `${ROUTES.alerts}?${search}` : ROUTES.alerts}
+                className="bg-ink-950 px-2.75 py-1.75 text-micro transition-colors duration-150 ease-out hover:text-slate-100 text-slate-400"
+                data-testid="alerts-more-link"
+              >
+                {ALERTS_TEXT.more(remaining)}
+              </Link>
+            )}
+          </>
+        ) : recent.rows.length > 0 ? (
+          <>
+            {/* ⚠️ The cards under this heading are `alert-card` too — the same family as the firing
               ones above, and the only ones the panel holds when nothing is burning. A storyboard
               that takes `alerts-panel`'s first card for a live one opens a modal with no actions
               in it; this heading is how it can tell which list it is looking at. */}
-          <p
-            className={cn("px-2.75 pt-2 pb-1 text-kicker tracking-kicker uppercase", SURFACE_TEXT_DIM.work)}
-            data-testid="alerts-panel-recent"
-          >
-            {ALERTS_TEXT.recentResolved}
-          </p>
-          {recent.rows.slice(0, RAIL_LIMIT).map((row) => (
-            <AlertCard
-              key={row.id}
-              alert={row}
-              now={now}
-              onOpen={() => openAlert(row.id)}
-            />
-          ))}
-        </>
-      ) : (
-        <Empty
-          loading={alerts.loading}
-          error={alerts.error}
-          // The engine has answered and there is nothing anywhere — a different sentence from
-          // "nothing for this service", which is what an empty scoped list means.
-          nothingAtAll={counts !== null && counts.critical + counts.warning + counts.info === 0}
-          onRetry={alerts.reload}
-        />
-      )}
+            <p
+              className="px-2.75 pt-2 pb-1 text-kicker tracking-kicker uppercase text-slate-500"
+              data-testid="alerts-panel-recent"
+            >
+              {ALERTS_TEXT.recentResolved}
+            </p>
+            {recent.rows.slice(0, RAIL_LIMIT).map((row) => (
+              <AlertCard
+                key={row.id}
+                alert={row}
+                now={now}
+                onOpen={() => openAlert(row.id)}
+              />
+            ))}
+          </>
+        ) : (
+          <Empty
+            loading={alerts.loading}
+            error={alerts.error}
+            // The engine has answered and there is nothing anywhere — a different sentence from
+            // "nothing for this service", which is what an empty scoped list means.
+            nothingAtAll={counts !== null && counts.critical + counts.warning + counts.info === 0}
+            onRetry={alerts.reload}
+          />
+        )}
+      </CardContent>
     </Card>
   );
 };
@@ -133,11 +135,11 @@ const Empty = ({
 }) => (
   // One element for three sentences — which is why it has a name and the sentences do not.
   <p
-    className={cn("px-2.75 py-3 text-micro leading-relaxed", SURFACE_TEXT_MUTED.work)}
+    className="px-2.75 py-3 text-micro leading-relaxed text-slate-400"
     data-testid="alerts-panel-empty"
   >
     {loading ? (
-      <Pending>{ALERTS_TEXT.loading}</Pending>
+      <LoadingNote>{ALERTS_TEXT.loading}</LoadingNote>
     ) : error !== null ? (
       <>
         {error}{" "}

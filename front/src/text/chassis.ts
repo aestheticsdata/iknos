@@ -46,7 +46,7 @@ export const CHASSIS_TEXT = {
   railSearchClear: "Clear search",
   noServiceMatch: "No service matches.",
   logOut: "log out",
-  /* Stem only; `<Pending>` draws the dots — see `SERVICE_TEXT.loading` (IKN-57). */
+  /* Stem only; `<LoadingNote>` draws the spinner — see `SERVICE_TEXT.loading` (IKN-57). */
   loggingOut: "signing out",
   /* IKN-38, then IKN-48. The two halves name the two clocks and the lit one says which is in
      force, so nothing is left for a label to spell out; the hint still says what that clock
@@ -94,7 +94,7 @@ export const CHASSIS_TEXT = {
   palettePlaceholder: "service, issue, route, trace id, view…",
   paletteHint: "↑↓ move · ⏎ open · esc close",
   palettePrompt: "Type to search services and issues, and routes and traces in the current window.",
-  /* Stem only; `<Pending>` draws the dots — see `SERVICE_TEXT.loading` (IKN-57). */
+  /* Stem only; `<LoadingNote>` draws the spinner — see `SERVICE_TEXT.loading` (IKN-57). */
   paletteSearching: "searching",
   paletteEmpty: "Nothing matches in this window.",
   paletteFailed: "Search is unavailable.",

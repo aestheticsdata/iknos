@@ -1,16 +1,16 @@
 "use client";
 
-import { TONE_FILL } from "@components/legacyUi/surface";
-import { Tooltip, TooltipBlock } from "@components/legacyUi/Tooltip";
-import { useCursorHover } from "@components/legacyUi/useCursorHover";
+import { TooltipBlock } from "@components/tooltip/TooltipBlock";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@components/ui/tooltip";
 import { formatDuration, formatValue } from "@lib/alertFormat";
+import { TONE, TONE_FILL } from "@lib/toneInk";
 import { cn } from "@lib/utils";
 import { timeOfDay } from "@lib/zone";
 import { useZone } from "@lib/zoneState";
 import { ALERTS_TEXT } from "@text/alerts";
 
-import type { Tone } from "@components/legacyUi/surface";
 import type { AlertRow, AlertState, AlertTransition } from "@lib/alertTypes";
+import type { Tone } from "@lib/interfaces/toneTypes";
 
 /**
  * What the alert's state has been across the window — IKN-15 §2.
@@ -28,11 +28,11 @@ import type { AlertRow, AlertState, AlertTransition } from "@lib/alertTypes";
  * **Every one of those widths is a duration nothing on screen names.** The band is twelve pixels of
  * three colours over six hours, so "flapping every ten minutes since lunch" and "fired once at
  * 14:02" are two shapes a reader has to interpret by eye and cannot check. Under the pointer each
- * segment now says which state it is, when it started and ended, how long it lasted, and what the
+ * segment says which state it is, when it started and ended, how long it lasted, and what the
  * alert was reading when it changed — which is the sentence the band was drawn to make.
  */
 
-const STATE_TONE: Record<AlertState, Tone> = { pending: "warn", firing: "error", resolved: "ok" };
+const STATE_TONE: Record<AlertState, Tone> = { pending: TONE.warn, firing: TONE.error, resolved: TONE.ok };
 
 export const StateBand = ({
   transitions,
@@ -47,7 +47,6 @@ export const StateBand = ({
   unit: AlertRow["unit"];
 }) => {
   const { tz } = useZone();
-  const { hover, move, clear } = useCursorHover<Segment>();
 
   const start = Date.parse(from);
   const end = Date.parse(to);
@@ -77,58 +76,46 @@ export const StateBand = ({
     };
   });
 
-  return (
-    <>
-      {/* The leave is on the band, not on the segments: crossing from one state into the next fires
-          a leave before the enter, and a bubble that closed between every pair would flicker its
-          way along a flapping alert — the one this view exists to show. */}
-      <div
-        role="img"
-        aria-label={ALERTS_TEXT.historyTitle}
-        onMouseLeave={clear}
-        className="relative h-3 w-full overflow-hidden rounded-chip bg-ink-950"
-        data-testid="state-band"
-      >
-        {/* `data-index` as well as the state: a flapping alert draws the same state several times
-            over, and the position along the band is what tells one firing stretch from the next. */}
-        {segments.map((segment, index) => (
-          /* biome-ignore lint/a11y/noStaticElementInteractions: a painted stretch inside a
-             `role="img"`, not a control — the pointer is an extra way to read the band, and the
-             modal around it prints the state, the reading and the duration in words regardless */
-          <span
-            key={segment.key}
-            onMouseEnter={move(segment)}
-            onMouseMove={move(segment)}
-            className={cn("absolute inset-y-0", TONE_FILL.chassis[STATE_TONE[segment.state]])}
-            style={{ left: `${segment.left}%`, width: `${segment.width}%` }}
-            data-testid="state-band-segment"
-            data-state={segment.state}
-            data-index={index}
-          />
-        ))}
-      </div>
+  const tipOf = (segment: Segment) => (
+    <TooltipBlock
+      subject={ALERTS_TEXT.states[segment.state]}
+      context={`${timeOfDay(new Date(segment.at).toISOString(), tz)} → ${timeOfDay(new Date(segment.until).toISOString(), tz)}`}
+      rows={[
+        { label: ALERTS_TEXT.bandRows.held, value: formatDuration(segment.until - segment.at) },
+        /* The reading that caused the change, and only when there was one: a transition
+           recorded with no value is a state change the engine made on an absence, which is
+           not the same as one it made on a zero. */
+        ...(segment.value === null
+          ? []
+          : [{ label: ALERTS_TEXT.bandRows.reading, value: formatValue(segment.value, unit) }]),
+      ]}
+    />
+  );
 
-      <Tooltip
-        mode="cursor"
-        point={hover}
-      >
-        {hover ? (
-          <TooltipBlock
-            subject={ALERTS_TEXT.states[hover.data.state]}
-            context={`${timeOfDay(new Date(hover.data.at).toISOString(), tz)} → ${timeOfDay(new Date(hover.data.until).toISOString(), tz)}`}
-            rows={[
-              { label: ALERTS_TEXT.bandRows.held, value: formatDuration(hover.data.until - hover.data.at) },
-              /* The reading that caused the change, and only when there was one: a transition
-                 recorded with no value is a state change the engine made on an absence, which is
-                 not the same as one it made on a zero. */
-              ...(hover.data.value === null
-                ? []
-                : [{ label: ALERTS_TEXT.bandRows.reading, value: formatValue(hover.data.value, unit) }]),
-            ]}
-          />
-        ) : null}
-      </Tooltip>
-    </>
+  return (
+    <div
+      role="img"
+      aria-label={ALERTS_TEXT.historyTitle}
+      className="relative h-3 w-full overflow-hidden rounded-sm bg-ink-950"
+      data-testid="state-band"
+    >
+      {/* `data-index` as well as the state: a flapping alert draws the same state several times
+          over, and the position along the band is what tells one firing stretch from the next. */}
+      {segments.map((segment, index) => (
+        <Tooltip key={segment.key}>
+          <TooltipTrigger asChild>
+            <span
+              className={cn("absolute inset-y-0", TONE_FILL[STATE_TONE[segment.state]])}
+              style={{ left: `${segment.left}%`, width: `${segment.width}%` }}
+              data-testid="state-band-segment"
+              data-state={segment.state}
+              data-index={index}
+            />
+          </TooltipTrigger>
+          <TooltipContent>{tipOf(segment)}</TooltipContent>
+        </Tooltip>
+      ))}
+    </div>
   );
 };
 

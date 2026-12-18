@@ -1,10 +1,11 @@
 "use client";
 
-import { useToast } from "@components/legacyUi/Toast";
 import { api, readApiError, statusOf } from "@lib/api";
 import { mutateWithCsrf } from "@lib/csrf";
 import { useIssueClaims } from "@lib/issueClaims";
 import { useOpenIssue } from "@lib/issueState";
+import { showToast } from "@lib/toast";
+import { TONE } from "@lib/toneInk";
 import { usePolledResource } from "@lib/usePolledResource";
 import { ISSUES_TEXT } from "@text/issues";
 import { useCallback, useEffect, useMemo } from "react";
@@ -144,7 +145,6 @@ export const useOccurrences = (fingerprint: string | null) =>
  * sentences for one shrug would be worse than one.
  */
 export const useOpenIssueForLog = () => {
-  const toast = useToast();
   const [, openIssue] = useOpenIssue();
 
   /** Resolves to whether an issue was actually opened — the caller may have a panel to close. */
@@ -153,7 +153,7 @@ export const useOpenIssueForLog = () => {
       // A live-tail row has no id yet — there is nothing to look up, and saying so is better than
       // a request that cannot succeed.
       if (id === "") {
-        toast.show(ISSUES_TEXT.noIssueForLine, "neutral");
+        showToast(ISSUES_TEXT.noIssueForLine, TONE.neutral);
         return false;
       }
 
@@ -164,11 +164,11 @@ export const useOpenIssueForLog = () => {
         openIssue((data as IssueDetail).fingerprint);
         return true;
       } catch (cause) {
-        toast.show(statusOf(cause) === 404 ? ISSUES_TEXT.noIssueForLine : ISSUES_TEXT.failed, "neutral");
+        showToast(statusOf(cause) === 404 ? ISSUES_TEXT.noIssueForLine : ISSUES_TEXT.failed, TONE.neutral);
         return false;
       }
     },
-    [openIssue, toast],
+    [openIssue],
   );
 };
 
@@ -193,7 +193,6 @@ const CLAIMS: Record<IssueAction, IssueStatus> = {
  * round trip and the two things it can say.
  */
 export const useIssueActions = () => {
-  const toast = useToast();
   const claims = useIssueClaims();
 
   const run = useCallback(
@@ -202,16 +201,16 @@ export const useIssueActions = () => {
 
       try {
         await mutateWithCsrf(`/issues/${encodeURIComponent(fingerprint)}/${action}`);
-        toast.show(LANDED[action], "ok");
+        showToast(LANDED[action], TONE.ok);
         // The claim is **not** dropped here. It stands until a payload agrees with it — otherwise
         // the row returns for the rest of the poll interval, having just been resolved.
       } catch (cause) {
         // The rollback, and there is nothing to undo: the row was only ever hidden by the claim.
         claims.drop(fingerprint);
-        toast.show(readApiError(cause, ISSUES_TEXT.actionFailed), "error");
+        showToast(readApiError(cause, ISSUES_TEXT.actionFailed), TONE.error);
       }
     },
-    [claims.claim, claims.drop, toast],
+    [claims.claim, claims.drop],
   );
 
   return { run, statusOf: claims.statusOf };

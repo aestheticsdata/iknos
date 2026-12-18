@@ -1,19 +1,20 @@
 "use client";
 
-import { Button } from "@components/legacyUi/Button";
-import { Dot } from "@components/legacyUi/Dot";
-import { Modal } from "@components/legacyUi/Modal";
-import { Pending } from "@components/legacyUi/Pending";
-import { SURFACE_TEXT, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED, TONE_FILL, TONE_TEXT } from "@components/legacyUi/surface";
-import { Tooltip, TooltipBlock } from "@components/legacyUi/Tooltip";
+import { LoadingNote } from "@components/states/LoadingNote";
+import { TooltipBlock } from "@components/tooltip/TooltipBlock";
+import { Button } from "@components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@components/ui/dialog";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@components/ui/tooltip";
+import { useModalOpen } from "@lib/commandState";
 import { formatDuration } from "@lib/duration";
 import { severityOf } from "@lib/logTypes";
+import { TONE, TONE_FILL, TONE_TEXT } from "@lib/toneInk";
 import { cn } from "@lib/utils";
 import { timeOfDay } from "@lib/zone";
 import { useZone } from "@lib/zoneState";
 import { LOGS_TEXT } from "@text/logs";
 
-import type { Tone } from "@components/legacyUi/surface";
+import type { Tone } from "@lib/interfaces/toneTypes";
 import type { LogRow, Trace } from "@lib/logTypes";
 
 /**
@@ -31,7 +32,7 @@ import type { LogRow, Trace } from "@lib/logTypes";
  * that owns the URL. It is given the answer and the two things that can be true instead of one
  * (`loading`, `error`), and it renders whichever it was handed.
  *
- * Chassis surface throughout, and not by inheritance from `Modal` — §3.1 puts everything that
+ * Chassis surface throughout, set here rather than inherited from the dialog — §3.1 puts everything that
  * overhangs on the dark ramp, and the log stream is the one place you are genuinely in a terminal
  * (design doc U3), so the trace pulled out of it stays on the same ground it came from.
  */
@@ -51,70 +52,92 @@ export const TraceTimeline = ({
   onCopyId: (traceId: string) => void;
 }) => {
   const traceId = trace?.traceId ?? null;
+  // The status bar reads MODAL and the keymap stands down while this is up (IKN-22).
+  useModalOpen(loading || error !== null || trace !== null);
 
   return (
-    <Modal
-      /*
-       * Open is derived rather than a prop of its own, so the caller can keep this mounted for the
-       * whole session and drive it by handing over a trace, a spinner or a failure. That matters
-       * for more than tidiness: `<dialog>` restores focus to whatever opened it when it closes, and
-       * unmounting the element on close throws that away — the user lands back at the top of the
-       * document instead of on the row they came from, which on a keyboard-first chassis (U5) is
-       * the difference between the modal being usable and being a trap.
-       */
+    <Dialog
       open={loading || error !== null || trace !== null}
-      onClose={onClose}
-      testId="trace-timeline"
-      tag={LOGS_TEXT.traceTitle}
-      /*
-       * The header names the trace the moment the id is known and says nothing before that. The id
-       * is the caller's, not ours, so inventing a placeholder for it would put a string in the
-       * title bar that is not the thing about to be copied.
-       */
-      title={loading ? LOGS_TEXT.loading : (traceId ?? "")}
-      actions={
-        <>
-          {/*
-           * Close is an action here rather than a corner cross, because `Modal` deliberately has
-           * no backdrop dismiss and draws no control of its own — its `esc` is a hint, not a
-           * button. Without this the only exit is a key, which strands anyone using a pointer.
-           */}
-          <Button
-            variant="quiet"
-            onClick={onClose}
-            data-testid="trace-close"
-          >
-            {LOGS_TEXT.close}
-          </Button>
-          {/* Writes the clipboard — named apart from `close` beside it. */}
-          <Button
-            variant="quiet"
-            disabled={traceId === null}
-            onClick={() => {
-              if (traceId !== null) onCopyId(traceId);
-            }}
-            data-testid="trace-copy-id"
-          >
-            {LOGS_TEXT.copyTraceId}
-          </Button>
-          <Button
-            disabled={traceId === null}
-            onClick={() => {
-              if (traceId !== null) onOpenInLogs(traceId);
-            }}
-            data-testid="trace-open-logs"
-          >
-            {LOGS_TEXT.openInLogs}
-          </Button>
-        </>
-      }
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
     >
-      <TraceBody
-        trace={trace}
-        loading={loading}
-        error={error}
-      />
-    </Modal>
+      <DialogContent
+        className="gap-0 border-ink-800 bg-ink-900 p-0 font-mono text-slate-100 sm:max-w-modal"
+        data-testid="trace-timeline"
+        onInteractOutside={(event) => event.preventDefault()}
+        aria-describedby={undefined}
+      >
+        {/*
+         * Open is derived rather than a prop of its own, so the caller can keep this mounted for the
+         * whole session and drive it by handing over a trace, a spinner or a failure. That matters
+         * for more than tidiness: `<dialog>` restores focus to whatever opened it when it closes, and
+         * unmounting the element on close throws that away — the user lands back at the top of the
+         * document instead of on the row they came from, which on a keyboard-first chassis (U5) is
+         * the difference between the modal being usable and being a trap.
+         */}
+        {/*
+         * The header names the trace the moment the id is known and says nothing before that. The id
+         * is the caller's, not ours, so inventing a placeholder for it would put a string in the
+         * title bar that is not the thing about to be copied.
+         */}
+        <DialogHeader className="flex-row items-baseline gap-2 border-b border-ink-800 px-4 py-3 pr-10">
+          <span className="text-kicker tracking-kicker text-slate-500 uppercase">{LOGS_TEXT.traceTitle}</span>
+          <DialogTitle className="font-sans text-sm font-medium text-slate-50">
+            {loading ? LOGS_TEXT.loading : (traceId ?? "")}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="px-4 py-3 text-ui">
+          <TraceBody
+            trace={trace}
+            loading={loading}
+            error={error}
+          />
+        </div>
+        <DialogFooter className="flex-row items-center gap-3 border-t border-ink-800 px-4 py-3">
+          <div className="ml-auto flex items-center gap-2">
+            {
+              <>
+                {/*
+                 * Close is an action as well as the dialog's corner cross: an outside click does not
+                 * dismiss this one, and the footer is where the hand already is after reading it.
+                 */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onClose}
+                  data-testid="trace-close"
+                >
+                  {LOGS_TEXT.close}
+                </Button>
+                {/* Writes the clipboard — named apart from `close` beside it. */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={traceId === null}
+                  onClick={() => {
+                    if (traceId !== null) onCopyId(traceId);
+                  }}
+                  data-testid="trace-copy-id"
+                >
+                  {LOGS_TEXT.copyTraceId}
+                </Button>
+                <Button
+                  type="button"
+                  disabled={traceId === null}
+                  onClick={() => {
+                    if (traceId !== null) onOpenInLogs(traceId);
+                  }}
+                  data-testid="trace-open-logs"
+                >
+                  {LOGS_TEXT.openInLogs}
+                </Button>
+              </>
+            }
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 
@@ -136,7 +159,7 @@ const TraceBody = ({ trace, loading, error }: { trace: Trace | null; loading: bo
     return (
       <p
         data-testid="trace-error"
-        className={cn("text-ui leading-hint", TONE_TEXT.chassis.error)}
+        className={cn("text-ui leading-hint", TONE_TEXT[TONE.error])}
       >
         {error}
       </p>
@@ -147,8 +170,8 @@ const TraceBody = ({ trace, loading, error }: { trace: Trace | null; loading: bo
   // screen saying a request was in flight.
   if (loading)
     return (
-      <p className={cn("text-ui", SURFACE_TEXT_DIM.chassis)}>
-        <Pending>{LOGS_TEXT.loading}</Pending>
+      <p className="text-ui text-slate-500">
+        <LoadingNote>{LOGS_TEXT.loading}</LoadingNote>
       </p>
     );
 
@@ -160,7 +183,7 @@ const TraceBody = ({ trace, loading, error }: { trace: Trace | null; loading: bo
     return (
       <p
         data-testid="trace-empty"
-        className={cn("text-ui leading-hint", SURFACE_TEXT_DIM.chassis)}
+        className="text-ui leading-hint text-slate-500"
       >
         {LOGS_TEXT.traceEmpty}
       </p>
@@ -172,7 +195,7 @@ const TraceBody = ({ trace, loading, error }: { trace: Trace | null; loading: bo
     <div className="flex flex-col gap-2">
       <p
         data-testid="trace-total"
-        className={cn("text-dense tabular-nums", SURFACE_TEXT_MUTED.chassis)}
+        className="text-dense tabular-nums text-slate-400"
       >
         {LOGS_TEXT.traceTotal(formatDuration(trace.totalMs))}
       </p>
@@ -186,7 +209,7 @@ const TraceBody = ({ trace, loading, error }: { trace: Trace | null; loading: bo
       {trace.truncated && (
         <p
           data-testid="trace-truncated"
-          className={cn("text-micro leading-hint", TONE_TEXT.chassis.warn)}
+          className={cn("text-micro leading-hint", TONE_TEXT[TONE.warn])}
         >
           {LOGS_TEXT.traceTruncated}
         </p>
@@ -220,85 +243,84 @@ const TraceBody = ({ trace, loading, error }: { trace: Trace | null; loading: bo
              * nothing and one that measured zero — which the lane draws as a tick and says nowhere
              * in words.
              *
-             * The wrapper takes the `<li>`'s own classes rather than nesting inside them, so the
+             * The trigger takes the `<li>`'s own classes rather than nesting inside them, so the
              * list keeps exactly the geometry it had.
              */}
-            <Tooltip
-              mode="hover"
-              className="flex w-full flex-col gap-1"
-              content={
-                <div className="flex flex-col gap-1">
-                  <TooltipBlock
-                    subject={timeOfDay(lane.row.ts, tz)}
-                    context={`${lane.row.service} · ${lane.row.levelName}`}
-                    rows={[
-                      { label: LOGS_TEXT.traceRows.offset, value: `+${formatDuration(lane.offsetMs)}` },
-                      {
-                        label: LOGS_TEXT.traceRows.took,
-                        value:
-                          lane.durationMs === null ? LOGS_TEXT.traceRows.unmeasured : formatDuration(lane.durationMs),
-                      },
-                    ]}
-                  />
-                  <p className={SURFACE_TEXT.chassis}>{lane.row.message}</p>
-                </div>
-              }
-            >
-              <div className="flex items-baseline gap-2 text-row">
-                <Dot
-                  tone={lane.tone}
-                  surface="chassis"
-                  label={lane.row.levelName}
-                  className="shrink-0 self-center"
-                />
-                <span className={cn("shrink-0", SURFACE_TEXT_DIM.chassis)}>{lane.row.service}</span>
-                <span className={cn("min-w-0 flex-1 truncate", SURFACE_TEXT.chassis)}>{lane.row.message}</span>
-                <span className={cn("shrink-0 tabular-nums", SURFACE_TEXT_DIM.chassis)}>
-                  +{formatDuration(lane.offsetMs)}
-                </span>
-                {lane.durationMs !== null && (
-                  <span className={cn("shrink-0 tabular-nums", SURFACE_TEXT_MUTED.chassis)}>
-                    {formatDuration(lane.durationMs)}
-                  </span>
-                )}
-              </div>
-
-              {/*
-               * The lane is `aria-hidden` in its entirety: it is a second rendering of the offset and
-               * the duration already sitting in the text line above it, and a screen reader gains
-               * nothing from two `<span>`s whose only content is a percentage.
-               */}
-              <div
-                aria-hidden="true"
-                className="relative h-1.5 rounded-chip bg-ink-950"
-              >
-                {lane.durationMs === null ? (
-                  /*
-                   * A tick, not a zero-length bar. Most lines measure nothing — a `console.log` in the
-                   * middle of a handler has a timestamp and no duration — and drawing those as bars of
-                   * width zero would render them as nothing at all, so half the trace would silently
-                   * vanish. Standing proud of the lane rather than filling it also keeps the two
-                   * readable apart: a mark is a moment, a bar is an interval.
-                   */
-                  <span
-                    className={cn(
-                      "absolute top-1/2 h-2.5 w-0.5 -translate-x-1/2 -translate-y-1/2",
-                      TONE_FILL.chassis[lane.tone],
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="flex w-full flex-col gap-1">
+                  <div className="flex items-baseline gap-2 text-row">
+                    <span
+                      role="img"
+                      aria-label={lane.row.levelName}
+                      title={lane.row.levelName}
+                      className={cn("inline-block size-1.5 rounded-full shrink-0 self-center", TONE_FILL[lane.tone])}
+                    />
+                    <span className="shrink-0 text-slate-500">{lane.row.service}</span>
+                    <span className="min-w-0 flex-1 truncate text-slate-100">{lane.row.message}</span>
+                    <span className="shrink-0 tabular-nums text-slate-500">+{formatDuration(lane.offsetMs)}</span>
+                    {lane.durationMs !== null && (
+                      <span className="shrink-0 tabular-nums text-slate-400">{formatDuration(lane.durationMs)}</span>
                     )}
-                    style={{ left: `${lane.leftPct}%` }}
-                  />
-                ) : (
-                  <span
-                    className={cn("absolute inset-y-0 rounded-chip", TONE_FILL.chassis[lane.tone])}
-                    /*
-                     * `minWidth` rather than a floor on the percentage: a 0.4ms call inside a
-                     * six-second trace is 0.007% of the lane, which rounds to no pixels and reads as
-                     * a row that measured nothing — the exact thing the tick above is there to mean.
-                     */
-                    style={{ left: `${lane.leftPct}%`, width: `${lane.widthPct}%`, minWidth: "2px" }}
-                  />
-                )}
-              </div>
+                  </div>
+
+                  {/*
+                   * The lane is `aria-hidden` in its entirety: it is a second rendering of the offset and
+                   * the duration already sitting in the text line above it, and a screen reader gains
+                   * nothing from two `<span>`s whose only content is a percentage.
+                   */}
+                  <div
+                    aria-hidden="true"
+                    className="relative h-1.5 rounded-chip bg-ink-950"
+                  >
+                    {lane.durationMs === null ? (
+                      /*
+                       * A tick, not a zero-length bar. Most lines measure nothing — a `console.log` in the
+                       * middle of a handler has a timestamp and no duration — and drawing those as bars of
+                       * width zero would render them as nothing at all, so half the trace would silently
+                       * vanish. Standing proud of the lane rather than filling it also keeps the two
+                       * readable apart: a mark is a moment, a bar is an interval.
+                       */
+                      <span
+                        className={cn(
+                          "absolute top-1/2 h-2.5 w-0.5 -translate-x-1/2 -translate-y-1/2",
+                          TONE_FILL[lane.tone],
+                        )}
+                        style={{ left: `${lane.leftPct}%` }}
+                      />
+                    ) : (
+                      <span
+                        className={cn("absolute inset-y-0 rounded-chip", TONE_FILL[lane.tone])}
+                        /*
+                         * `minWidth` rather than a floor on the percentage: a 0.4ms call inside a
+                         * six-second trace is 0.007% of the lane, which rounds to no pixels and reads as
+                         * a row that measured nothing — the exact thing the tick above is there to mean.
+                         */
+                        style={{ left: `${lane.leftPct}%`, width: `${lane.widthPct}%`, minWidth: "2px" }}
+                      />
+                    )}
+                  </div>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>
+                {
+                  <div className="flex flex-col gap-1">
+                    <TooltipBlock
+                      subject={timeOfDay(lane.row.ts, tz)}
+                      context={`${lane.row.service} · ${lane.row.levelName}`}
+                      rows={[
+                        { label: LOGS_TEXT.traceRows.offset, value: `+${formatDuration(lane.offsetMs)}` },
+                        {
+                          label: LOGS_TEXT.traceRows.took,
+                          value:
+                            lane.durationMs === null ? LOGS_TEXT.traceRows.unmeasured : formatDuration(lane.durationMs),
+                        },
+                      ]}
+                    />
+                    <p className="text-slate-100">{lane.row.message}</p>
+                  </div>
+                }
+              </TooltipContent>
             </Tooltip>
           </li>
         ))}

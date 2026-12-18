@@ -1,7 +1,7 @@
-import { TONE_FILL } from "@components/legacyUi/surface";
-import { Tooltip } from "@components/legacyUi/Tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@components/ui/tooltip";
 import { formatCount } from "@lib/format";
 import { formatShare, STATUS_TONE, statusParts } from "@lib/metricsFormat";
+import { TONE_FILL } from "@lib/toneInk";
 import { cn } from "@lib/utils";
 import { METRICS_TEXT } from "@text/metrics";
 import { DetailCard } from "./DetailCard";
@@ -34,7 +34,7 @@ export const StatusCodes = ({ split }: StatusCodesProps) => {
             {parts.map((part) => (
               <span
                 key={part.key}
-                className={cn("h-full transition-[width] duration-150 ease-out", TONE_FILL.work[STATUS_TONE[part.key]])}
+                className={cn("h-full transition-[width] duration-150 ease-out", TONE_FILL[STATUS_TONE[part.key]])}
                 style={{ width: `${part.share * 100}%` }}
               />
             ))}
@@ -42,13 +42,14 @@ export const StatusCodes = ({ split }: StatusCodesProps) => {
           <ul className="flex flex-wrap gap-x-3 gap-y-1">
             {parts.map((part) => (
               <li key={part.key}>
-                <Tooltip
-                  mode="hover"
-                  content={formatCount(part.count)}
-                  className="items-center gap-1.25 text-row text-slate-400"
-                >
-                  <span className={cn("size-1.5 rounded-xs", TONE_FILL.work[STATUS_TONE[part.key]])} />
-                  {part.key} <span className="tabular-nums text-slate-100">{formatShare(part.share)}</span>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="inline-flex items-center gap-1.25 text-row text-slate-400">
+                      <span className={cn("size-1.5 rounded-xs", TONE_FILL[STATUS_TONE[part.key]])} />
+                      {part.key} <span className="tabular-nums text-slate-100">{formatShare(part.share)}</span>
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>{formatCount(part.count)}</TooltipContent>
                 </Tooltip>
               </li>
             ))}

@@ -1,7 +1,5 @@
 "use client";
 
-import { Pending } from "@components/legacyUi/Pending";
-import { useToast } from "@components/legacyUi/Toast";
 import { LogDetailPanel } from "@components/logs/detail/LogDetailPanel";
 import { IpGroupsPanel } from "@components/logs/IpGroupsPanel";
 import { LevelHistogram } from "@components/logs/LevelHistogram";
@@ -9,8 +7,11 @@ import { LogsHeader } from "@components/logs/LogsHeader";
 import { LogTable } from "@components/logs/LogTable";
 import { QueryBar } from "@components/logs/QueryBar";
 import { TraceTimeline } from "@components/logs/TraceTimeline";
+import { LoadingNote } from "@components/states/LoadingNote";
 import { useCommand } from "@lib/commandState";
 import { isFilterActive, LOG_FILTER, useLogQueryState } from "@lib/logQuery";
+import { showToast } from "@lib/toast";
+import { TONE } from "@lib/toneInk";
 import { useTraceParam } from "@lib/traceState";
 import { useHistogram } from "@lib/useHistogram";
 import { useIpGroups, useIpGroupsOpen } from "@lib/useIpGroups";
@@ -34,7 +35,7 @@ import type { Service } from "@lib/services";
  *
  * Not `SURFACE_HEAD_BAND.chassis`: that pair is the inset one every other table uses, and this one
  * is inverted. `ink-900` over `ink-950` is `LogTable`'s "chrome above the stream,
- * not its first line" — a step lighter, where a `DenseTable` heading is a step darker.
+ * not its first line" — a step lighter, where a `DataTable` heading is a step darker.
  */
 const HEAD_BAND = "[--ik-head-bg:var(--color-ink-900)] [--ik-head-line:var(--color-ink-800)]";
 
@@ -109,7 +110,6 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
   /* Hits per address (IKN-72) — the same query again, so its counts are of the rows below. */
   const [ipGroupsOpen, setIpGroupsOpen] = useIpGroupsOpen();
   const ipGroups = useIpGroups(state, ipGroupsOpen);
-  const toast = useToast();
 
   /*
    * The scroll container is the panel's, not the table's, because the pause rule is about the
@@ -389,15 +389,12 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
      by construction. */
   const openIssueForLog = useOpenIssueForLog();
 
-  const copyRow = useCallback(
-    (row: LogRow) => {
-      // NDJSON, not pretty JSON: the point of copying a line is to paste it into something that
-      // reads a stream of them — jq, another Iknos, a scratch file.
-      void navigator.clipboard.writeText(`${JSON.stringify(row)}\n`);
-      toast.show(LOGS_TEXT.copied, "ok");
-    },
-    [toast],
-  );
+  const copyRow = useCallback((row: LogRow) => {
+    // NDJSON, not pretty JSON: the point of copying a line is to paste it into something that
+    // reads a stream of them — jq, another Iknos, a scratch file.
+    void navigator.clipboard.writeText(`${JSON.stringify(row)}\n`);
+    showToast(LOGS_TEXT.copied, TONE.ok);
+  }, []);
 
   const openInLogs = useCallback(
     (traceId: string) => {
@@ -419,13 +416,10 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
    * already documents: a component that writes to the clipboard cannot be rendered in a test
    * without a permission prompt, and neither of those two has a toast provider of its own.
    */
-  const copyText = useCallback(
-    (text: string) => {
-      void navigator.clipboard.writeText(text);
-      toast.show(LOGS_TEXT.copied, "ok");
-    },
-    [toast],
-  );
+  const copyText = useCallback((text: string) => {
+    void navigator.clipboard.writeText(text);
+    showToast(LOGS_TEXT.copied, TONE.ok);
+  }, []);
 
   /*
    * The keyboard table of §6, bound to the state that answers it (IKN-22).
@@ -550,7 +544,7 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
          * across them, and the band stops 9px short of the edge where the rail was carved out.
          *
          * `HEAD_BAND` rather than `SURFACE_HEAD_BAND.chassis`: this table inverts the usual pair.
-         * `DenseTable`'s band is inset into its rows; the stream's is `ink-900`, a step
+         * `DataTable`'s band is inset into its rows; the stream's is `ink-900`, a step
          * *lighter* than the `ink-950` it sits above, so the headings read as chrome over the
          * stream rather than as its first line (`LogTable` has the long version). The ink the
          * gradient paints across the rail has to be the ink the cells beside it are painted with.
@@ -616,7 +610,7 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
           >
             {appendNote !== null && (
               <span className="rounded-chip border border-ink-700 bg-ink-900 px-4 py-3 text-title text-slate-100">
-                <Pending>{appendNote}</Pending>
+                <LoadingNote>{appendNote}</LoadingNote>
               </span>
             )}
           </div>

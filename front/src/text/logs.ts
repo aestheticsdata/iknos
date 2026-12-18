@@ -113,7 +113,7 @@ export const LOGS_TEXT = {
     agent: "agent",
   },
   empty: "No lines match these filters in this range.",
-  /* Stem only; `<Pending>` draws the dots — see `SERVICE_TEXT.loading` (IKN-57). */
+  /* Stem only; `<LoadingNote>` draws the spinner — see `SERVICE_TEXT.loading` (IKN-57). */
   loading: "loading",
   /* The scroll edges' overlay (IKN-59) — which way the page being fetched is walking. Stems too. */
   loadingNewer: "loading newer lines",
@@ -162,7 +162,7 @@ export const LOGS_TEXT = {
   whois: "whois",
   whoisHint: "Look up who this address belongs to and where it is",
   whoisLabel: (ip: string) => `whois for ${ip}`,
-  /* Stem only; `<Pending>` draws the dots. */
+  /* Stem only; `<LoadingNote>` draws the spinner. */
   whoisLoading: "looking up",
   /* Tooltip on the answer — the second click on an address is the cache's, and that is worth knowing. */
   whoisCached: "cached answer — no external call was made",

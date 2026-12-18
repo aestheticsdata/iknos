@@ -48,6 +48,14 @@ export type HBarItem = {
   label: string;
   value: number;
   color?: string;
+  /** A sentence the row says under the pointer — the count behind a share, say. */
+  hint?: string;
+};
+
+export type HBarRowProps = {
+  item: HBarItem;
+  max: number;
+  formatValue?: PlotFormat;
 };
 
 export type HBarListProps = {

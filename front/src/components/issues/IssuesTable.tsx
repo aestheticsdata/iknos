@@ -1,11 +1,8 @@
 "use client";
 
-import { BucketBars } from "@components/charts/BucketBars";
-import { sparkTip } from "@components/issues/sparkTip";
-import { DenseTable } from "@components/legacyUi/DenseTable";
-import { Dot } from "@components/legacyUi/Dot";
-import { Tooltip } from "@components/legacyUi/Tooltip";
-import { METRIC } from "@lib/charts/metricTokens";
+import { IssueSpark } from "@components/issues/IssueSpark";
+import { DataTable } from "@components/table/DataTable";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@components/ui/tooltip";
 import { formatCount } from "@lib/format";
 import {
   formatAgo,
@@ -16,12 +13,13 @@ import {
   recencyTone,
   shortFingerprint,
 } from "@lib/issueFormat";
+import { TONE_FILL } from "@lib/toneInk";
 import { cn } from "@lib/utils";
 import { fullInstant } from "@lib/zone";
 import { useZone } from "@lib/zoneState";
 import { ISSUES_TEXT } from "@text/issues";
 
-import type { Column } from "@components/legacyUi/DenseTable";
+import type { Column } from "@components/table/interfaces/dataTableTypes";
 import type { IssueRow } from "@lib/issueTypes";
 
 /**
@@ -61,17 +59,21 @@ export const IssuesTable = ({
       header: ISSUES_TEXT.colFingerprint,
       render: (row) => (
         <span className="flex items-center gap-1.5">
-          <Dot
-            tone={recencyTone(row.lastSeen, now)}
-            label={ISSUES_TEXT.recency[recencyTone(row.lastSeen, now)] ?? ""}
+          <span
+            role="img"
+            aria-label={ISSUES_TEXT.recency[recencyTone(row.lastSeen, now)] ?? ""}
+            title={ISSUES_TEXT.recency[recencyTone(row.lastSeen, now)] ?? ""}
+            className={cn("inline-block size-1.5 rounded-full", TONE_FILL[recencyTone(row.lastSeen, now)])}
           />
-          <Tooltip
-            mode="hover"
-            content={row.fingerprint}
-          >
-            <span className="rounded border border-ink-800 bg-ink-850 px-1.25 font-mono text-slate-400">
-              {shortFingerprint(row.fingerprint)}
-            </span>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="inline-flex">
+                <span className="rounded border border-ink-800 bg-ink-850 px-1.25 font-mono text-slate-400">
+                  {shortFingerprint(row.fingerprint)}
+                </span>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{row.fingerprint}</TooltipContent>
           </Tooltip>
         </span>
       ),
@@ -107,21 +109,11 @@ export const IssuesTable = ({
       header: ISSUES_TEXT.colEvents,
       render: (row) =>
         spark === null ? null : (
-          <span
-            className="block h-3.5 w-13"
-            data-testid="issue-spark"
-          >
-            <BucketBars
-              series={{
-                values: row.spark,
-                metric: isHot(row, now) ? METRIC.errors : METRIC.neutral,
-                partialIndex: row.spark.length > 0 ? row.spark.length - 1 : null,
-              }}
-              height={13}
-              label={ISSUES_TEXT.sparkLabel(issueTitle(row))}
-              tip={sparkTip(spark, row.spark, tz)}
-            />
-          </span>
+          <IssueSpark
+            row={row}
+            hot={isHot(row, now)}
+            window={spark}
+          />
         ),
     },
     {
@@ -135,11 +127,11 @@ export const IssuesTable = ({
       header: ISSUES_TEXT.colFirstSeen,
       numeric: true,
       render: (row) => (
-        <Tooltip
-          mode="hover"
-          content={fullInstant(row.firstSeen, tz)}
-        >
-          {formatAgo(row.firstSeen, now)}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex">{formatAgo(row.firstSeen, now)}</span>
+          </TooltipTrigger>
+          <TooltipContent>{fullInstant(row.firstSeen, tz)}</TooltipContent>
         </Tooltip>
       ),
     },
@@ -148,11 +140,11 @@ export const IssuesTable = ({
       header: ISSUES_TEXT.colLastSeen,
       numeric: true,
       render: (row) => (
-        <Tooltip
-          mode="hover"
-          content={fullInstant(row.lastSeen, tz)}
-        >
-          {formatAgo(row.lastSeen, now)}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex">{formatAgo(row.lastSeen, now)}</span>
+          </TooltipTrigger>
+          <TooltipContent>{fullInstant(row.lastSeen, tz)}</TooltipContent>
         </Tooltip>
       ),
     },
@@ -166,8 +158,8 @@ export const IssuesTable = ({
   return (
     /* `issues-scroll` is this box, not the view's section around it: the table is a scroll
        container, so it is the flex child that shrinks and the one that owns the vertical bar —
-       see the nesting note on `DenseTable`. `rowAttrs` is the only way onto a `<tr>`. */
-    <DenseTable
+       see the nesting note on `DataTable`. `rowAttrs` is the only way onto a `<tr>`. */
+    <DataTable
       columns={columns}
       rows={rows}
       rowKey={(row) => row.fingerprint}

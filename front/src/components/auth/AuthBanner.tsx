@@ -32,7 +32,7 @@ export const AuthBanner = ({
   title: string;
   children?: React.ReactNode;
   // `title` is omitted from the div's own attributes: here it is the headline, not the native
-  // tooltip, and it never reaches the element — see `Card`.
+  // tooltip, and it never reaches the element.
 } & Omit<React.ComponentPropsWithRef<"div">, "title">) => (
   <div
     className={cn(

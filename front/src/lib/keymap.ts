@@ -115,9 +115,9 @@ export function actionFor(e: KeyLike, ctx: KeyContext): KeyAction {
  * list out from under the selection they are supposed to be moving, and `/` opens quick-find in
  * Firefox.
  *
- * `esc` is deliberately **not** here: it also closes a native `<dialog>`, and `Modal` relies on
- * that — the element fires `close`, which is routed back through `onClose`. Preventing it would
- * leave the DOM and the caller's state disagreeing about what is on screen.
+ * `esc` is deliberately **not** here: it also closes the open dialog, and shadcn's `Dialog` relies
+ * on that — Escape reaches it and is routed back through `onOpenChange`. Preventing it would leave
+ * the DOM and the caller's state disagreeing about what is on screen.
  */
 export const preventsDefault = (action: KeyAction): boolean =>
   action !== null && !(action.kind === "chrome" && action.action === "close");

@@ -1,7 +1,7 @@
 "use client";
 
-import { Pending } from "@components/legacyUi/Pending";
 import { SHELL_VIEWS } from "@components/shell/sidebar/shellViews";
+import { LoadingNote } from "@components/states/LoadingNote";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@components/ui/dialog";
 import { useSelectedService } from "@lib/chassisState";
@@ -145,7 +145,7 @@ export const CommandPalette = () => {
               className="px-3 py-4 text-xs text-slate-500"
               data-testid="palette-status"
             >
-              {status ?? <Pending>{CHASSIS_TEXT.paletteSearching}</Pending>}
+              {status ?? <LoadingNote>{CHASSIS_TEXT.paletteSearching}</LoadingNote>}
             </CommandEmpty>
           </CommandList>
         </Command>

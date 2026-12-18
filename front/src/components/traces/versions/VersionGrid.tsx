@@ -1,6 +1,7 @@
-import { Badge } from "@components/legacyUi/Badge";
+import { Badge } from "@components/ui/badge";
 import { shortModel } from "@lib/aiRunFormat";
 import { VERSION_ROW } from "@lib/interfaces/aiRunTypes";
+import { TONE, TONE_BADGE, TONE_CHIP } from "@lib/toneInk";
 import { cn } from "@lib/utils";
 import { columnKey, defaultReference, versionCell } from "@lib/versionGrid";
 import { TRACES_TEXT } from "@text/traces";
@@ -50,7 +51,12 @@ export const VersionGrid = ({ columns, reference, onReference }: VersionGridProp
                     <span className="block text-label text-slate-400">{shortModel(column.model)}</span>
                     <span className="flex pt-1">
                       {isRef ? (
-                        <Badge tone="info">{TRACES_TEXT.reference}</Badge>
+                        <Badge
+                          variant="outline"
+                          className={cn(TONE_BADGE, TONE_CHIP[TONE.info])}
+                        >
+                          {TRACES_TEXT.reference}
+                        </Badge>
                       ) : (
                         <button
                           type="button"
@@ -121,7 +127,10 @@ const Verdict = ({ cell }: VerdictProps) => {
   }
   return (
     <span className="block pt-1">
-      <Badge tone={verdict.better ? "ok" : "error"}>
+      <Badge
+        variant="outline"
+        className={cn(TONE_BADGE, TONE_CHIP[verdict.better ? TONE.ok : TONE.error])}
+      >
         {verdict.better ? TRACES_TEXT.significantBetter : TRACES_TEXT.significantWorse}
       </Badge>
     </span>

@@ -1,7 +1,7 @@
 import { ABSENT } from "@lib/serviceFormat";
 
-import type { Tone } from "@components/legacyUi/surface";
 import type { AlertRow, Severity } from "@lib/alertTypes";
+import type { Tone } from "@lib/interfaces/toneTypes";
 
 /**
  * The arithmetic the alert surfaces do at render time (IKN-15).

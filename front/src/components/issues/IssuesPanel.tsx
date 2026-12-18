@@ -1,13 +1,11 @@
 "use client";
 
-import { Card } from "@components/legacyUi/Card";
-import { Pending } from "@components/legacyUi/Pending";
-import { SURFACE_SCROLL, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED } from "@components/legacyUi/surface";
+import { LoadingNote } from "@components/states/LoadingNote";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@components/ui/card";
 import { useOpenIssue } from "@lib/issueState";
 import { ROUTES } from "@lib/routes";
 import { useIssueCounts } from "@lib/useIssueCounts";
 import { RAIL_LIMIT, useIssues } from "@lib/useIssues";
-import { cn } from "@lib/utils";
 import { ISSUES_TEXT } from "@text/issues";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -52,48 +50,51 @@ export const IssuesPanel = ({ service }: { service: string }) => {
 
   return (
     <Card
-      title={ISSUES_TEXT.panelTitle}
-      actions={<span className={cn("text-micro", SURFACE_TEXT_DIM.work)}>{ISSUES_TEXT.panelNote}</span>}
-      className="flex min-h-0 flex-1 flex-col overflow-hidden"
-      // The body is the scrolling child, flush to the card's edges — see `Card`'s own note.
-      bodyClassName={cn("flex min-h-0 flex-1 flex-col overflow-y-auto", SURFACE_SCROLL.work)}
-      bodyTestid="issues-panel-scroll"
+      className="gap-0 rounded-xl border-ink-800 bg-ink-900 py-0 shadow-none flex min-h-0 flex-1 flex-col overflow-hidden"
       data-testid="issues-panel"
     >
-      {rows.length > 0 ? (
-        <>
-          {rows.map((row) => (
-            <IssueRowCompact
-              key={row.fingerprint}
-              row={row}
-              now={now}
-              /* The payload's axis, not the claim-filtered rows': the window is one fact about the
+      <CardHeader className="flex items-center gap-2 border-b border-ink-800 px-4 py-3 [.border-b]:pb-3">
+        <CardTitle className="text-sm font-medium text-slate-200">{ISSUES_TEXT.panelTitle}</CardTitle>
+        <CardAction className="ml-auto self-center">
+          <span className="text-micro text-slate-500">{ISSUES_TEXT.panelNote}</span>
+        </CardAction>
+      </CardHeader>
+      <CardContent
+        className="px-0 flex min-h-0 flex-1 flex-col overflow-y-auto ik-scroll"
+        data-testid="issues-panel-scroll"
+      >
+        {rows.length > 0 ? (
+          <>
+            {rows.map((row) => (
+              <IssueRowCompact
+                key={row.fingerprint}
+                row={row}
+                now={now}
+                /* The payload's axis, not the claim-filtered rows': the window is one fact about the
                  page, and a row hidden by an optimistic claim does not move it. */
-              spark={issues.data?.spark ?? null}
-              onOpen={() => openIssue(row.fingerprint)}
-            />
-          ))}
-          {remaining > 0 && (
-            <Link
-              href={search ? `${ROUTES.issues}?${search}` : ROUTES.issues}
-              className={cn(
-                "bg-ink-950 px-2.75 py-1.75 text-micro transition-colors duration-150 ease-out hover:text-slate-100",
-                SURFACE_TEXT_MUTED.work,
-              )}
-              data-testid="issues-more-link"
-            >
-              {ISSUES_TEXT.more(remaining)}
-            </Link>
-          )}
-        </>
-      ) : (
-        <Empty
-          loading={issues.loading}
-          error={issues.error}
-          nothingAtAll={counts !== null && counts.unresolved + counts.resolved + counts.ignored === 0}
-          onRetry={issues.reload}
-        />
-      )}
+                spark={issues.data?.spark ?? null}
+                onOpen={() => openIssue(row.fingerprint)}
+              />
+            ))}
+            {remaining > 0 && (
+              <Link
+                href={search ? `${ROUTES.issues}?${search}` : ROUTES.issues}
+                className="bg-ink-950 px-2.75 py-1.75 text-micro transition-colors duration-150 ease-out hover:text-slate-100 text-slate-400"
+                data-testid="issues-more-link"
+              >
+                {ISSUES_TEXT.more(remaining)}
+              </Link>
+            )}
+          </>
+        ) : (
+          <Empty
+            loading={issues.loading}
+            error={issues.error}
+            nothingAtAll={counts !== null && counts.unresolved + counts.resolved + counts.ignored === 0}
+            onRetry={issues.reload}
+          />
+        )}
+      </CardContent>
     </Card>
   );
 };
@@ -117,11 +118,11 @@ const Empty = ({
 }) => (
   // One element for three sentences — which is why it has a name and the sentences do not.
   <p
-    className={cn("px-2.75 py-3 text-micro leading-relaxed", SURFACE_TEXT_MUTED.work)}
+    className="px-2.75 py-3 text-micro leading-relaxed text-slate-400"
     data-testid="issues-panel-empty"
   >
     {loading ? (
-      <Pending>{ISSUES_TEXT.loading}</Pending>
+      <LoadingNote>{ISSUES_TEXT.loading}</LoadingNote>
     ) : error !== null ? (
       <>
         {error}{" "}

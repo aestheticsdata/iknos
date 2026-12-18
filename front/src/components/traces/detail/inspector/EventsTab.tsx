@@ -1,10 +1,12 @@
-import { Badge } from "@components/legacyUi/Badge";
+import { Badge } from "@components/ui/badge";
 import { RUN_EVENT } from "@lib/interfaces/spanKindTypes";
 import { formatMicros } from "@lib/spanTimeline";
+import { TONE_BADGE, TONE_CHIP } from "@lib/toneInk";
+import { cn } from "@lib/utils";
 import { TRACES_TEXT } from "@text/traces";
 
-import type { Tone } from "@components/legacyUi/surface";
 import type { RunEvent, RunEventKind } from "@lib/interfaces/spanKindTypes";
+import type { Tone } from "@lib/interfaces/toneTypes";
 import type { Timeline } from "@lib/interfaces/traceSpanTypes";
 
 const EVENT_TONE: Record<RunEventKind, Tone> = {
@@ -48,7 +50,12 @@ export const EventsTab = ({ events, timeline }: EventsTabProps) => (
           {TRACES_TEXT.offset(formatMicros(event.atUs - timeline.startUs))}
         </span>
         <span>
-          <Badge tone={EVENT_TONE[event.kind]}>{TRACES_TEXT.event[event.kind]}</Badge>
+          <Badge
+            variant="outline"
+            className={cn(TONE_BADGE, TONE_CHIP[EVENT_TONE[event.kind]])}
+          >
+            {TRACES_TEXT.event[event.kind]}
+          </Badge>
         </span>
         <span className="text-dense text-slate-400">{detailOf(event)}</span>
       </li>

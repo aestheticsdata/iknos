@@ -1,12 +1,20 @@
 "use client";
 
-import { Button } from "@components/legacyUi/Button";
-import { Modal } from "@components/legacyUi/Modal";
-import { Pending } from "@components/legacyUi/Pending";
-import { TONE_TEXT } from "@components/legacyUi/surface";
+import { LoadingNote } from "@components/states/LoadingNote";
+import { Button } from "@components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@components/ui/dialog";
 import { formatDuration, formatValue, openFor, SEVERITY_TONE } from "@lib/alertFormat";
 import { useTimeRange } from "@lib/chassisState";
+import { useModalOpen } from "@lib/commandState";
 import { logsHref } from "@lib/logsHref";
+import { TONE, TONE_TEXT } from "@lib/toneInk";
 import { useAlertActions, useAlertDetail, useAlertHistory } from "@lib/useAlerts";
 import { cn } from "@lib/utils";
 import { ALERTS_TEXT } from "@text/alerts";
@@ -19,9 +27,9 @@ import type { AlertAction } from "@lib/useAlerts";
 /**
  * One alert in full (IKN-15 §2).
  *
- * **No `closeOnBackdropClick`.** `Modal.tsx` turned that default off for exactly these callers:
- * this pane carries three real actions, and a stray click beside the card should not be one of
- * them. Derived-open rather than `{open && <Modal/>}`, or the 200 ms exit never plays.
+ * **No dismiss on an outside click** (`onInteractOutside` is refused): this pane carries three real
+ * actions, and a stray click beside the card should not be one of them. Derived-open rather than
+ * `{open && <Dialog/>}`, or the exit animation never plays.
  *
  * The hint line carries the truth of the product — nothing is pushed anywhere, you come and look —
  * and the cadence beside it comes **from the payload**, never from a constant in this bundle. The
@@ -43,6 +51,8 @@ export const AlertModal = ({
   const [range] = useTimeRange();
 
   const alert = detail.data;
+  // The status bar reads MODAL and the keymap stands down while this is up (IKN-22).
+  useModalOpen(id !== null);
 
   // Close first, then act (IKN-82). The detail is not polled, so a modal left open still shows the alert as
   // firing with its three buttons live, and every further click posts again and stacks another
@@ -53,60 +63,78 @@ export const AlertModal = ({
   };
 
   return (
-    <Modal
+    <Dialog
       open={id !== null}
-      onClose={onClose}
-      tag={ALERTS_TEXT.tag}
-      title={alert?.title ?? ALERTS_TEXT.title}
-      hint={
-        evalIntervalMs === null
-          ? ALERTS_TEXT.hint
-          : `${ALERTS_TEXT.hint} ${ALERTS_TEXT.cadence(Math.round(evalIntervalMs / 1000))}`
-      }
-      testId="alert-modal"
-      actions={
-        alert && alert.resolvedAt === null ? (
-          // All three POST, and none of them is drawn on a resolved alert — so on the fixture
-          // fleet this footer is absent altogether, and a storyboard closes with Esc.
-          <>
-            <Button
-              variant="quiet"
-              onClick={() => run(alert, "silence")}
-              data-testid="alert-silence"
-            >
-              {ALERTS_TEXT.silence}
-            </Button>
-            <Button
-              variant="quiet"
-              onClick={() => run(alert, "ack")}
-              data-testid="alert-acknowledge"
-            >
-              {ALERTS_TEXT.ack}
-            </Button>
-            <Button
-              onClick={() => run(alert, "resolve")}
-              data-testid="alert-resolve"
-            >
-              {ALERTS_TEXT.resolve}
-            </Button>
-          </>
-        ) : undefined
-      }
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
     >
-      {detail.loading ? (
-        <p className="text-row text-slate-500">
-          <Pending>{ALERTS_TEXT.loading}</Pending>
-        </p>
-      ) : detail.error !== null || alert === null ? (
-        <p className={cn("text-row", TONE_TEXT.chassis.error)}>{detail.error ?? ALERTS_TEXT.failed}</p>
-      ) : (
-        <Body
-          alert={alert}
-          range={range}
-          band={history.data}
-        />
-      )}
-    </Modal>
+      <DialogContent
+        className="gap-0 border-ink-800 bg-ink-900 p-0 font-mono text-slate-100 sm:max-w-modal"
+        data-testid="alert-modal"
+        onInteractOutside={(event) => event.preventDefault()}
+      >
+        <DialogHeader className="flex-row items-baseline gap-2 border-b border-ink-800 px-4 py-3 pr-10">
+          <span className="text-kicker tracking-kicker text-slate-500 uppercase">{ALERTS_TEXT.tag}</span>
+          <DialogTitle className="font-sans text-sm font-medium text-slate-50">
+            {alert?.title ?? ALERTS_TEXT.title}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="px-4 py-3 text-ui">
+          {detail.loading ? (
+            <p className="text-row text-slate-500">
+              <LoadingNote>{ALERTS_TEXT.loading}</LoadingNote>
+            </p>
+          ) : detail.error !== null || alert === null ? (
+            <p className={cn("text-row", TONE_TEXT[TONE.error])}>{detail.error ?? ALERTS_TEXT.failed}</p>
+          ) : (
+            <Body
+              alert={alert}
+              range={range}
+              band={history.data}
+            />
+          )}
+        </div>
+        <DialogFooter className="flex-row items-center gap-3 border-t border-ink-800 px-4 py-3">
+          <DialogDescription className="text-micro text-slate-500">
+            {evalIntervalMs === null
+              ? ALERTS_TEXT.hint
+              : `${ALERTS_TEXT.hint} ${ALERTS_TEXT.cadence(Math.round(evalIntervalMs / 1000))}`}
+          </DialogDescription>
+          <div className="ml-auto flex items-center gap-2">
+            {alert && alert.resolvedAt === null ? (
+              // All three POST, and none of them is drawn on a resolved alert — so on the fixture
+              // fleet this footer is absent altogether, and a storyboard closes with Esc.
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => run(alert, "silence")}
+                  data-testid="alert-silence"
+                >
+                  {ALERTS_TEXT.silence}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => run(alert, "ack")}
+                  data-testid="alert-acknowledge"
+                >
+                  {ALERTS_TEXT.ack}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => run(alert, "resolve")}
+                  data-testid="alert-resolve"
+                >
+                  {ALERTS_TEXT.resolve}
+                </Button>
+              </>
+            ) : undefined}
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 
@@ -135,7 +163,7 @@ const Body = ({
           label={ALERTS_TEXT.tileState}
           tile="state"
         >
-          <span className={TONE_TEXT.chassis[tone]}>{ALERTS_TEXT.states[alert.state]}</span>{" "}
+          <span className={TONE_TEXT[tone]}>{ALERTS_TEXT.states[alert.state]}</span>{" "}
           <span className="text-slate-500">{formatDuration(openFor(alert, now))}</span>
         </Tile>
         <Tile
@@ -162,7 +190,7 @@ const Body = ({
         <p className="mb-1 text-kicker tracking-kicker text-slate-500 uppercase">{ALERTS_TEXT.historyTitle}</p>
         {band === null ? (
           <p className="text-micro text-slate-500">
-            <Pending>{ALERTS_TEXT.loading}</Pending>
+            <LoadingNote>{ALERTS_TEXT.loading}</LoadingNote>
           </p>
         ) : (
           <StateBand
@@ -201,7 +229,7 @@ const Body = ({
 
 /**
  * `tile` is the tile's key for the demo film — `state`, `service` — never its label. Scope by
- * the open dialog: `Modal` keeps this body in a closed one too.
+ * the open dialog: a closing one still holds this body while it animates out.
  */
 const Tile = ({ label, tile, children }: { label: string; tile?: string; children: React.ReactNode }) => (
   <div

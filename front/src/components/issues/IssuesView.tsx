@@ -176,7 +176,8 @@ export const IssuesView = () => {
  * A segmented control's cell — the shape the range buttons already use in the top bar.
  *
  * The `...rest` onto the button is what lets a call site name it: a `data-testid` handed to a
- * closed props object compiles and never reaches the DOM — see `Card`'s note.
+ * closed props object compiles and never reaches the DOM (hyphenated JSX attributes escape
+ * TypeScript's excess-property check).
  */
 const Segment = ({
   active,

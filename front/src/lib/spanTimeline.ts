@@ -1,7 +1,7 @@
 import { formatDuration } from "@lib/duration";
 import { SPAN_STATUS_CODE } from "@lib/interfaces/traceSpanTypes";
 
-import type { Tone } from "@components/legacyUi/surface";
+import type { Tone } from "@lib/interfaces/toneTypes";
 import type { AxisTick, BarBox, SpanRow, Timeline } from "@lib/interfaces/traceSpanTypes";
 
 /**

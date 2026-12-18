@@ -24,10 +24,9 @@ import type { Locator } from "@playwright/test";
  * NO URL IS EVER TYPED, except the first. Everything after `/logs/` is reached by clicking — the
  * rail, a tile that is itself a link, a bucket, a card.
  *
- * MODALS ARE THE TOP LAYER. Every dialog here is a native `<dialog>` opened with `showModal()`,
- * and six of them are mounted CLOSED on every route with their last content latched. So a modal is
- * only ever addressed as `dialog[open]` under its own name, and Escape — which the browser handles
- * natively, innermost first — is how each one closes.
+ * MODALS ARE ADDRESSED OPEN. The dialogs are shadcn's (Radix) or native `<dialog>`s, and a closing
+ * one is still in the DOM while it animates out. So a modal is only ever addressed open, under its
+ * own name (`modal()` below), and Escape — innermost first — is how each one closes.
  *
  * The one real cost, stated: Iknos has a single account and a single live session. The setup
  * project's sign-in revoked yours. That is in the README.
@@ -56,8 +55,12 @@ const ALERT_RULE = "health_down";
 test("keystone, end to end", async ({ demo }) => {
   const page = demo.page;
 
-  /** A dialog by name — and only while open, because a closed one is still in the DOM. */
-  const modal = (name: string) => page.locator(`dialog[open][data-testid="${name}"]`);
+  /**
+   * A dialog by name — and only while open, because a closing one is still in the DOM. Native
+   * `<dialog>`s and shadcn's Radix dialogs (`role="dialog"`, `data-state="open"`) alike.
+   */
+  const modal = (name: string) =>
+    page.locator(`[data-testid="${name}"]:is(dialog[open], [role="dialog"][data-state="open"])`);
   const railRow = (service: string) => page.locator(`[data-testid="rail-row"][data-service="${service}"]`);
   const railView = (view: string) => page.locator(`[data-testid="rail-view-link"][data-view="${view}"]`);
 

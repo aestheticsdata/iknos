@@ -42,3 +42,9 @@ export type PolledStateProps<T> = {
 export type ScreenNoticeProps = {
   children: React.ReactNode;
 };
+
+export type LoadingNoteProps = {
+  /** The word for what is in flight — a stem from `text/`, never ending in dots. */
+  children?: React.ReactNode;
+  className?: string;
+};

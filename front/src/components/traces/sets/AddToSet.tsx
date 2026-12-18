@@ -1,12 +1,21 @@
 "use client";
 
-import { Field } from "@components/legacyUi/Field";
-import { Modal } from "@components/legacyUi/Modal";
-import { Select } from "@components/legacyUi/Select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@components/ui/dialog";
+import { Input } from "@components/ui/input";
+import { Label } from "@components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@components/ui/select";
 import { readApiError } from "@lib/api";
+import { useModalOpen } from "@lib/commandState";
 import { addRunToSet, createTestSet, useTestSets } from "@lib/useTestSets";
 import { TRACES_TEXT } from "@text/traces";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import type { AiRunSummary } from "@lib/interfaces/aiRunTypes";
 
@@ -20,11 +29,15 @@ const NEW_SET = "new";
 export const AddToSet = ({ run }: AddToSetProps) => {
   const sets = useTestSets(run.service);
   const [open, setOpen] = useState(false);
+  const pickId = useId();
+  const nameId = useId();
   const [choice, setChoice] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [addedTo, setAddedTo] = useState<string | null>(null);
+  // The status bar reads MODAL and the keymap stands down while this is up (IKN-22).
+  useModalOpen(open);
 
   const available = sets.data?.sets ?? [];
   const picked = choice ?? (available[0] ? String(available[0].id) : NEW_SET);
@@ -59,66 +72,104 @@ export const AddToSet = ({ run }: AddToSetProps) => {
       >
         {addedTo === null ? `+ ${TRACES_TEXT.addToSet}` : `✓ ${TRACES_TEXT.addedToSet(addedTo)}`}
       </button>
-      <Modal
+      <Dialog
         open={open}
-        onClose={() => setOpen(false)}
-        testId="add-to-set-modal"
-        tag={TRACES_TEXT.addTag}
-        title={TRACES_TEXT.addTitle}
-        hint={TRACES_TEXT.addHint}
+        onOpenChange={(next) => {
+          if (!next) (() => setOpen(false))();
+        }}
       >
-        <form
-          className="flex flex-col gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void submit();
-          }}
+        <DialogContent
+          className="gap-0 border-ink-800 bg-ink-900 p-0 font-mono text-slate-100 sm:max-w-modal"
+          data-testid="add-to-set-modal"
+          onInteractOutside={(event) => event.preventDefault()}
         >
-          <Select
-            surface="chassis"
-            label={TRACES_TEXT.pickSet}
-            options={[
-              ...available.map((set) => ({
-                value: String(set.id),
-                label: `${set.name} · ${TRACES_TEXT.setRuns(set.runs)}`,
-              })),
-              { value: NEW_SET, label: TRACES_TEXT.newSetOption },
-            ]}
-            value={picked}
-            onChange={(event) => setChoice(event.target.value)}
-            data-testid="add-to-set-pick"
-          />
-          {creating && (
-            <Field
-              surface="chassis"
-              label={TRACES_TEXT.newSetName}
-              value={name}
-              maxLength={128}
-              required
-              onChange={(event) => setName(event.target.value)}
-              data-testid="add-to-set-name"
-            />
-          )}
-          {error !== null && <p className="text-row text-red-400">{error}</p>}
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="h-7 rounded-control border border-ink-700 px-3 text-dense text-slate-400 transition-colors duration-150 ease-out hover:text-slate-100"
+          <DialogHeader className="flex-row items-baseline gap-2 border-b border-ink-800 px-4 py-3 pr-10">
+            <span className="text-kicker tracking-kicker text-slate-500 uppercase">{TRACES_TEXT.addTag}</span>
+            <DialogTitle className="font-sans text-sm font-medium text-slate-50">{TRACES_TEXT.addTitle}</DialogTitle>
+          </DialogHeader>
+          <div className="px-4 py-3 text-ui">
+            <form
+              className="flex flex-col gap-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submit();
+              }}
             >
-              {TRACES_TEXT.cancel}
-            </button>
-            <button
-              type="submit"
-              disabled={busy || (creating && name.trim() === "")}
-              className="h-7 rounded-control bg-cyan-500 px-3 text-dense font-semibold text-ink-950 transition-[filter,opacity] duration-150 ease-out hover:brightness-110 disabled:opacity-50"
-              data-testid="add-to-set-submit"
-            >
-              {busy ? TRACES_TEXT.adding : TRACES_TEXT.add}
-            </button>
+              <div className="flex flex-col gap-1.5">
+                <Label
+                  htmlFor={pickId}
+                  className="text-xs font-normal text-slate-400"
+                >
+                  {TRACES_TEXT.pickSet}
+                </Label>
+                <Select
+                  value={picked}
+                  onValueChange={setChoice}
+                >
+                  <SelectTrigger
+                    id={pickId}
+                    className="w-full border-ink-800 bg-ink-950 text-xs"
+                    data-testid="add-to-set-pick"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="border-ink-800">
+                    {available.map((set) => (
+                      <SelectItem
+                        key={set.id}
+                        value={String(set.id)}
+                      >
+                        {set.name} · {TRACES_TEXT.setRuns(set.runs)}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value={NEW_SET}>{TRACES_TEXT.newSetOption}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {creating && (
+                <div className="flex flex-col gap-1.5">
+                  <Label
+                    htmlFor={nameId}
+                    className="text-xs font-normal text-slate-400"
+                  >
+                    {TRACES_TEXT.newSetName}
+                  </Label>
+                  <Input
+                    id={nameId}
+                    value={name}
+                    maxLength={128}
+                    required
+                    onChange={(event) => setName(event.target.value)}
+                    className="h-8 border-ink-800 bg-ink-950 text-xs"
+                    data-testid="add-to-set-name"
+                  />
+                </div>
+              )}
+              {error !== null && <p className="text-row text-red-400">{error}</p>}
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="h-7 rounded-control border border-ink-700 px-3 text-dense text-slate-400 transition-colors duration-150 ease-out hover:text-slate-100"
+                >
+                  {TRACES_TEXT.cancel}
+                </button>
+                <button
+                  type="submit"
+                  disabled={busy || (creating && name.trim() === "")}
+                  className="h-7 rounded-control bg-cyan-500 px-3 text-dense font-semibold text-ink-950 transition-[filter,opacity] duration-150 ease-out hover:brightness-110 disabled:opacity-50"
+                  data-testid="add-to-set-submit"
+                >
+                  {busy ? TRACES_TEXT.adding : TRACES_TEXT.add}
+                </button>
+              </div>
+            </form>
           </div>
-        </form>
-      </Modal>
+          <DialogFooter className="flex-row items-center gap-3 border-t border-ink-800 px-4 py-3">
+            <DialogDescription className="text-micro text-slate-500">{TRACES_TEXT.addHint}</DialogDescription>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };
