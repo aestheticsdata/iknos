@@ -12,25 +12,30 @@
  *
  * Green is the **identity**, not "everything is fine". No chart may use `accent` as a neutral
  * series colour.
+ *
+ * **Since IKN-129 both ramps carry theme D's values** (`tokens/shadcn.css`): the `ink-*` surfaces,
+ * slate text, cyan accent, amber and red. The screens not yet redrawn keep their class names and
+ * pick up the new palette, so the whole app matches the new shell while M6 lands screen by screen.
+ * The light theme is gone (IKN-128); `light.css` and these names leave with IKN-138.
  */
 @theme {
   /* ── Chassis (dark) — bars, rail, status bar, modals, auth screens ─────────────────────────── */
-  --color-chassis-surface: #171e27;
-  --color-chassis-inset: #0c1117;
-  --color-chassis-deep: #10151c;
-  --color-chassis-raised: #1e2733;
-  --color-chassis-border: #27313d;
-  --color-chassis-border-strong: #33404e;
-  --color-chassis-border-focus: #4a5f72;
-  --color-chassis-text: #cbd8d0;
-  --color-chassis-text-bright: #dfe9e4;
-  --color-chassis-text-muted: #8fa99a;
-  --color-chassis-text-dim: #5e7286;
-  --color-chassis-accent: #86b99a;
-  --color-chassis-warn: #e0ae55;
-  --color-chassis-error: #e4736b;
-  --color-chassis-info: #7fa8c4;
-  --color-chassis-error-bg: #22191c;
+  --color-chassis-surface: #0a0d12;
+  --color-chassis-inset: #10141b;
+  --color-chassis-deep: #0a0d12;
+  --color-chassis-raised: #141a23;
+  --color-chassis-border: #1b222d;
+  --color-chassis-border-strong: #334155;
+  --color-chassis-border-focus: #475569;
+  --color-chassis-text: #e2e8f0;
+  --color-chassis-text-bright: #f8fafc;
+  --color-chassis-text-muted: #94a3b8;
+  --color-chassis-text-dim: #64748b;
+  --color-chassis-accent: #22d3ee;
+  --color-chassis-warn: #fcd34d;
+  --color-chassis-error: #f87171;
+  --color-chassis-info: #67e8f9;
+  --color-chassis-error-bg: #311b21;
   /*
    * The scrollbar, on the dark ground. The thumb is the panel's own border ink and the hover step
    * is the next border up, so a bar that is not being used reads as one more edge in the chassis
@@ -40,28 +45,28 @@
   --color-chassis-scrollbar-hover: var(--color-chassis-border-focus);
 
   /* ── Work surface (dark by default; light in tokens/light.css) — cards, tables, tiles ──────── */
-  --color-work-surface: #121820;
+  --color-work-surface: #0a0d12;
   /*
    * Lighter than the card, where the light theme's inset is darker. It is the hover, the selected
    * row and the table-header band, and on a ground this dark a darker step is too close to the
    * card to be seen as a hover. The mockups' `--sel`.
    */
-  --color-work-inset: #1c2634;
-  --color-work-border: #27313d;
-  --color-work-border-strong: #33404e;
-  --color-work-text: #cbd8d0;
-  --color-work-text-muted: #a3b6bf;
-  --color-work-text-dim: #8496a6;
+  --color-work-inset: #10141b;
+  --color-work-border: #1b222d;
+  --color-work-border-strong: #334155;
+  --color-work-text: #e2e8f0;
+  --color-work-text-muted: #94a3b8;
+  --color-work-text-dim: #64748b;
   /*
    * The four states, as *text*. On the dark theme they are the chassis's own four, which already
    * clear 4.5:1 on a ground this dark. The light theme's are darker inks of the same hues
    * (`tokens/light.css`). `pnpm run contrast` checks both themes and fails if an edit regresses.
    */
-  --color-work-accent: #86b99a;
-  --color-work-warn: #e0ae55;
-  --color-work-error: #e4736b;
-  --color-work-info: #7fa8c4;
-  --color-work-error-bg: #2d242a;
+  --color-work-accent: #22d3ee;
+  --color-work-warn: #fcd34d;
+  --color-work-error: #f87171;
+  --color-work-info: #67e8f9;
+  --color-work-error-bg: #311b21;
   /*
    * The health pill's two fills — IKN-13.
    *
@@ -77,7 +82,7 @@
    * backgrounds; what has to clear the bar is the text on them, and that text is `work-text` and
    * `work-error`, both of which the gate already covers against the darker `work-inset`.
    */
-  --color-work-ok-bg: #202b2f;
+  --color-work-ok-bg: #0d2620;
   /*
    * The ground the cards sit on.
    *

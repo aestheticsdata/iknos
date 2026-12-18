@@ -3,17 +3,19 @@ import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { LOG_PAGE_SCHEMA } from "@src/openapi/examples";
 import { schemaFromExample } from "@src/openapi/schema-from-example";
 import { encodeCursor } from "./cursor";
-import { HistogramService } from "./histogram.service";
+import { HistogramService, SIMILAR_BUCKET_MS } from "./histogram.service";
 import { IpGroupsService } from "./ip-groups.service";
 import { LogQueryDto, parseDir, parseFilters, parseLimit, parseRowId, parseWindow, resolveCursor } from "./log-query";
 import { LogsService } from "./logs.service";
 import { toLogDetail, toLogRow } from "./row";
+import { likePatternOf } from "./similar";
 import { TraceService } from "./trace.service";
 
 import type { Histogram } from "@contracts/histogram";
 import type { IpGroups } from "@contracts/ip-groups";
 import type { LogDetail } from "@contracts/log-detail";
 import type { LogPage } from "@contracts/log-page";
+import type { LogSimilar } from "@contracts/log-similar";
 import type { Trace } from "@contracts/trace";
 
 /**
@@ -144,5 +146,32 @@ export class LogsController {
     if (row === null) throw new NotFoundException("no such log line in this range");
 
     return toLogDetail(row);
+  }
+
+  /**
+   * "Same message · 24 h" for one line (IKN-129): the lines of its service whose message normalises
+   * to the same text, per hour over the day before now. `from` and `to` locate the line itself, as
+   * for `entry/:id`; the day is always the last 24 hours, whatever window the list is showing.
+   */
+  @Get("entry/:id/similar")
+  @ApiOperation({ summary: "Hourly count of the same normalised message, same service, last 24 h" })
+  async similar(@Param("id") id: string, @Query() p: LogQueryDto): Promise<LogSimilar> {
+    const startedAt = performance.now();
+    const { from, to } = parseWindow(p);
+    const row = await this.logs.byId(parseRowId(id), from, to);
+    if (row === null) throw new NotFoundException("no such log line in this range");
+
+    const now = Date.now();
+    const end = new Date(Math.ceil(now / SIMILAR_BUCKET_MS) * SIMILAR_BUCKET_MS);
+    const start = new Date(+end - 24 * SIMILAR_BUCKET_MS);
+    const buckets = await this.histograms.similar(row.service, likePatternOf(row.message), { from: start, to: end });
+
+    return {
+      service: row.service,
+      bucketMs: SIMILAR_BUCKET_MS,
+      buckets,
+      total: buckets.reduce((sum, b) => sum + b.count, 0),
+      meta: { tookMs: Math.round(performance.now() - startedAt) },
+    };
   }
 }

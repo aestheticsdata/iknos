@@ -19,6 +19,8 @@ export type CartesianPlotProps = {
 /** Bars: stacked when `stacked`, side by side otherwise. */
 export type BarPlotProps = CartesianPlotProps & {
   stacked?: boolean;
+  /** A click on a bar: the index of its row in `data` (the logs histogram zooms on it). */
+  onSelectIndex?: (index: number) => void;
 };
 
 /** A scatter point: x, y, and the colour of its category (a status ink for runs). */

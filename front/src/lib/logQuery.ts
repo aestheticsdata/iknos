@@ -199,6 +199,9 @@ export const logDetailUrl = (row: { id: string; ts: string }): string => {
   return `/logs/entry/${encodeURIComponent(row.id)}?${params}`;
 };
 
+/** "Same message · 24 h" for one line (IKN-129): located like the detail, the day is the API's. */
+export const logSimilarUrl = (row: { id: string; ts: string }): string => logDetailUrl(row).replace("?", "/similar?");
+
 /**
  * The trace endpoint takes only the window — it is keyed by id, not by the filter set.
  *
