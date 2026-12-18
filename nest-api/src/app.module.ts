@@ -16,6 +16,7 @@ import { ConfigModule } from "@nestjs/config";
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { OtlpModule } from "@otlp/otlp.module";
 import { RedisModule } from "@redis/redis.module";
+import { ItineraModule } from "@src/itinera/itinera.module";
 import { ScrapeModule } from "@src/scrape/scrape.module";
 import { SliModule } from "@src/sli/sli.module";
 import { TrafficModule } from "@src/traffic/traffic.module";
@@ -73,6 +74,7 @@ import { HealthController } from "./health.controller";
     TrafficModule,
     OtlpModule,
     SliModule,
+    ItineraModule,
   ],
   controllers: [HealthController],
   providers: [

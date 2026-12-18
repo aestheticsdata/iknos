@@ -84,6 +84,8 @@ const prodConfig = {
   //
   // openssl rand -base64 24
   IKNOS_SLI_TOKEN: "",
+  // IKN-124: Itinera's bearer on /api/itinera/*, the same value as IKNOS_READ_TOKEN in Itinera's file.
+  IKNOS_ITINERA_TOKEN: "",
 
   // The name the host badge shows, and the scope the disk alert opens under (IKN-65). Optional —
   // the machine's own hostname when unset — and set here because the box is called ks-b by the
