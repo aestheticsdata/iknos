@@ -231,7 +231,8 @@ const SERVICES: {
    * announcement page that Operon publishes into /var/www/itinera/front, so the row names no process
    * (`pm2Name` repeats `name`, as `landing-page`'s does) and has no health or metrics URL. Its vhost,
    * `deploy/nginx/itinera.conf`, writes its own access log, already there when this row was added.
-   * When the app ships it becomes `itinera-front` and `itinera-nest-api` on 3035 and 8500 (Zeus).
+   * The app shipped (ITI-12) as `itinera-front` and `itinera-nest-api`, the two rows below; this one
+   * stays the vhost's, so the site's traffic keeps its history under the name it always had.
    */
   {
     name: "itinera",
@@ -240,6 +241,25 @@ const SERVICES: {
     metricsUrl: null,
     healthUrl: null,
     logGlob: "/var/log/nginx/itinera.access.log",
+  },
+  // Itinera's Next front (ITI-12), port 3035 (Zeus). Its health is the page Operon's deploy probes.
+  {
+    name: "itinera-front",
+    pm2Name: "itinera-front",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:3035/login",
+  },
+  /*
+   * Itinera's API (ITI-12), port 8500 (Zeus). Writes ECS access lines to stdout since ITI-14, read
+   * from pm2's file like every other Nest app; no `/metrics` route. `/health` is outside `/api`.
+   */
+  {
+    name: "itinera-nest-api",
+    pm2Name: "itinera-nest-api",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:8500/health",
   },
   /*
    * The portfolio at 1991computer.com, and the first row in this table that names no process at
