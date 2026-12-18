@@ -102,6 +102,7 @@ export const RunDetailView = ({ traceId }: RunDetailViewProps) => {
               spans={spans}
               timeline={timeline}
               tz={tz}
+              traceId={traceId}
             />
           </div>
         </>

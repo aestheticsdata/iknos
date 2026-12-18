@@ -9,6 +9,7 @@ import { TRACES_TEXT } from "@text/traces";
 import { useState } from "react";
 import { AttributesTab } from "./AttributesTab";
 import { ChecksTab } from "./ChecksTab";
+import { CompareAttemptsLink } from "./CompareAttemptsLink";
 import { ContentTab } from "./ContentTab";
 import { EventsTab } from "./EventsTab";
 import { InfoTab } from "./InfoTab";
@@ -25,7 +26,7 @@ import type { SpanRow, Timeline } from "@lib/interfaces/traceSpanTypes";
  * The tab is the reader's and survives moving from span to span, so comparing the content of two
  * model calls is two hovers, not four clicks.
  */
-export const SpanInspector = ({ span, spans, timeline, tz }: SpanInspectorProps) => {
+export const SpanInspector = ({ span, spans, timeline, tz, traceId }: SpanInspectorProps) => {
   const [tab, setTab] = useState<InspectorTab>(INSPECTOR_TAB.info);
   const gates = gatesFor(spans, span);
   const failed = gates.filter((gate) => !gate.passed).length;
@@ -55,6 +56,11 @@ export const SpanInspector = ({ span, spans, timeline, tz }: SpanInspectorProps)
               <span className="text-label text-work-text-dim">{formatMicros(span.durationUs)}</span>
             </div>
             <p className="text-micro text-work-text-dim">{TRACES_TEXT.spanIds(span.spanId, span.parentSpanId)}</p>
+            <CompareAttemptsLink
+              span={span}
+              spans={spans}
+              traceId={traceId}
+            />
           </header>
 
           <div
@@ -128,4 +134,5 @@ type SpanInspectorProps = {
   timeline: Timeline;
   /** The reader's zone — the content tab prints when the content goes. */
   tz: string;
+  traceId: string;
 };

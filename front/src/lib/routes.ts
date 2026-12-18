@@ -25,6 +25,8 @@ export const ROUTES = {
   tracesVersions: "/traces/versions",
   /** Named sets of AI runs kept as regression cases (IKN-95). */
   tracesSets: "/traces/sets",
+  /** Two runs side by side: two attempts of one trace, or two traces (IKN-139). */
+  tracesCompare: "/traces/compare",
   /** What the collector's rule engine is saying about the fleet (IKN-15). */
   alerts: "/alerts",
   /**

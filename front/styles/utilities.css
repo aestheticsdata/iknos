@@ -521,3 +521,8 @@
 @utility grid-cols-timeline {
   grid-template-columns: var(--container-timeline-label) minmax(0, 1fr);
 }
+
+/* Diagonal hatching in the current colour: a stretch spent waiting (IKN-139's compare timeline). */
+@utility bg-hatched {
+  background-image: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 6px);
+}
