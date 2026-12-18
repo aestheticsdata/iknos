@@ -1,15 +1,15 @@
 "use client";
 
-import { TONE_FILL } from "@components/ui/surface";
-import { Tooltip, TooltipBlock } from "@components/ui/Tooltip";
-import { useCursorHover } from "@components/ui/useCursorHover";
+import { TONE_FILL } from "@components/legacyUi/surface";
+import { Tooltip, TooltipBlock } from "@components/legacyUi/Tooltip";
+import { useCursorHover } from "@components/legacyUi/useCursorHover";
 import { formatDuration, formatValue } from "@lib/alertFormat";
 import { cn } from "@lib/utils";
 import { timeOfDay } from "@lib/zone";
 import { useZone } from "@lib/zoneState";
 import { ALERTS_TEXT } from "@text/alerts";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 import type { AlertRow, AlertState, AlertTransition } from "@lib/alertTypes";
 
 /**

@@ -1,6 +1,6 @@
 "use client";
 
-import { Tooltip } from "@components/ui/Tooltip";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { setTheme, THEME } from "@lib/theme";
 import { useTheme } from "@lib/useTheme";
 import { cn } from "@lib/utils";

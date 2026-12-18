@@ -10,7 +10,7 @@ import type { Surface } from "./surface";
  * where every panel floats has no way left to say "this one is on top of the others", which is the
  * only thing a shadow is for.
  *
- * The title is IBM Plex Sans; everything inside a card is data, and data is mono.
+ * The title is the sans face (Inter since IKN-127); everything inside a card is data, and data is mono.
  *
  * **The body's padding is a default, not a law** — `bodyClassName` replaces it (IKN-14). The fixed
  * `p-3` is right for a card holding fields and wrong for one holding a list: the issues rail is

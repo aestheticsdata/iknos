@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iknos · Alerts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0D12}
+a{color:#22D3EE}a:hover{color:#67E8F9}
+*{scrollbar-width:thin;scrollbar-color:#1E293B transparent}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:#1E293B;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+</style>
+</helmet>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
+<linearGradient id="gCyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22D3EE" stop-opacity=".2"></stop><stop offset="1" stop-color="#22D3EE" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6" stop-opacity=".18"></stop><stop offset="1" stop-color="#3B82F6" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EF4444" stop-opacity=".18"></stop><stop offset="1" stop-color="#EF4444" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59E0B" stop-opacity=".18"></stop><stop offset="1" stop-color="#F59E0B" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="lCyan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0891B2" stop-opacity=".55"></stop><stop offset="1" stop-color="#67E8F9"></stop></linearGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6EE7B7"></stop><stop offset="1" stop-color="#0891B2"></stop></linearGradient>
+</defs></svg>
+<div style="min-height: 1080px; background: #0A0D12; color: #E2E8F0; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <dc-import name="DSidebar" active="alerts" hint-size="264px,1080px"></dc-import>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="DTopbar" scope="all services" page="Alerts" hint-size="100%,60px"></dc-import>
+    <main style="padding: 22px 24px; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+        <h1 style="margin: 0; font-family: 'Sora'; font-size: 26px; font-weight: 600">Alerts</h1>
+        <div role="tablist" style="display: flex; padding: 3px; border-radius: 6px; background: #10141B; border: 1px solid #1B222D; font-size: 12px">
+          <button role="tab" aria-selected="true" style="background: #1E293B; border: 0; color: #E2E8F0; padding: 6px 12px; border-radius: 6px; font: inherit">Firing <span style="font-family: 'JetBrains Mono'; color: #F87171">4</span></button>
+          <button role="tab" style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">Acknowledged</button>
+          <button role="tab" style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">Resolved</button>
+          <button role="tab" style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">Rules 14</button>
+        </div>
+        <div style="flex: 1"></div>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(239,68,68,.15); color: #F87171; font-size: 11.5px"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 20H2z" fill="currentColor"></path></svg>2 critical</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(245,158,11,.15); color: #FCD34D; font-size: 11.5px"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor"></circle></svg>2 warning</span>
+        <button style="padding: 7px 12px; border-radius: 6px; border: 0; background: #22D3EE; color: #083344; font: inherit; font-size: 12px; font-weight: 600">+ New rule</button>
+      </div>
+
+      <section style="padding: 18px 20px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Firing timeline · 7 days</h2><span style="font-size: 11px; color: #94A3B8">each bar is a period when the rule fired</span></div>
+        <div style="display: grid; grid-template-columns: 200px minmax(0, 1fr); row-gap: 10px; align-items: center">
+          <span></span>
+          <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 10px; color: #94A3B8"><span>Fri 11</span><span>Sat 12</span><span>Sun 13</span><span>Mon 14</span><span>Tue 15</span><span>Wed 16</span><span>Thu 17</span><span>now</span></div>
+          <sc-for list="{{ lanes }}" as="l" hint-placeholder-count="6">
+            <span style="font-family: 'JetBrains Mono'; font-size: 11.5px; color: #CBD5E1">{{ l.name }}</span>
+            <div style="position: relative; height: 18px; border-radius: 4px; background: #10141B">
+              <sc-for list="{{ l.bars }}" as="b" hint-placeholder-count="2"><div style="position: absolute; top: 3px; height: 12px; left: {{ b.l }}; width: {{ b.w }}; border-radius: 3px; background: {{ b.c }}"></div></sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+        <sc-for list="{{ alerts }}" as="a" hint-placeholder-count="4">
+          <article style="padding: 18px 20px; border-radius: 10px; background: #10141B; border: 1px solid {{ a.bd }}; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span style="font-family: 'JetBrains Mono'; font-size: 10.5px; padding: 2px 8px; border-radius: 6px; background: {{ a.chipBg }}; color: {{ a.chip }}">{{ a.sev }}</span>
+              <span style="font-size: 11.5px; color: #94A3B8">firing for <span style="font-family: 'JetBrains Mono'; color: #E2E8F0">{{ a.for }}</span></span>
+              <div style="flex: 1"></div>
+              <span style="font-family: 'JetBrains Mono'; font-size: 12px; color: #E2E8F0">{{ a.svc }}</span>
+            </div>
+            <code style="font-family: 'JetBrains Mono'; font-size: 12.5px; color: #E2E8F0; padding: 10px 12px; border-radius: 6px; background: #10141B; border: 1px solid #1B222D">{{ a.rule }}</code>
+            <div style="display: flex; align-items: flex-end; gap: 16px">
+              <div><div style="font-size: 10.5px; color: #94A3B8">current</div><div style="font-family: 'Sora'; font-size: 26px; font-weight: 600; color: {{ a.chip }}">{{ a.val }}</div><div style="font-size: 10.5px; color: #94A3B8">threshold {{ a.th }}</div></div>
+              <svg viewBox="0 0 300 64" preserveAspectRatio="none" style="flex: 1; height: 64px" role="img" aria-label="{{ a.aria }}">
+                <path d="{{ a.fill }}" fill="{{ a.grad }}"></path>
+                <path d="{{ a.line }}" fill="none" stroke="{{ a.c }}" stroke-width="1.25" vector-effect="non-scaling-stroke"></path>
+                <path d="{{ a.thr }}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></path>
+              </svg>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <button style="flex: 1; min-height: 38px; border-radius: 6px; border: 1px solid #1B222D; background: #141A23; color: #E2E8F0; font: inherit; font-size: 12px">Acknowledge</button>
+              <button style="flex: 1; min-height: 38px; border-radius: 6px; border: 1px solid #1B222D; background: transparent; color: #CBD5E1; font: inherit; font-size: 12px">Silence 1 h</button>
+              <a href="#" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 38px; border-radius: 6px; border: 1px solid #1B222D; color: #22D3EE; text-decoration: none; font-size: 12px">Open logs →</a>
+            </div>
+          </article>
+        </sc-for>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const RED = '#EF4444', AMB = '#F59E0B', OK = '#34D399';
+    const lanes = [
+      ['worldweathr-front', [[13, 87, RED]]], ['worldweathr-api', [[13, 87, RED]]],
+      ['tomos-front', [[40, 3, AMB], [99.1, 0.9, AMB]]], ['trekker-api', [[88.3, 11.7, AMB]]],
+      ['affinis-nest-api', [[62, 1.2, '#475569'], [83, 0.8, '#475569']]], ['iknos-api', [[71, 2, '#475569']]]
+    ].map(([name, bars]) => ({ name, bars: bars.map(([l, w, c]) => ({ l: l + '%', w: Math.max(w, 0.6) + '%', c, c0: c === RED ? 'rgba(239,68,68,.35)' : (c === AMB ? 'rgba(245,158,11,.4)' : 'rgba(71,85,105,.6)'), g: c === RED ? 'rgba(239,68,68,.35)' : (c === AMB ? 'rgba(245,158,11,.3)' : 'rgba(0,0,0,0)') })) }));
+    const chart = (vals, th, max) => {
+      const n = vals.length; const y = (v) => (64 - (v / max) * 58).toFixed(1);
+      const line = 'M' + vals.map((v, i) => ((i / (n - 1)) * 300).toFixed(1) + ' ' + y(v)).join(' L');
+      return { line, fill: line + ' L300 64 L0 64 Z', thr: 'M0 ' + y(th) + ' L300 ' + y(th) };
+    };
+    const probe = [0,0,0,1,0,0,2,3,3,3,2,3,3,3,3,2,3,3,3,3,3,3,3,3];
+    const logs1 = [70,66,72,68,64,61,0,0,0,0,0,0,58,0,0,0,0,0,0,0,0,0,0,0];
+    const logs2 = [62,60,65,63,66,61,63,64,60,62,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+    const mk = (sev, f, svc, rule, val, th, vals, thv, max, crit) => {
+      const c = chart(vals, thv, max);
+      return { sev, for: f, svc, rule, val, th, line: c.line, fill: c.fill, thr: c.thr, c: crit ? RED : AMB, grad: crit ? 'url(#gRed)' : 'url(#gAmber)', chip: crit ? '#F87171' : '#FCD34D', chipBg: crit ? 'rgba(239,68,68,.15)' : 'rgba(245,158,11,.15)', bd: crit ? 'rgba(239,68,68,.25)' : 'rgba(245,158,11,.25)', tint: crit ? 'rgba(239,68,68,.10)' : 'rgba(245,158,11,.08)', aria: svc + ' value against threshold over 24 hours' };
+    };
+    const alerts = [
+      mk('CRITICAL', '6d 02h', 'worldweathr-front', 'probe_failures[90s] ≥ 2', '3', '≥ 2', probe, 2, 4, 1),
+      mk('CRITICAL', '6d 02h', 'worldweathr-api', 'probe_failures[90s] ≥ 2', '3', '≥ 2', probe.map((v, i) => i === 9 ? 2 : v), 2, 4, 1),
+      mk('WARNING', '01:27:54', 'tomos-front', 'log_lines[1h] ≥ 60 and absent(log_lines[15m])', '61', 'absent 15 m', logs1, 60, 80, 0),
+      mk('WARNING', '19:40:24', 'trekker-api', 'log_lines[1h] ≥ 60 and absent(log_lines[15m])', '63', 'absent 15 m', logs2, 60, 80, 0)
+    ];
+    return { lanes, alerts };
+  }
+}
+</script>
+</body>
+</html>

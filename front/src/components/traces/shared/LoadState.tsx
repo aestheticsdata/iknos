@@ -1,4 +1,4 @@
-import { Pending } from "@components/ui/Pending";
+import { Pending } from "@components/legacyUi/Pending";
 import { TRACES_TEXT } from "@text/traces";
 
 import type { Polled } from "@lib/usePolledResource";

@@ -1,7 +1,7 @@
 "use client";
 
-import { Modal } from "@components/ui/Modal";
-import { Tooltip } from "@components/ui/Tooltip";
+import { Modal } from "@components/legacyUi/Modal";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { useTimeRange } from "@lib/chassisState";
 import { BADGE_TONE, badgeHint } from "@lib/hostFormat";
 import { HOST_LEVEL } from "@lib/interfaces/hostTypes";
@@ -14,7 +14,7 @@ import { HOST_TEXT } from "@text/host";
 import { useState } from "react";
 import { HostPanel } from "./HostPanel";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 import type { HostBadgeProps } from "./interfaces/hostBadgeTypes";
 
 /** The chip's border and ink per tone. Quiet until a line is crossed — see `BADGE_TONE`. */

@@ -1,10 +1,10 @@
-import { Badge } from "@components/ui/Badge";
+import { Badge } from "@components/legacyUi/Badge";
 import { deltaPts, formatPct, signed } from "@lib/aiRunFormat";
 import { formatCount } from "@lib/format";
 import { formatMicros } from "@lib/spanTimeline";
 import { TRACES_TEXT } from "@text/traces";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 import type { QualityKpis } from "@lib/interfaces/aiRunTypes";
 import type { ReactNode } from "react";
 

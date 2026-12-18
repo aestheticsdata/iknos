@@ -2,7 +2,7 @@
  * Typography — §3.3.
  *
  * Two families for two jobs. **JetBrains Mono** for anything that is data or chrome: log rows,
- * tables, metrics, chips, the status bar, and every auth screen. **IBM Plex Sans** for card titles
+ * tables, metrics, chips, the status bar, and every auth screen. **Inter** (IBM Plex Sans until IKN-127) for card titles
  * and prose. The mockup also loads IBM Plex Mono and never uses it; it is not loaded here, because
  * a third family is page weight with nothing on the other side of it.
  *
@@ -17,7 +17,9 @@
  */
 @theme {
   --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", monospace;
-  --font-sans: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Theme D (IKN-127): Inter for the whole UI, Sora for page titles, KPI figures and the wordmark. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), ui-sans-serif, sans-serif;
 
   /* Letterspaced kickers — `IDENTITY · EMAIL`, the rail's section headers. Always uppercase. */
   --text-kicker: 0.5625rem; /* 9px */

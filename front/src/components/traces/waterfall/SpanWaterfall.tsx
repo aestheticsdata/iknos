@@ -1,6 +1,6 @@
 "use client";
 
-import { SURFACE_SCROLL } from "@components/ui/surface";
+import { SURFACE_SCROLL } from "@components/legacyUi/surface";
 import { axisTicks, formatMicros } from "@lib/spanTimeline";
 import { cn } from "@lib/utils";
 import { TRACES_TEXT } from "@text/traces";

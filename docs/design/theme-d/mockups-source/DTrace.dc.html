@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iknos · Trace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0D12}
+a{color:#22D3EE}a:hover{color:#67E8F9}
+*{scrollbar-width:thin;scrollbar-color:#1E293B transparent}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:#1E293B;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+</style>
+</helmet>
+<div style="min-height: 1080px; background: #0A0D12; color: #E2E8F0; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <dc-import name="DSidebar" active="runs" hint-size="264px,1080px"></dc-import>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="DTopbar" scope="Pipeline runs" page="0731b9839d27" hint-size="100%,60px"></dc-import>
+    <main style="padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+      <section style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+        <h1 style="margin: 0; font-family: 'Sora'; font-size: 24px; font-weight: 600">PLU envelope <span style="color: #94A3B8; font-weight: 500">· groma-front</span></h1>
+        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(239,68,68,.15); color: #F87171; font-size: 11.5px"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 20H2z" fill="currentColor"></path></svg>failed · 1 gate</span>
+        <span style="padding: 4px 10px; border-radius: 999px; background: #1E293B; color: #94A3B8; font-size: 11.5px">no review</span>
+        <span style="padding: 4px 10px; border-radius: 999px; background: #1E293B; color: #94A3B8; font-size: 11.5px">metadata only</span>
+        <div style="flex: 1"></div>
+        <button style="padding: 7px 12px; border-radius: 6px; border: 1px solid #1B222D; background: #10141B; color: #CBD5E1; font: inherit; font-size: 12px">Copy trace id</button>
+        <button style="padding: 7px 12px; border-radius: 6px; border: 0; background: #22D3EE; color: #083344; font: inherit; font-size: 12px; font-weight: 600">+ Add to test set</button>
+      </section>
+      <section style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+        <div style="padding: 14px 16px; border-radius: 8px; background: #10141B; border: 1px solid #1B222D"><div style="font-size: 11px; color: #94A3B8">Total duration</div><div style="font-family: 'Sora'; font-size: 22.5px; font-weight: 600; margin-top: 2px">5.4 s</div></div>
+        <div style="padding: 14px 16px; border-radius: 8px; background: #10141B; border: 1px solid #1B222D"><div style="font-size: 11px; color: #94A3B8">Model time</div><div style="font-family: 'Sora'; font-size: 22.5px; font-weight: 600; margin-top: 2px">4.8 s <span style="font-family: 'Inter'; font-size: 11px; color: #94A3B8; font-weight: 400">89%</span></div></div>
+        <div style="padding: 14px 16px; border-radius: 8px; background: #10141B; border: 1px solid #1B222D"><div style="font-size: 11px; color: #94A3B8">Tokens</div><div style="font-family: 'Sora'; font-size: 22.5px; font-weight: 600; margin-top: 2px">19 766</div><div style="font-size: 10.5px; color: #94A3B8">19 014 in · 752 out</div></div>
+        <div style="padding: 14px 16px; border-radius: 8px; background: #10141B; border: 1px solid #1B222D"><div style="font-size: 11px; color: #94A3B8">Structure</div><div style="font-family: 'Sora'; font-size: 22.5px; font-weight: 600; margin-top: 2px">7 · 21</div><div style="font-size: 10.5px; color: #94A3B8">steps · spans</div></div>
+        <div style="padding: 14px 16px; border-radius: 8px; background: #10141B; border: 1px solid #1B222D"><div style="font-size: 11px; color: #94A3B8">Model</div><div style="font-family: 'JetBrains Mono'; font-size: 12px; margin-top: 6px">Qwen2.5-Coder-1.5B</div><div style="font-size: 10.5px; color: #94A3B8">q4f16_1 · readA@v1 · readB@v1</div></div>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 14px">
+        <section style="flex: 999 1 560px; min-width: 0; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; overflow: hidden">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid #1B222D">
+            <h2 style="margin: 0; font-size: 14px; font-weight: 600">Waterfall</h2>
+            <div style="flex: 1"></div>
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #94A3B8"><span style="width: 10px; height: 10px; border-radius: 2px; background: #3B82F6"></span>step</span>
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #94A3B8"><span style="width: 10px; height: 10px; border-radius: 2px; background: #0891B2"></span>model call</span>
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #94A3B8"><span style="width: 10px; height: 10px; border-radius: 2px; background: #DB2777"></span>check</span>
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #94A3B8"><span style="width: 10px; height: 10px; border-radius: 2px; background: #65A30D"></span>human</span>
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #94A3B8"><svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 20H2z" fill="#EF4444"></path></svg>failed</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 280px minmax(0, 1fr) 70px; padding: 8px 16px; font-family: 'JetBrains Mono'; font-size: 10px; color: #94A3B8; border-bottom: 1px solid #141A23">
+            <span>span</span>
+            <div style="display: flex; justify-content: space-between"><span>0</span><span>1.35 s</span><span>2.7 s</span><span>4.05 s</span><span>5.4 s</span></div>
+            <span style="text-align: right">dur</span>
+          </div>
+          <sc-for list="{{ spans }}" as="s" hint-placeholder-count="21">
+            <div style="display: grid; grid-template-columns: 280px minmax(0, 1fr) 70px; align-items: center; padding: 0 16px; min-height: 30px; background: {{ s.rowBg }}; border-bottom: 1px solid #141A23">
+              <div style="display: flex; align-items: center; gap: 8px; padding-left: {{ s.indent }}; min-width: 0">
+                <span style="font-family: 'JetBrains Mono'; font-size: 10px; letter-spacing: .06em; padding: 1px 5px; border-radius: 4px; border: 1px solid {{ s.kc }}; color: {{ s.kt }}">{{ s.kind }}</span>
+                <span style="font-size: 11.5px; color: {{ s.nc }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ s.name }}</span>
+              </div>
+              <div style="position: relative; height: 30px">
+                <div style="position: absolute; left: 25%; top: 0; bottom: 0; border-left: 1px solid rgba(148,163,184,.06)"></div>
+                <div style="position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid rgba(148,163,184,.06)"></div>
+                <div style="position: absolute; left: 75%; top: 0; bottom: 0; border-left: 1px solid rgba(148,163,184,.06)"></div>
+                <div style="position: absolute; left: {{ s.l }}; width: {{ s.w }}; top: 8px; height: 14px; min-width: 3px; border-radius: 4px; background: {{ s.c }}"></div>
+              </div>
+              <span style="font-family: 'JetBrains Mono'; font-size: 10.5px; color: {{ s.dc }}; text-align: right">{{ s.d }}</span>
+            </div>
+          </sc-for>
+        </section>
+
+        <aside aria-label="Span detail" style="flex: 1 1 320px; max-width: 400px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="font-family: 'JetBrains Mono'; font-size: 10px; letter-spacing: .06em; padding: 2px 6px; border-radius: 4px; border: 1px solid #0891B2; color: #67E8F9">LLM</span>
+            <span style="font-size: 13px; font-weight: 600; flex: 1">chat · readB #1</span>
+            <span style="font-family: 'JetBrains Mono'; font-size: 11px; color: #94A3B8">2.4 s</span>
+          </div>
+          <div role="tablist" style="display: flex; gap: 4px; padding: 3px; border-radius: 6px; background: #10141B; font-size: 11.5px">
+            <button role="tab" aria-selected="true" style="flex: 1; padding: 6px; border-radius: 6px; border: 0; background: #1E293B; color: #E2E8F0; font: inherit">Info</button>
+            <button role="tab" style="flex: 1; padding: 6px; border: 0; background: transparent; color: #94A3B8; font: inherit">Checks 1</button>
+            <button role="tab" style="flex: 1; padding: 6px; border: 0; background: transparent; color: #94A3B8; font: inherit">Events 3</button>
+            <button role="tab" style="flex: 1; padding: 6px; border: 0; background: transparent; color: #94A3B8; font: inherit">Attrs</button>
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #94A3B8"><span>Time split</span><span style="font-family: 'JetBrains Mono'">2.4 s</span></div>
+            <div style="display: flex; gap: 2px; height: 10px; margin-top: 8px"><div style="width: 14%; background: #3B82F6; border-radius: 3px 0 0 3px"></div><div style="width: 71%; background: #0891B2"></div><div style="flex: 1; background: #DB2777; border-radius: 0 3px 3px 0"></div></div>
+            <div style="display: flex; justify-content: space-between; font-size: 10.5px; color: #94A3B8; margin-top: 6px"><span>prefill 0.34 s</span><span>decode 1.7 s</span><span>parse 0.36 s</span></div>
+          </div>
+          <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; font-size: 11.5px">
+            <dt style="color: #94A3B8">Tokens in / out</dt><dd style="margin: 0; font-family: 'JetBrains Mono'; text-align: right">9 507 / 376</dd>
+            <dt style="color: #94A3B8">Throughput</dt><dd style="margin: 0; font-family: 'JetBrains Mono'; text-align: right">221 tok/s</dd>
+            <dt style="color: #94A3B8">Prompt</dt><dd style="margin: 0; font-family: 'JetBrains Mono'; text-align: right">readB@v1</dd>
+            <dt style="color: #94A3B8">GPU</dt><dd style="margin: 0; font-family: 'JetBrains Mono'; text-align: right">—</dd>
+            <dt style="color: #94A3B8">Span</dt><dd style="margin: 0; font-family: 'JetBrains Mono'; text-align: right; color: #94A3B8">03fa8f472fb2</dd>
+          </dl>
+          <div style="padding: 12px 14px; border-radius: 7px; background: rgba(239,68,68,.06); border: 1px solid rgba(239,68,68,.25)">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #F87171; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 20H2z" fill="currentColor"></path></svg>gate.verdict failed</div>
+            <p style="margin: 6px 0 0; font-size: 11.5px; color: #FECACA; line-height: 1.5">Run A and run B returned different verdicts for the zone UG rules, so the consensus step refused to pass one on.</p>
+          </div>
+          <a href="#" style="display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 7px; border: 1px solid #1B222D; color: #CBD5E1; text-decoration: none; font-size: 12px">Compare run A and run B</a>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = 5.4;
+    const K = { RUN: ['#64748B', '#475569', '#94A3B8', 'rgba(100,116,139,.25)', 'rgba(0,0,0,0)'], STEP: ['#60A5FA', '#1E3A8A', '#93C5FD', 'rgba(59,130,246,.3)', 'rgba(59,130,246,.25)'], TRY: ['#3B82F6', '#172554', '#93C5FD', 'rgba(59,130,246,.2)', 'rgba(0,0,0,0)'], LLM: ['#22D3EE', '#155E75', '#67E8F9', 'rgba(8,145,178,.35)', 'rgba(34,211,238,.45)'], CHECK: ['#F472B6', '#831843', '#F9A8D4', 'rgba(219,39,119,.35)', 'rgba(219,39,119,.35)'], HUMAN: ['#84CC16', '#365314', '#BEF264', 'rgba(101,163,13,.35)', 'rgba(101,163,13,.3)'] };
+    const def = [
+      ['RUN', 0, 'invoke_workflow PLU envelope', 0, 5.4],
+      ['STEP', 1, 'Site', 0, 0.002], ['TRY', 2, 'site #1', 0, 0.002],
+      ['STEP', 1, 'Zone UG articles', 0.002, 0.003], ['TRY', 2, 'articles #1', 0.002, 0.003],
+      ['STEP', 1, 'Buildings around', 0.005, 0.007], ['TRY', 2, 'context #1', 0.005, 0.007],
+      ['STEP', 1, 'Heights map', 0.012, 0.006],
+      ['STEP', 1, 'Read rules · run A', 0.02, 2.7], ['TRY', 2, 'readA #1', 0.02, 2.7], ['LLM', 3, 'chat Qwen2.5-Coder-1.5B', 0.3, 2.4],
+      ['STEP', 1, 'Read rules · run B', 0.02, 5.3], ['TRY', 2, 'readB #1', 0.02, 5.3], ['LLM', 3, 'chat Qwen2.5-Coder-1.5B', 2.9, 2.4, 1],
+      ['STEP', 1, 'Consensus', 5.32, 0.001, 0, 1], ['TRY', 2, 'consensus #1', 5.32, 0.001, 0, 1], ['CHECK', 3, 'gate.verdict ×1', 5.32, 0.0005, 0, 1],
+      ['STEP', 1, "Officer's reading", 5.33, 0], ['HUMAN', 3, 'human.review', 5.33, 0]
+    ];
+    const fmt = (s) => s >= 1 ? s.toFixed(1) + ' s' : (s >= 0.001 ? Math.round(s * 1000) + ' ms' : '0 µs');
+    const spans = def.map(([kind, depth, name, start, dur, sel, failed]) => {
+      const k = K[kind];
+      return {
+        kind, name, indent: (depth * 14) + 'px', l: (start / T * 100).toFixed(2) + '%', w: (dur / T * 100).toFixed(2) + '%',
+        c: failed ? '#EF4444' : k[0], c0: failed ? 'rgba(239,68,68,.35)' : k[3], glow: failed ? 'rgba(239,68,68,.45)' : k[4], kc: failed ? '#7F1D1D' : k[1], kt: failed ? '#F87171' : k[2], nc: failed ? '#F87171' : '#CBD5E1',
+        d: fmt(dur), dc: failed ? '#F87171' : '#94A3B8', rowBg: sel ? '#083344' : 'transparent'
+      };
+    });
+    return { spans };
+  }
+}
+</script>
+</body>
+</html>

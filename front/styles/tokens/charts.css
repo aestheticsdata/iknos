@@ -74,3 +74,16 @@
   --shadow-chart-tip: 0 8px 24px rgb(10 18 24 / 0.3);
   --tracking-chart-tip: 0.08em;
 }
+
+/**
+ * Theme D plots (IKN-127, handoff README §6 — sober, D3 style). Read by `components/charts/kit/`.
+ * Thin solid grid at ~7 % slate-400, baseline slate-800, ticks slate-400; points ringed in ink-900.
+ */
+@theme {
+  --color-plot-grid: rgb(148 163 184 / 0.07);
+  --color-plot-baseline: #1e293b; /* slate-800 */
+  --color-plot-tick: #94a3b8; /* slate-400 */
+  --color-plot-neutral: #64748b; /* slate-500: info, no checks */
+  --color-plot-ring: #10141b; /* ink-900 */
+  --color-plot-crosshair: rgb(148 163 184 / 0.35);
+}

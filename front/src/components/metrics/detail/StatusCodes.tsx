@@ -1,5 +1,5 @@
-import { TONE_FILL } from "@components/ui/surface";
-import { Tooltip } from "@components/ui/Tooltip";
+import { TONE_FILL } from "@components/legacyUi/surface";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { formatCount } from "@lib/format";
 import { formatShare, STATUS_TONE, statusParts } from "@lib/metricsFormat";
 import { cn } from "@lib/utils";

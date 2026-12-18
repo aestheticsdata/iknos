@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iknos · Issues</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0D12}
+a{color:#22D3EE}a:hover{color:#67E8F9}
+*{scrollbar-width:thin;scrollbar-color:#1E293B transparent}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:#1E293B;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:12px}
+.t th{text-align:left;white-space:nowrap;font-weight:500;color:#94A3B8;font-size:10.5px;padding:10px 14px;border-bottom:1px solid #1B222D;background:#10141B}
+.t td{padding:12px 14px;color:#CBD5E1;border-bottom:1px solid #141A23;vertical-align:middle;white-space:nowrap}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 1080px; background: #0A0D12; color: #E2E8F0; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <dc-import name="DSidebar" active="issues" hint-size="264px,1080px"></dc-import>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="DTopbar" scope="all services" page="Issues" hint-size="100%,60px"></dc-import>
+    <div style="display: flex; flex-wrap: wrap; flex: 1">
+      <main style="flex: 999 1 560px; min-width: 0; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+          <h1 style="margin: 0; font-family: 'Sora'; font-size: 26px; font-weight: 600">Issues</h1>
+          <span style="font-size: 12px; color: #94A3B8">errors grouped by fingerprint</span>
+          <div style="flex: 1"></div>
+          <div role="tablist" style="display: flex; padding: 3px; border-radius: 6px; background: #10141B; border: 1px solid #1B222D; font-size: 12px">
+            <button role="tab" aria-selected="true" style="background: #1E293B; border: 0; color: #E2E8F0; padding: 6px 12px; border-radius: 6px; font: inherit">Unresolved <span style="font-family: 'JetBrains Mono'; color: #F87171">109</span></button>
+            <button role="tab" style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">Resolved 0</button>
+            <button role="tab" style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">Ignored 0</button>
+          </div>
+          <button style="padding: 7px 12px; border-radius: 6px; border: 1px solid #1B222D; background: #10141B; color: #CBD5E1; font: inherit; font-size: 12px">Sort: last seen ▾</button>
+        </div>
+        <section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <div style="padding: 14px 16px; border-radius: 8px; background: #10141B; border: 1px solid #1B222D"><div style="font-size: 11px; color: #94A3B8">New in the last 24 h</div><div style="font-family: 'Sora'; font-size: 24px; font-weight: 600">3</div></div>
+          <div style="padding: 14px 16px; border-radius: 8px; background: #10141B; border: 1px solid #1B222D"><div style="font-size: 11px; color: #94A3B8">Events · 7 days</div><div style="font-family: 'Sora'; font-size: 24px; font-weight: 600">2 384</div></div>
+          <div style="padding: 14px 16px; border-radius: 8px; background: #10141B; border: 1px solid #1B222D"><div style="font-size: 11px; color: #94A3B8">Most widespread</div><div style="font-size: 12.5px; margin-top: 6px; line-height: 1.4">Server Reference ID mismatch <span style="color: #FCD34D">· 14 Next.js apps</span></div></div>
+        </section>
+        <section style="border-radius: 10px; background: #10141B; border: 1px solid #1B222D; overflow: hidden">
+          <div style="overflow-x: auto">
+            <table class="t">
+              <thead><tr><th scope="col" style="width: 42%">Issue</th><th scope="col" style="width: 18%">Service</th><th scope="col" style="width: 16%">48 h</th><th scope="col" style="width: 10%">Events</th><th scope="col" style="width: 14%">Last seen</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ issues }}" as="it" hint-placeholder-count="10">
+                  <tr>
+                    <td style="background: {{ it.bg }}">
+                      <div style="display: flex; gap: 10px; align-items: flex-start">
+                        <span style="width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: {{ it.dot }}; flex: none"></span>
+                        <div style="min-width: 0">
+                          <div style="font-weight: 600; color: {{ it.tc }}">{{ it.type }} <span style="font-family: 'JetBrains Mono'; font-weight: 400; font-size: 10.5px; color: #94A3B8">{{ it.fp }}</span></div>
+                          <div style="font-size: 11.5px; color: #94A3B8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px">{{ it.msg }}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td style="background: {{ it.bg }}; font-family: 'JetBrains Mono'; font-size: 11.5px">{{ it.svc }}</td>
+                    <td style="background: {{ it.bg }}"><div style="display: flex; align-items: flex-end; gap: 1px; height: 22px"><sc-for list="{{ it.bars }}" as="b" hint-placeholder-count="24"><div style="flex: 1; height: {{ b.h }}; background: {{ it.bc }}; border-radius: 1px"></div></sc-for></div></td>
+                    <td style="background: {{ it.bg }}; font-family: 'JetBrains Mono'; color: #E2E8F0">{{ it.n }}</td>
+                    <td style="background: {{ it.bg }}; color: #94A3B8; font-size: 11.5px">{{ it.last }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+      <aside aria-label="Issue detail" style="flex: 1 1 340px; max-width: 420px; border-left: 1px solid #1B222D; padding: 22px 20px; display: flex; flex-direction: column; gap: 16px; background: #0A0D12">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="padding: 3px 8px; border-radius: 6px; background: rgba(239,68,68,.15); color: #F87171; font-family: 'JetBrains Mono'; font-size: 10.5px">UNRESOLVED</span>
+          <span style="font-family: 'JetBrains Mono'; font-size: 11px; color: #94A3B8; flex: 1">pfa-front</span>
+          <button aria-label="Close" style="width: 32px; height: 32px; border-radius: 6px; border: 1px solid #1B222D; background: transparent; color: #94A3B8">×</button>
+        </div>
+        <div>
+          <div style="font-family: 'Sora'; font-size: 20.5px; font-weight: 600; color: #F87171">TypeError</div>
+          <div style="font-size: 13px; color: #E2E8F0; margin-top: 4px; line-height: 1.45">Cannot read properties of undefined (reading 'toLowerCase')</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div style="padding: 10px 12px; border-radius: 7px; background: #10141B; border: 1px solid #1B222D"><div style="font-size: 10.5px; color: #94A3B8">events</div><div style="font-family: 'Sora'; font-size: 18.5px; font-weight: 600">96</div></div>
+          <div style="padding: 10px 12px; border-radius: 7px; background: #10141B; border: 1px solid #1B222D"><div style="font-size: 10.5px; color: #94A3B8">last seen</div><div style="font-family: 'Sora'; font-size: 18.5px; font-weight: 600">now</div></div>
+          <div style="padding: 10px 12px; border-radius: 7px; background: #10141B; border: 1px solid #1B222D"><div style="font-size: 10.5px; color: #94A3B8">first seen</div><div style="font-family: 'Sora'; font-size: 18.5px; font-weight: 600">50 d</div></div>
+        </div>
+        <div style="padding: 14px; border-radius: 7px; background: #10141B; border: 1px solid #1B222D">
+          <div style="display: flex; justify-content: space-between; font-size: 11px; color: #94A3B8"><span>Occurrences · 48 h</span><span style="font-family: 'JetBrains Mono'">peak 3 · avg 0.1/h</span></div>
+          <div style="display: flex; align-items: flex-end; gap: 2px; height: 64px; margin-top: 12px; border-bottom: 1px solid #1E293B">
+            <sc-for list="{{ occ }}" as="b" hint-placeholder-count="48"><div style="flex: 1; height: {{ b.h }}; background: #EF4444; border-radius: 1px 1px 0 0"></div></sc-for>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 10px; color: #94A3B8; margin-top: 6px"><span>−48 h</span><span>−24 h</span><span>now</span></div>
+        </div>
+        <div>
+          <div style="font-size: 11px; color: #94A3B8; margin-bottom: 8px">Latest stack</div>
+          <pre style="margin: 0; padding: 14px; border-radius: 7px; background: #10141B; border: 1px solid #1B222D; font-family: 'JetBrains Mono'; font-size: 10.5px; line-height: 1.7; color: #CBD5E1; overflow-x: auto; white-space: pre"><span style="color: #F87171">TypeError</span>: Cannot read properties of undefined
+  (reading 'toLowerCase')
+    at e <span style="color: #94A3B8">(_next/static/chunks/</span>
+      <span style="color: #67E8F9">0j0wmoapsdn9y.js:1:63854</span><span style="color: #94A3B8">)</span></pre>
+          <p style="margin: 8px 0 0; font-size: 11px; color: #94A3B8">This occurrence carried no trace id.</p>
+        </div>
+        <div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <button style="min-height: 42px; border-radius: 7px; border: 0; background: #22D3EE; color: #083344; font: inherit; font-size: 12.5px; font-weight: 600">Resolve</button>
+          <button style="min-height: 42px; border-radius: 7px; border: 1px solid #1B222D; background: transparent; color: #CBD5E1; font: inherit; font-size: 12.5px">Ignore</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const def = [
+      ['TypeError', '33fc8f75', "Cannot read properties of undefined (reading 'toLowerCase')", 'pfa-front', 96, 'now', 2, 1],
+      ['Error', 'cfbd5b0f', 'The Server Reference ID did not match the expected format. Received "x".', 'itinera-front', 41, '2 min', 2],
+      ['Error', '1b9f5d52', 'The Server Reference ID did not match the expected format. Received "x".', 'concordis-front', 38, '2 min', 2],
+      ['worker_crash', '255d45ec', 'DICOM worker: crashed', 'tomos-nest-api', 12, '8 min', 2],
+      ['NetworkError', '7f49287f', 'A network error occurred.', 'landing-page', 7, '14 min', 1],
+      ['Error', '988dc90b', 'useLocale must be used within a LocaleProvider', 'fiducia-front', 22, '31 min', 2],
+      ['Error', 'ebdd2c23', 'The Server Reference ID did not match the expected format. Received "y".', 'photophore-front', 19, '1 h', 2],
+      ['Error', '9f50b90f', 'Failed to find Server Action. This request might be from an older or newer deployment.', 'trekker-front', 9, '2 h', 1],
+      ['Error', '64bc45a5', 'The Server Reference ID did not match the expected format. Received "x".', 'affinis-front', 16, '3 h', 2],
+      ['Error', '46344fb2', 'The Server Reference ID did not match the expected format. Received "5027…".', 'auscult-front', 11, '5 h', 2]
+    ];
+    const issues = def.map(([type, fp, msg, svc, n, last, lv, sel], i) => {
+      const r = rng(i * 97 + 13);
+      const bars = []; for (let k = 0; k < 24; k++) { const v = r() > 0.6 ? 20 + r() * 80 : (r() > 0.5 ? 8 : 0); bars.push({ h: (k > 20 && i < 3 ? 70 + r() * 30 : v).toFixed(0) + '%' }); }
+      return { type, fp, msg, svc, n, last, bars, dot: lv === 2 ? '#EF4444' : '#F59E0B', bc: lv === 2 ? '#EF4444' : '#F59E0B', bc2: lv === 2 ? 'rgba(239,68,68,.2)' : 'rgba(245,158,11,.2)', tc: i === 0 ? '#F87171' : '#E2E8F0', bg: sel ? '#141A23' : 'transparent' };
+    });
+    const occ = []; for (let k = 0; k < 48; k++) occ.push({ h: (k === 29 ? 100 : (k === 41 ? 34 : (k === 47 ? 34 : 0))) + '%' });
+    return { issues, occ };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 "use client";
 
-import { TOOLTIP_SKIN, Tooltip } from "@components/ui/Tooltip";
+import { TOOLTIP_SKIN, Tooltip } from "@components/legacyUi/Tooltip";
 import { slotCenter } from "@lib/charts/barGeometry";
 import { cn } from "@lib/utils";
 import { useEffect } from "react";

@@ -1,13 +1,13 @@
 "use client";
 
+import { Pending } from "@components/legacyUi/Pending";
+import { useToast } from "@components/legacyUi/Toast";
 import { IpGroupsPanel } from "@components/logs/IpGroupsPanel";
 import { LogTable } from "@components/logs/LogTable";
 import { QueryBar } from "@components/logs/QueryBar";
 import { RowDetail } from "@components/logs/RowDetail";
 import { TraceTimeline } from "@components/logs/TraceTimeline";
 import { VolumeHistogram } from "@components/logs/VolumeHistogram";
-import { Pending } from "@components/ui/Pending";
-import { useToast } from "@components/ui/Toast";
 import { useCommand } from "@lib/commandState";
 import { isFilterActive, LOG_FILTER, useLogQueryState } from "@lib/logQuery";
 import { useTraceParam } from "@lib/traceState";

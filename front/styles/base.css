@@ -20,6 +20,17 @@
    * arrives as *cards on top of it* — dark by default, light under `data-theme="light"`. Painting
    * the root anything else would mean every screen starting by covering it up.
    */
+  /**
+   * Theme D (IKN-127): an element's border is `ink-800` unless it says otherwise, which is what the
+   * shadcn components assume when they write a bare `border`. Every legacy border names its colour
+   * (`SURFACE_BORDER`, `border-chassis-*`), so none of them moves.
+   */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
   html {
     background-color: var(--color-chassis-deep);
     color: var(--color-chassis-text);
@@ -73,10 +84,15 @@
    * the rail's log-out are raw `<button>`s that disable themselves, and they would otherwise fall
    * back to `default` and be indistinguishable from text.
    */
-  button:not(:disabled),
-  select:not(:disabled),
-  summary,
-  [role="button"]:not([aria-disabled="true"]),
+  :is(
+    button,
+    [role="button"],
+    summary,
+    label[for],
+    label:has(input:is([type="checkbox"], [type="radio"])),
+    select,
+    input:is([type="checkbox"], [type="radio"], [type="file"])
+  ):not(:disabled, [aria-disabled="true"]),
   /* Bound by `htmlFor` to a `<select>`, which the clause above gives a pointer — the same control
      with two cursors reads as two different things. Deliberately not every `<label>`: the ones in
      `ui/Field` point at text inputs, whose I-beam is correct, and a pointer there would promise a
@@ -86,8 +102,7 @@
     cursor: pointer;
   }
 
-  button:disabled,
-  select:disabled,
+  :disabled,
   [aria-disabled="true"] {
     cursor: not-allowed;
   }

@@ -1,4 +1,4 @@
-import type { CursorPoint } from "@components/ui/useCursorHover";
+import type { CursorPoint } from "@components/legacyUi/useCursorHover";
 import type { KeyboardEvent, PointerEvent } from "react";
 
 /** The bucket a crosshair stands on, and where its tooltip is anchored on screen. */

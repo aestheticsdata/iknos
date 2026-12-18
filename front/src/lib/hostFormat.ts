@@ -1,7 +1,7 @@
 import { HOST_LEVEL } from "@lib/interfaces/hostTypes";
 import { HOST_TEXT } from "@text/host";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 import type { HostLevel, HostNow } from "@lib/interfaces/hostTypes";
 
 /**

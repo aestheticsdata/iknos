@@ -2,7 +2,7 @@
 
 import { BucketBars } from "@components/charts/BucketBars";
 import { ChartTip } from "@components/charts/ChartTip";
-import { Card } from "@components/ui/Card";
+import { Card } from "@components/legacyUi/Card";
 import { formatChartValue, seriesSummary } from "@lib/charts/chartFormat";
 import { METRIC, METRIC_INK } from "@lib/charts/metricTokens";
 import { TRAFFIC_TEXT } from "@text/traffic";

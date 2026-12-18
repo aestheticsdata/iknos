@@ -1,11 +1,9 @@
 "use client";
 
-import { WhoisAnswer } from "@components/logs/whois/WhoisAnswer";
-import { WhoisButton } from "@components/logs/whois/WhoisButton";
-import { Button } from "@components/ui/Button";
-import { Modal } from "@components/ui/Modal";
-import { MODAL_SIZE } from "@components/ui/modalSize";
-import { Pending } from "@components/ui/Pending";
+import { Button } from "@components/legacyUi/Button";
+import { Modal } from "@components/legacyUi/Modal";
+import { MODAL_SIZE } from "@components/legacyUi/modalSize";
+import { Pending } from "@components/legacyUi/Pending";
 import {
   SURFACE_BORDER,
   SURFACE_INSET_BG,
@@ -13,8 +11,10 @@ import {
   SURFACE_TEXT_DIM,
   SURFACE_TEXT_MUTED,
   TONE_TEXT,
-} from "@components/ui/surface";
-import { Tooltip } from "@components/ui/Tooltip";
+} from "@components/legacyUi/surface";
+import { Tooltip } from "@components/legacyUi/Tooltip";
+import { WhoisAnswer } from "@components/logs/whois/WhoisAnswer";
+import { WhoisButton } from "@components/logs/whois/WhoisButton";
 import { formatDuration } from "@lib/duration";
 import { severityOf, userAgentOf } from "@lib/logTypes";
 import { useWhois } from "@lib/useWhois";

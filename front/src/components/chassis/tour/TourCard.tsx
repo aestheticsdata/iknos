@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@components/ui/Button";
+import { Button } from "@components/legacyUi/Button";
 import { placeCard } from "@lib/tourPlacement";
 import { advanceTour, endTour, TOUR_STEPS } from "@lib/tourState";
 import { useAnchorBox } from "@lib/useAnchorBox";

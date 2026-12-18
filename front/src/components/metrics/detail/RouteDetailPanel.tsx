@@ -1,8 +1,8 @@
 "use client";
 
-import { Pending } from "@components/ui/Pending";
-import { SURFACE_SCROLL } from "@components/ui/surface";
-import { Tooltip } from "@components/ui/Tooltip";
+import { Pending } from "@components/legacyUi/Pending";
+import { SURFACE_SCROLL } from "@components/legacyUi/surface";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { logsHref } from "@lib/logsHref";
 import { linksToLogs } from "@lib/metricsFormat";
 import { cn } from "@lib/utils";

@@ -1,0 +1,75 @@
+import type { PlotSeries, StateSegment } from "@lib/charts/interfaces/plotTypes";
+
+/** One row of a chart's data: the x value plus one number per series key. */
+export type PlotRow = Record<string, number | string | null>;
+
+/** Turns a raw axis or tooltip value into its label. */
+export type PlotFormat = (value: number | string) => string;
+
+/** The props every Cartesian kit chart shares. */
+export type CartesianPlotProps = {
+  data: PlotRow[];
+  xKey: string;
+  series: PlotSeries[];
+  formatX?: PlotFormat;
+  formatY?: PlotFormat;
+  className?: string;
+};
+
+/** Bars: stacked when `stacked`, side by side otherwise. */
+export type BarPlotProps = CartesianPlotProps & {
+  stacked?: boolean;
+};
+
+/** A scatter point: x, y, and the colour of its category (a status ink for runs). */
+export type ScatterPoint = {
+  x: number;
+  y: number;
+  color: string;
+  label: string;
+};
+
+export type ScatterPlotProps = {
+  points: ScatterPoint[];
+  logY?: boolean;
+  formatX?: PlotFormat;
+  formatY?: PlotFormat;
+  className?: string;
+};
+
+/** One row of a horizontal bar list (top sources, failed gates). */
+export type HBarItem = {
+  label: string;
+  value: number;
+  color?: string;
+};
+
+export type HBarListProps = {
+  items: HBarItem[];
+  formatValue?: PlotFormat;
+  className?: string;
+};
+
+export type StateStripProps = {
+  segments: StateSegment[];
+  /** Fill per state name; a state with no entry draws in the neutral ink. */
+  colors: Record<string, string>;
+  from: number;
+  to: number;
+  className?: string;
+};
+
+export type HeatCellProps = {
+  value: number | null;
+  min: number;
+  max: number;
+  children?: React.ReactNode;
+  className?: string;
+};
+
+export type SparklineProps = {
+  values: (number | null)[];
+  color?: string;
+  area?: boolean;
+  className?: string;
+};

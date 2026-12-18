@@ -1,5 +1,5 @@
-import { TONE_TEXT } from "@components/ui/surface";
-import { Tooltip } from "@components/ui/Tooltip";
+import { TONE_TEXT } from "@components/legacyUi/surface";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { formatCount } from "@lib/format";
 import { formatLatency, PERCENTILE, p95Tone } from "@lib/metricsFormat";
 import { ABSENT, formatPercent, formatRate } from "@lib/serviceFormat";

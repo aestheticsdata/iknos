@@ -3,7 +3,7 @@
 import { ChartTip } from "@components/charts/ChartTip";
 import { GaugeCurve } from "@components/charts/GaugeCurve";
 import { ShareMeter } from "@components/charts/ShareMeter";
-import { TONE_TEXT } from "@components/ui/surface";
+import { TONE_TEXT } from "@components/legacyUi/surface";
 import { seriesSummary } from "@lib/charts/chartFormat";
 import { CHART_SURFACE } from "@lib/charts/chartSurface";
 import { METRIC_INK, TONE_METRIC } from "@lib/charts/metricTokens";
@@ -14,7 +14,7 @@ import { intervalLabel } from "@lib/zone";
 import { useZone } from "@lib/zoneState";
 import { HOST_TEXT } from "@text/host";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 import type { GaugeMark } from "@lib/charts/interfaces/chartTypes";
 import type { SignalPoint } from "@lib/serviceTypes";
 

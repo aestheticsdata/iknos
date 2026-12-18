@@ -1,5 +1,5 @@
 import { ShareMeter } from "@components/charts/ShareMeter";
-import { Tooltip } from "@components/ui/Tooltip";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { TONE_METRIC } from "@lib/charts/metricTokens";
 import { formatCount } from "@lib/format";
 import { bucketLabel, bucketShares, bucketTone, formatShare } from "@lib/metricsFormat";

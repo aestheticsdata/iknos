@@ -1,10 +1,10 @@
 "use client";
 
-import { Badge } from "@components/ui/Badge";
-import { Button } from "@components/ui/Button";
-import { Field } from "@components/ui/Field";
-import { Select } from "@components/ui/Select";
-import { Tooltip } from "@components/ui/Tooltip";
+import { Badge } from "@components/legacyUi/Badge";
+import { Button } from "@components/legacyUi/Button";
+import { Field } from "@components/legacyUi/Field";
+import { Select } from "@components/legacyUi/Select";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { useCommand } from "@lib/commandState";
 import { formatDuration } from "@lib/duration";
 import { isFilterActive, LOG_FILTER_KEYS } from "@lib/logQuery";

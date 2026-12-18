@@ -1,6 +1,6 @@
 "use client";
 
-import { useToast } from "@components/ui/Toast";
+import { useToast } from "@components/legacyUi/Toast";
 import { useAlertClaims } from "@lib/alertClaims";
 import { readApiError } from "@lib/api";
 import { mutateWithCsrf } from "@lib/csrf";

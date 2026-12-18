@@ -1,8 +1,8 @@
 "use client";
 
-import { Field } from "@components/ui/Field";
-import { Modal } from "@components/ui/Modal";
-import { Select } from "@components/ui/Select";
+import { Field } from "@components/legacyUi/Field";
+import { Modal } from "@components/legacyUi/Modal";
+import { Select } from "@components/legacyUi/Select";
 import { readApiError } from "@lib/api";
 import { addRunToSet, createTestSet, useTestSets } from "@lib/useTestSets";
 import { TRACES_TEXT } from "@text/traces";

@@ -1,7 +1,7 @@
 "use client";
 
-import { Dot } from "@components/ui/Dot";
-import { Tooltip } from "@components/ui/Tooltip";
+import { Dot } from "@components/legacyUi/Dot";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { ageOfPoll, HEALTH_TONE, healthOf } from "@lib/collectorTypes";
 import { formatLag } from "@lib/format";
 import { useCollectorStatus } from "@lib/useCollector";

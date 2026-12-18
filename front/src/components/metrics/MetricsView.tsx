@@ -1,7 +1,7 @@
 "use client";
 
-import { Pending } from "@components/ui/Pending";
-import { SURFACE_SCROLL } from "@components/ui/surface";
+import { Pending } from "@components/legacyUi/Pending";
+import { SURFACE_SCROLL } from "@components/legacyUi/surface";
 import { useSelectedService, useTimeRange } from "@lib/chassisState";
 import { hasSamples } from "@lib/metricsFormat";
 import { sameRoute, useSelectedRoute } from "@lib/metricsState";

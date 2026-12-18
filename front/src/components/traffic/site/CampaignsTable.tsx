@@ -1,10 +1,10 @@
-import { Card } from "@components/ui/Card";
-import { DenseTable } from "@components/ui/DenseTable";
+import { Card } from "@components/legacyUi/Card";
+import { DenseTable } from "@components/legacyUi/DenseTable";
 import { formatCount } from "@lib/format";
 import { ABSENT } from "@lib/serviceFormat";
 import { TRAFFIC_TEXT } from "@text/traffic";
 
-import type { Column } from "@components/ui/DenseTable";
+import type { Column } from "@components/legacyUi/DenseTable";
 import type { CampaignRow } from "@lib/interfaces/trafficTypes";
 
 /** Links that carried `utm_` tags. Shown only when one did. */

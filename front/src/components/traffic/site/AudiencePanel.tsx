@@ -1,10 +1,10 @@
-import { Card } from "@components/ui/Card";
-import { DenseTable } from "@components/ui/DenseTable";
+import { Card } from "@components/legacyUi/Card";
+import { DenseTable } from "@components/legacyUi/DenseTable";
 import { formatCount } from "@lib/format";
 import { formatAgo } from "@lib/issueFormat";
 import { TRAFFIC_TEXT } from "@text/traffic";
 
-import type { Column } from "@components/ui/DenseTable";
+import type { Column } from "@components/legacyUi/DenseTable";
 import type { BotRow, SiteTraffic } from "@lib/interfaces/trafficTypes";
 
 /** The named bots, link previews first, and the scanners as one line of counts — never addresses. */

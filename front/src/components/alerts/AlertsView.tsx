@@ -1,7 +1,7 @@
 "use client";
 
-import { Pending } from "@components/ui/Pending";
-import { SURFACE_SCROLL, TONE_TEXT } from "@components/ui/surface";
+import { Pending } from "@components/legacyUi/Pending";
+import { SURFACE_SCROLL, TONE_TEXT } from "@components/legacyUi/surface";
 import { SEVERITY_TONE } from "@lib/alertFormat";
 import { useAlertSeverity, useAlertView, useOpenAlert } from "@lib/alertState";
 import { ALERT_VIEWS, SEVERITIES } from "@lib/alertTypes";

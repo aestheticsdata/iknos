@@ -1,4 +1,4 @@
-import { Badge } from "@components/ui/Badge";
+import { Badge } from "@components/legacyUi/Badge";
 import { TRACES_TEXT } from "@text/traces";
 
 import type { GateVerdict, GateView } from "@lib/interfaces/spanKindTypes";

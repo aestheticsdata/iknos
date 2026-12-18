@@ -1,5 +1,5 @@
 import { THEME_BOOT_SCRIPT } from "@lib/theme";
-import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Sora } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import type { Metadata, Viewport } from "next";
@@ -20,11 +20,19 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-/** Card titles and prose only. IBM Plex Mono is in the mockup's font list and used nowhere — dropped. */
-const ibmPlexSans = IBM_Plex_Sans({
+/** The whole UI of theme D (IKN-127): navigation, buttons, labels. */
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-ibm-plex-sans",
+  variable: "--font-inter",
+  display: "swap",
+});
+
+/** Page titles, KPI figures and the wordmark — theme D's display face. */
+const sora = Sora({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-sora",
   display: "swap",
 });
 
@@ -106,7 +114,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => (
    * default — a serif. Zeus rendered its whole console in Times before this was understood.
    */
   <html
-    className={`${jetbrainsMono.variable} ${ibmPlexSans.variable}`}
+    className={`dark ${jetbrainsMono.variable} ${inter.variable} ${sora.variable}`}
     lang="en"
     // The boot script below sets `data-theme` before React hydrates, so the attribute differs from
     // the server's HTML on purpose.

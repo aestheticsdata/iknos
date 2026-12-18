@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iknos · affinis-nest-api</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0D12}
+a{color:#22D3EE}a:hover{color:#67E8F9}
+*{scrollbar-width:thin;scrollbar-color:#1E293B transparent}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:#1E293B;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.t th{text-align:left;white-space:nowrap;font-family:'Inter',sans-serif;font-weight:500;color:#94A3B8;font-size:11px;padding:9px 14px;border-bottom:1px solid #1B222D;background:#10141B}
+.t td{padding:9px 14px;color:#CBD5E1;white-space:nowrap;border-bottom:1px solid #141A23}
+.t tbody tr:last-child td{border-bottom:0}
+@keyframes sh{from{background-position:-400px 0}to{background-position:400px 0}}
+@media (prefers-reduced-motion: reduce){.sk{animation:none!important}}
+</style>
+</helmet>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
+<linearGradient id="gCyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22D3EE" stop-opacity=".2"></stop><stop offset="1" stop-color="#22D3EE" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6" stop-opacity=".18"></stop><stop offset="1" stop-color="#3B82F6" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gPink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DB2777" stop-opacity=".18"></stop><stop offset="1" stop-color="#DB2777" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EF4444" stop-opacity=".18"></stop><stop offset="1" stop-color="#EF4444" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59E0B" stop-opacity=".18"></stop><stop offset="1" stop-color="#F59E0B" stop-opacity="0"></stop></linearGradient>
+</defs></svg>
+<div style="min-height: 1080px; background: #0A0D12; color: #E2E8F0; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <dc-import name="DSidebar" active="service" service="affinis-nest-api" hint-size="264px,1080px"></dc-import>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="DTopbar" scope="services" page="affinis-nest-api" hint-size="100%,60px"></dc-import>
+    <main style="padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+        <span style="width: 36px; height: 36px; border-radius: 7px; display: grid; place-items: center; background: #141A23; border: 1px solid #1B222D"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01"></path></svg></span>
+        <div><h1 style="margin: 0; font-family: 'Sora'; font-size: 26px; font-weight: 600">affinis-nest-api</h1></div>
+        <span style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: #022C22; color: #6EE7B7; font-size: 11px; white-space: nowrap">● healthy · /health 200</span>
+        <span style="font-family: 'JetBrains Mono'; font-size: 11.5px; color: #94A3B8">NestJS · pino + ECS · node 24.19 · pm2 #53 · up 8h 11m · ks-5-canada</span>
+        <div style="flex: 1"></div>
+        <span style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(245,158,11,.15); color: #FCD34D; font-size: 11px; white-space: nowrap">37 restarts · 7 d</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center"><div role="tablist" style="display: flex; padding: 3px; border-radius: 6px; background: #10141B; border: 1px solid #1B222D; font-size: 12.5px"><button role="tab" aria-selected="true" style="background: #1E293B; border: 0; color: #E2E8F0; padding: 6px 12px; border-radius: 6px; font: inherit">Overview</button><button role="tab" style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">Logs 100</button><button role="tab" style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">Routes 14</button><button role="tab" style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">Issues 0</button><button role="tab" style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">Alerts</button></div></div>
+      <section style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+        <div style="padding: 16px 18px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; "><div style="font-size: 11.5px; color: #94A3B8">Throughput</div><div style="font-family: 'Sora'; font-size: 24px; font-weight: 600; margin-top: 2px">0.07 <span style="font-family: Inter; font-size: 12px; color: #94A3B8; font-weight: 400">req/s</span></div><div style="font-size: 11.5px; color: #94A3B8; margin-top: 2px">avg 0.1 · peak 1.4</div></div>
+        <div style="padding: 16px 18px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; "><div style="font-size: 11.5px; color: #94A3B8">Error rate</div><div style="font-family: 'Sora'; font-size: 24px; font-weight: 600; margin-top: 2px"><span style="color: #34D399">0%</span></div><div style="font-size: 11.5px; color: #94A3B8; margin-top: 2px">0 of 6 214 requests</div></div>
+        <div style="padding: 16px 18px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; "><div style="font-size: 11.5px; color: #94A3B8">Latency p95</div><div style="font-family: 'Sora'; font-size: 24px; font-weight: 600; margin-top: 2px">48 <span style="font-family: Inter; font-size: 12px; color: #94A3B8; font-weight: 400">ms</span></div><div style="font-size: 11.5px; color: #94A3B8; margin-top: 2px">p50 12 ms · p99 210 ms</div></div>
+        <div style="padding: 16px 18px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; "><div style="font-size: 11.5px; color: #94A3B8">Heap</div><div style="font-family: 'Sora'; font-size: 24px; font-weight: 600; margin-top: 2px">50.1 <span style="font-family: Inter; font-size: 12px; color: #94A3B8; font-weight: 400">MB</span></div><div style="font-size: 11.5px; color: #94A3B8; margin-top: 2px">event loop 10 ms</div></div>
+        <div style="padding: 16px 18px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; "><div style="font-size: 11.5px; color: #94A3B8">Uptime 7 d</div><div style="font-family: 'Sora'; font-size: 24px; font-weight: 600; margin-top: 2px">99.4%</div><div style="font-size: 11.5px; color: #94A3B8; margin-top: 2px">2 short outages</div></div>
+      </section>
+      <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+        <div style="padding: 16px 18px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; "><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Requests per hour</h2><span style="font-size: 11.5px; color: #94A3B8">req</span></div><div style="height: 12px"></div><div style="position: relative; height: 170px">
+  <div style="position: absolute; left: 0; top: 0; bottom: 22px; width: 34px; display: flex; flex-direction: column; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 10px; color: #94A3B8; text-align: right"><span>120</span><span>80</span><span>40</span><span>0</span></div>
+  <div style="position: absolute; inset: 0 0 22px 42px">
+    <div style="position: absolute; left: 0; right: 0; top: 33%; border-top: 1px solid rgba(148,163,184,.07)"></div>
+    <div style="position: absolute; left: 0; right: 0; top: 66%; border-top: 1px solid rgba(148,163,184,.07)"></div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid #1E293B"></div>
+    <svg viewBox="0 0 1000 200" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true">
+      <path d="{{ req.fill }}" fill="url(#gCyan)"></path>
+      <path d="{{ req.line }}" fill="none" stroke="#22D3EE" stroke-width="1.25" vector-effect="non-scaling-stroke"></path>
+    </svg>
+  </div>
+  <div style="position: absolute; left: 42px; right: 0; bottom: 0; display: flex; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 10px; color: #94A3B8"><span>Fri 11</span><span>Sat 12</span><span>Sun 13</span><span>Mon 14</span><span>Tue 15</span><span>Wed 16</span><span>Thu 17</span><span>now</span></div>
+</div></div>
+        <div style="padding: 16px 18px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; "><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Latency p95 per hour</h2><span style="font-size: 11.5px; color: #94A3B8">ms</span></div><div style="height: 12px"></div><div style="position: relative; height: 170px">
+  <div style="position: absolute; left: 0; top: 0; bottom: 22px; width: 34px; display: flex; flex-direction: column; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 10px; color: #94A3B8; text-align: right"><span>300</span><span>200</span><span>100</span><span>0</span></div>
+  <div style="position: absolute; inset: 0 0 22px 42px">
+    <div style="position: absolute; left: 0; right: 0; top: 33%; border-top: 1px solid rgba(148,163,184,.07)"></div>
+    <div style="position: absolute; left: 0; right: 0; top: 66%; border-top: 1px solid rgba(148,163,184,.07)"></div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid #1E293B"></div>
+    <svg viewBox="0 0 1000 200" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true">
+      <path d="{{ lat.fill }}" fill="url(#gBlue)"></path>
+      <path d="{{ lat.line }}" fill="none" stroke="#60A5FA" stroke-width="1.25" vector-effect="non-scaling-stroke"></path>
+    </svg>
+  </div>
+  <div style="position: absolute; left: 42px; right: 0; bottom: 0; display: flex; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 10px; color: #94A3B8"><span>Fri 11</span><span>Sat 12</span><span>Sun 13</span><span>Mon 14</span><span>Tue 15</span><span>Wed 16</span><span>Thu 17</span><span>now</span></div>
+</div></div>
+      </section>
+      <section style="display: flex; flex-wrap: wrap; gap: 14px">
+        <div style="flex: 999 1 560px; min-width: 0; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; overflow: hidden">
+          <div style="padding: 14px 16px"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Top routes</h2><span style="font-size: 11.5px; color: #94A3B8">by requests · 7 d</span></div></div>
+          <div style="overflow-x: auto"><table class="t">
+            <thead><tr><th scope="col" style="width: 38%">Route</th><th scope="col" style="width: 12%">Requests</th><th scope="col" style="width: 12%">p95</th><th scope="col" style="width: 12%">Errors</th><th scope="col" style="width: 26%">Trend</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ routes }}" as="r" hint-placeholder-count="6">
+                <tr><td><span style="color: #94A3B8">{{ r.m }}</span> {{ r.p }}</td><td>{{ r.n }}</td><td>{{ r.p95 }}</td><td style="color: {{ r.ec }}">{{ r.e }}</td><td><svg viewBox="0 0 120 22" preserveAspectRatio="none" style="width: 120px; height: 22px" aria-hidden="true"><path d="{{ r.fill }}" fill="url(#gCyan)"></path><path d="{{ r.line }}" fill="none" stroke="#22D3EE" stroke-width="1.25" vector-effect="non-scaling-stroke"></path></svg></td></tr>
+              </sc-for>
+            </tbody>
+          </table></div>
+        </div>
+        <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 14px">
+          <div style="padding: 16px 18px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; "><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Responses by status</h2></div><div style="display: flex; gap: 2px; height: 12px; margin-top: 14px"><div style="width: 91%; background: #34D399; border-radius: 3px 0 0 3px"></div><div style="width: 9%; background: #64748B; border-radius: 0 3px 3px 0"></div></div>
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 12px; color: #CBD5E1">
+              <div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 2px; background: #34D399"></span><span style="flex: 1">2xx</span><span style="font-family: 'JetBrains Mono'">5 655</span></div>
+              <div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 2px; background: #64748B"></span><span style="flex: 1">3xx · 304 cache</span><span style="font-family: 'JetBrains Mono'">559</span></div>
+              <div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 2px; background: #EF4444"></span><span style="flex: 1">4xx / 5xx</span><span style="font-family: 'JetBrains Mono'">0</span></div>
+            </div></div>
+          <div style="padding: 16px 18px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; "><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Process restarts</h2><span style="font-size: 11.5px; color: #94A3B8">7 d</span></div><div style="position: relative; height: 26px; margin-top: 14px; border-radius: 4px; background: #0A0D12">
+              <sc-for list="{{ restarts }}" as="x" hint-placeholder-count="12"><span style="position: absolute; left: {{ x.l }}; top: 4px; width: 3px; height: 18px; border-radius: 2px; background: #F59E0B"></span></sc-for>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 10px; color: #94A3B8; margin-top: 6px"><span>Fri 11</span><span>Tue 15</span><span>now</span></div>
+            <p style="margin: 10px 0 0; font-size: 12px; color: #94A3B8; line-height: 1.5">Last: 08:11:11 today, alert <span style="font-family: 'JetBrains Mono'; color: #CBD5E1">pm2_restarts</span> resolved.</p></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const smooth = (pts) => { let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1); for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, t = 0.16; const c = [p1[0] + (p2[0] - p0[0]) * t, p1[1] + (p2[1] - p0[1]) * t, p2[0] - (p3[0] - p1[0]) * t, p2[1] - (p3[1] - p1[1]) * t, p2[0], p2[1]]; d += ' C' + c.map((v) => v.toFixed(1)).join(' '); } return d; };
+    const rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const shape = (vals, w, h, max) => { const n = vals.length; const pts = vals.map((v, i) => [(i / (n - 1)) * w, h - (v / max) * h * 0.92]); const line = smooth(pts); return { line, fill: line + ' L' + w + ' ' + h + ' L0 ' + h + ' Z' }; };
+    const series = (seed, base, amp, n) => { const r = rng(seed * 7919 + 11); const out = []; let lvl = 0.5; for (let i = 0; i < n; i++) { const hour = (i % 12) / 12; const day = 0.3 + 0.7 * Math.max(0, Math.sin(hour * Math.PI)); lvl = Math.min(1, Math.max(0.15, lvl + (r() - 0.5) * 0.35)); let x = base + amp * day * lvl * (0.6 + r() * 0.7); if (r() > 0.94) x += amp * (0.5 + r() * 0.8); out.push(x); } return out; };
+    const req = series(21, 6, 70, 84), lat = series(33, 20, 160, 84);
+    const r = rng(5);
+    const rd = [['GET','/api/compounds',1844,'38 ms',0],['GET','/api/decisions',1210,'44 ms',0],['GET','/api/curves',906,'61 ms',0],['GET','/api/runs/:id/plates',622,'52 ms',0],['GET','/api/structures/compare',318,'210 ms',0],['GET','/api/sar',201,'47 ms',0]];
+    const routes = rd.map(([m, p, n, p95, e], i) => { const sh = shape(series(i + 40, 1, 8, 24), 120, 22, 12); return { m, p, n: n.toLocaleString('fr-FR'), p95, e: e || '0', ec: e ? '#F87171' : '#94A3B8', line: sh.line, fill: sh.fill }; });
+    const restarts = []; for (let i = 0; i < 37; i++) restarts.push({ l: (Math.pow(r(), 0.6) * 98).toFixed(1) + '%' });
+    return { req: shape(req, 1000, 200, 120), lat: shape(lat, 1000, 200, 300), routes, restarts };
+  }
+}
+</script>
+</body>
+</html>

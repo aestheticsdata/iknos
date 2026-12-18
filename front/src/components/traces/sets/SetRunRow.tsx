@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge } from "@components/ui/Badge";
+import { Badge } from "@components/legacyUi/Badge";
 import { runName, shortModel } from "@lib/aiRunFormat";
 import { runPath } from "@lib/routes";
 import { joinedMessages, messagesOf } from "@lib/runInsights";

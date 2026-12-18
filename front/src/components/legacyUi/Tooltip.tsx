@@ -1,11 +1,11 @@
 "use client";
 
-import { useCursorHover } from "@components/ui/useCursorHover";
+import { useCursorHover } from "@components/legacyUi/useCursorHover";
 import { cn } from "@lib/utils";
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import type { CursorPoint } from "@components/ui/useCursorHover";
+import type { CursorPoint } from "@components/legacyUi/useCursorHover";
 import type { ComponentPropsWithRef, FocusEvent, KeyboardEvent, ReactNode } from "react";
 
 /**

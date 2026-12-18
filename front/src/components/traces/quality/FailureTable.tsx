@@ -1,12 +1,12 @@
-import { Badge } from "@components/ui/Badge";
-import { DenseTable } from "@components/ui/DenseTable";
+import { Badge } from "@components/legacyUi/Badge";
+import { DenseTable } from "@components/legacyUi/DenseTable";
 import { signed } from "@lib/aiRunFormat";
 import { formatCount } from "@lib/format";
 import { TRACES_TEXT } from "@text/traces";
 import { TicketCell } from "./TicketCell";
 
-import type { Column } from "@components/ui/DenseTable";
-import type { Tone } from "@components/ui/surface";
+import type { Column } from "@components/legacyUi/DenseTable";
+import type { Tone } from "@components/legacyUi/surface";
 import type { FailurePattern, TicketContext, Ticketing } from "@lib/interfaces/aiRunTypes";
 
 /** The trend against the window before: more failures is red, fewer green, a new gate failing says so. */

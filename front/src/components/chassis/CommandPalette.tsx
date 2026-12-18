@@ -1,7 +1,7 @@
 "use client";
 
-import { Modal } from "@components/ui/Modal";
-import { Pending } from "@components/ui/Pending";
+import { Modal } from "@components/legacyUi/Modal";
+import { Pending } from "@components/legacyUi/Pending";
 import { useSelectedService } from "@lib/chassisState";
 import { usePalette } from "@lib/commandState";
 import { useOpenIssue } from "@lib/issueState";

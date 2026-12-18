@@ -1,7 +1,7 @@
 "use client";
 
-import { Pending } from "@components/ui/Pending";
-import { SURFACE_SCROLL } from "@components/ui/surface";
+import { Pending } from "@components/legacyUi/Pending";
+import { SURFACE_SCROLL } from "@components/legacyUi/surface";
 import { useSelectedService } from "@lib/chassisState";
 import { SEGMENTS, useIssueSegment, useIssueSort, useOpenIssue } from "@lib/issueState";
 import { ISSUE_SORTS } from "@lib/issueTypes";

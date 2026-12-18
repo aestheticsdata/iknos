@@ -2,8 +2,8 @@
 
 import { AlertsPanel } from "@components/alerts/AlertsPanel";
 import { IssuesPanel } from "@components/issues/IssuesPanel";
+import { Pending } from "@components/legacyUi/Pending";
 import { LogPanel } from "@components/logs/LogPanel";
-import { Pending } from "@components/ui/Pending";
 import { useSelectedService, useSignalsOpen, useTimeRange } from "@lib/chassisState";
 import { useServiceRuntime, useServiceSignals } from "@lib/useServiceView";
 import { cn } from "@lib/utils";

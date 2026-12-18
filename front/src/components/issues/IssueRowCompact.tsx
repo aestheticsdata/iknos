@@ -2,9 +2,9 @@
 
 import { BucketBars } from "@components/charts/BucketBars";
 import { sparkTip } from "@components/issues/sparkTip";
-import { Dot } from "@components/ui/Dot";
-import { SURFACE_TEXT, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED, TONE_TEXT } from "@components/ui/surface";
-import { Tooltip } from "@components/ui/Tooltip";
+import { Dot } from "@components/legacyUi/Dot";
+import { SURFACE_TEXT, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED, TONE_TEXT } from "@components/legacyUi/surface";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { METRIC } from "@lib/charts/metricTokens";
 import { formatCount } from "@lib/format";
 import { formatAgo, isHot, issueLine, issueTitle, recencyTone, shortFingerprint } from "@lib/issueFormat";

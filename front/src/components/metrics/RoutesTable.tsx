@@ -1,9 +1,9 @@
 "use client";
 
 import { ShareMeter } from "@components/charts/ShareMeter";
-import { DenseTable } from "@components/ui/DenseTable";
-import { TONE_TEXT } from "@components/ui/surface";
-import { Tooltip } from "@components/ui/Tooltip";
+import { DenseTable } from "@components/legacyUi/DenseTable";
+import { TONE_TEXT } from "@components/legacyUi/surface";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { METRIC } from "@lib/charts/metricTokens";
 import { costlyRoute, formatLatency, formatShare, hasSamples, p95Tone } from "@lib/metricsFormat";
 import { sameRoute } from "@lib/metricsState";
@@ -11,7 +11,7 @@ import { ABSENT, formatPercent, formatRate } from "@lib/serviceFormat";
 import { cn } from "@lib/utils";
 import { METRICS_TEXT } from "@text/metrics";
 
-import type { Column } from "@components/ui/DenseTable";
+import type { Column } from "@components/legacyUi/DenseTable";
 import type { RouteKey, RouteRow } from "@lib/metricsTypes";
 
 /**

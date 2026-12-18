@@ -1,8 +1,8 @@
 "use client";
 
-import { Pending } from "@components/ui/Pending";
-import { SURFACE_TEXT, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED, TONE_TEXT } from "@components/ui/surface";
-import { Tooltip } from "@components/ui/Tooltip";
+import { Pending } from "@components/legacyUi/Pending";
+import { SURFACE_TEXT, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED, TONE_TEXT } from "@components/legacyUi/surface";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { WHOIS_STATUS } from "@lib/interfaces/whoisTypes";
 import { cn } from "@lib/utils";
 import { whoisNetwork, whoisPlace, whoisUnknown } from "@lib/whoisFormat";

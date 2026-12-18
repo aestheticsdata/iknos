@@ -1,6 +1,6 @@
 "use client";
 
-import { Tooltip, TooltipBlock } from "@components/ui/Tooltip";
+import { Tooltip, TooltipBlock } from "@components/legacyUi/Tooltip";
 import { logsHref } from "@lib/logsHref";
 import { ABSENT, formatUptime } from "@lib/serviceFormat";
 import { cn } from "@lib/utils";

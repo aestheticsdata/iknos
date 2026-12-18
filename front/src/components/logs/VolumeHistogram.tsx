@@ -2,10 +2,10 @@
 
 import { Hatch, HatchedRect } from "@components/charts/Hatch";
 import { useElementSize } from "@components/charts/hooks/useElementSize";
-import { Button } from "@components/ui/Button";
-import { Pending } from "@components/ui/Pending";
-import { Tooltip, TooltipBlock } from "@components/ui/Tooltip";
-import { useCursorHover } from "@components/ui/useCursorHover";
+import { Button } from "@components/legacyUi/Button";
+import { Pending } from "@components/legacyUi/Pending";
+import { Tooltip, TooltipBlock } from "@components/legacyUi/Tooltip";
+import { useCursorHover } from "@components/legacyUi/useCursorHover";
 import { barSpan } from "@lib/charts/barGeometry";
 import { formatCount } from "@lib/format";
 import { cn } from "@lib/utils";

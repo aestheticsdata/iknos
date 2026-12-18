@@ -1,9 +1,9 @@
-import { Badge } from "@components/ui/Badge";
+import { Badge } from "@components/legacyUi/Badge";
 import { RUN_EVENT } from "@lib/interfaces/spanKindTypes";
 import { formatMicros } from "@lib/spanTimeline";
 import { TRACES_TEXT } from "@text/traces";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 import type { RunEvent, RunEventKind } from "@lib/interfaces/spanKindTypes";
 import type { Timeline } from "@lib/interfaces/traceSpanTypes";
 

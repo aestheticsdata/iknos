@@ -36,7 +36,24 @@
       "style": {
         "useImportType": {
           "level": "warn",
-          "options": { "style": "separatedType" }
+          "options": {
+            "style": "separatedType"
+          }
+        },
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "react": {
+                "importNames": [
+                  "useMemo",
+                  "useCallback",
+                  "memo"
+                ],
+                "message": "The React Compiler memoizes: write plain expressions and functions."
+              }
+            }
+          }
         }
       }
     }
@@ -47,10 +64,73 @@
         "organizeImports": {
           "level": "on",
           "options": {
-            "groups": [{ "type": false }, ":BLANK_LINE:", { "type": true }]
+            "groups": [
+              {
+                "type": false
+              },
+              ":BLANK_LINE:",
+              {
+                "type": true
+              }
+            ]
           }
         }
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "src/components/chassis/ChromeShell.tsx",
+        "src/components/chassis/CommandPalette.tsx",
+        "src/components/chassis/SessionWatcher.tsx",
+        "src/components/legacyUi/Toast.tsx",
+        "src/components/logs/LogPanel.tsx",
+        "src/components/logs/LogTable.tsx",
+        "src/lib/alertClaims.tsx",
+        "src/lib/alertState.ts",
+        "src/lib/chassisState.ts",
+        "src/lib/commandState.tsx",
+        "src/lib/issueClaims.tsx",
+        "src/lib/issueState.ts",
+        "src/lib/logQuery.ts",
+        "src/lib/traceState.ts",
+        "src/lib/useAlerts.ts",
+        "src/lib/useCollector.ts",
+        "src/lib/useHistogram.ts",
+        "src/lib/useIssues.ts",
+        "src/lib/useLiveTail.ts",
+        "src/lib/useLogDetail.ts",
+        "src/lib/useLogSearch.ts",
+        "src/lib/useLogout.ts",
+        "src/lib/usePolledResource.ts",
+        "src/lib/useTrace.ts",
+        "src/lib/viewStatus.tsx",
+        "src/lib/zoneState.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/components/ui/**"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noDocumentCookie": "off",
+            "noArrayIndexKey": "off"
+          },
+          "security": {
+            "noDangerouslySetInnerHtml": "off"
+          }
+        }
+      }
+    }
+  ]
 }

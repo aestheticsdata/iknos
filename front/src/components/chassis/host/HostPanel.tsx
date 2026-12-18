@@ -1,6 +1,6 @@
 "use client";
 
-import { Pending } from "@components/ui/Pending";
+import { Pending } from "@components/legacyUi/Pending";
 import { formatBinaryBytes } from "@lib/format";
 import { GAUGE_TONE } from "@lib/hostFormat";
 import { HOST_LEVEL } from "@lib/interfaces/hostTypes";

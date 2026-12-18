@@ -1,10 +1,10 @@
 "use client";
 
 import { BucketBars } from "@components/charts/BucketBars";
-import { Modal } from "@components/ui/Modal";
-import { MODAL_SIZE } from "@components/ui/modalSize";
-import { Pending } from "@components/ui/Pending";
-import { Tooltip } from "@components/ui/Tooltip";
+import { Modal } from "@components/legacyUi/Modal";
+import { MODAL_SIZE } from "@components/legacyUi/modalSize";
+import { Pending } from "@components/legacyUi/Pending";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { CHART_SURFACE } from "@lib/charts/chartSurface";
 import { METRIC } from "@lib/charts/metricTokens";
 import { KAFKA_LAG_WARN } from "@lib/collectorTypes";

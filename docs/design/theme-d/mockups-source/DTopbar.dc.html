@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iknos top bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0A0D12}</style>
+</helmet>
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 12px 24px; min-height: 60px; box-sizing: border-box; border-bottom: 1px solid #1B222D; background: #0A0D12; font-family: 'Inter', system-ui, sans-serif; color: #E2E8F0">
+  <nav aria-label="Breadcrumb" style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #94A3B8">
+    <span>{{ scope }}</span>
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+    <span style="color: #E2E8F0; font-weight: 500">{{ page }}</span>
+  </nav>
+  <div style="flex: 1"></div>
+  <label style="display: flex; align-items: center; gap: 8px; width: 300px; padding: 7px 12px; border-radius: 6px; background: #10141B; border: 1px solid #1B222D; color: #94A3B8; font-size: 12px">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <input placeholder="Search logs, traces, issues…" style="flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #E2E8F0; font: inherit">
+    <kbd style="font-family: 'JetBrains Mono'; font-size: 10.5px; color: #94A3B8; border: 1px solid #1E293B; border-radius: 4px; padding: 1px 5px">⌘K</kbd>
+  </label>
+  <span style="font-family: 'JetBrains Mono'; font-size: 10.5px; color: #94A3B8">collector <span style="color: #34D399">●</span> 597 ms</span>
+  <div role="group" aria-label="Time range" style="display: flex; padding: 3px; border-radius: 6px; background: #10141B; border: 1px solid #1B222D; font-family: 'JetBrains Mono'; font-size: 11px">
+    <button style="background: transparent; border: 0; color: #94A3B8; padding: 4px 9px; font: inherit">15m</button>
+    <button style="background: transparent; border: 0; color: #94A3B8; padding: 4px 9px; font: inherit">1h</button>
+    <button style="background: transparent; border: 0; color: #94A3B8; padding: 4px 9px; font: inherit">24h</button>
+    <button style="background: #1E293B; border: 0; color: #E2E8F0; padding: 4px 9px; border-radius: 6px; font: inherit">7d</button>
+    <button style="background: transparent; border: 0; color: #94A3B8; padding: 4px 9px; font: inherit">14d</button>
+  </div>
+  <button style="display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 6px; border: 1px solid #164E63; background: #083344; color: #22D3EE; font-family: 'JetBrains Mono'; font-size: 11px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #22D3EE; box-shadow: 0 0 0 3px #083344"></span>LIVE</button>
+  <span style="font-family: 'JetBrains Mono'; font-size: 12px; color: #E2E8F0">21:14:07 <span style="color: #94A3B8; font-size: 10.5px">CET</span></span>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scope":{"editor":"text","default":"all services"},"page":{"editor":"text","default":"Logs"},"$preview":{"width":1176,"height":60}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { scope: this.props.scope ?? 'all services', page: this.props.page ?? 'Logs' };
+  }
+}
+</script>
+</body>
+</html>

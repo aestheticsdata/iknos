@@ -1,4 +1,4 @@
-import { Badge } from "@components/ui/Badge";
+import { Badge } from "@components/legacyUi/Badge";
 import { shortModel } from "@lib/aiRunFormat";
 import { VERSION_ROW } from "@lib/interfaces/aiRunTypes";
 import { cn } from "@lib/utils";

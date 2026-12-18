@@ -1,7 +1,7 @@
 import { SPAN_KIND } from "@lib/interfaces/spanKindTypes";
 import { SPAN_STATUS_CODE } from "@lib/interfaces/traceSpanTypes";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 import type { SpanKind } from "@lib/interfaces/spanKindTypes";
 import type { SpanRow } from "@lib/interfaces/traceSpanTypes";
 

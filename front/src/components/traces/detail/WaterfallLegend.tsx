@@ -1,10 +1,10 @@
-import { TONE_FILL } from "@components/ui/surface";
+import { TONE_FILL } from "@components/legacyUi/surface";
 import { SPAN_KIND } from "@lib/interfaces/spanKindTypes";
 import { KIND_TONE } from "@lib/spanKind";
 import { cn } from "@lib/utils";
 import { TRACES_TEXT } from "@text/traces";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 
 /** What the bar inks mean, under the waterfall (IKN-92). Failed spans are labelled, not only red. */
 const ENTRIES: { label: string; tone: Tone }[] = [

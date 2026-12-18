@@ -2,10 +2,10 @@
 
 import { BucketBars } from "@components/charts/BucketBars";
 import { sparkTip } from "@components/issues/sparkTip";
-import { DenseTable } from "@components/ui/DenseTable";
-import { Dot } from "@components/ui/Dot";
-import { TONE_TEXT } from "@components/ui/surface";
-import { Tooltip } from "@components/ui/Tooltip";
+import { DenseTable } from "@components/legacyUi/DenseTable";
+import { Dot } from "@components/legacyUi/Dot";
+import { TONE_TEXT } from "@components/legacyUi/surface";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { METRIC } from "@lib/charts/metricTokens";
 import { formatCount } from "@lib/format";
 import {
@@ -22,7 +22,7 @@ import { fullInstant } from "@lib/zone";
 import { useZone } from "@lib/zoneState";
 import { ISSUES_TEXT } from "@text/issues";
 
-import type { Column } from "@components/ui/DenseTable";
+import type { Column } from "@components/legacyUi/DenseTable";
 import type { IssueRow } from "@lib/issueTypes";
 
 /**

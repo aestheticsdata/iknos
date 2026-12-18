@@ -1,4 +1,4 @@
-import { Card } from "@components/ui/Card";
+import { Card } from "@components/legacyUi/Card";
 import { TRAFFIC_TEXT } from "@text/traffic";
 import { ShareList } from "./ShareList";
 
