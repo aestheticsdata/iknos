@@ -3,7 +3,7 @@ import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { IsInt, IsISO8601, IsOptional, IsString, MaxLength, Min, MinLength } from "class-validator";
 import { AiRunsService } from "./runs/ai-runs.service";
-import { matchesFilters, runFacets, runKpis } from "./runs/run-list";
+import { matchesFilters, runCharts, runFacets, runKpis } from "./runs/run-list";
 import { DAY_US, qualityReport } from "./runs/run-quality";
 import {
   parseOffset,
@@ -84,6 +84,7 @@ export class TracesController {
       runs: kept.slice(offset, offset + limit),
       total: kept.length,
       kpis: runKpis(kept),
+      charts: runCharts(kept, { from, to }),
       facets: runFacets(readings),
       meta: { tookMs: elapsed(startedAt) },
     };

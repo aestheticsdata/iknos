@@ -54,7 +54,25 @@ export type AiRunKpis = {
   approved: Rate;
   rejected: Rate;
   durationP95Us: number | null;
+  durationP50Us: number | null;
+  durationMaxUs: number | null;
   tokens: number;
+  inputTokens: number;
+  outputTokens: number;
+};
+
+/** Mirrors `contracts/ai-runs.ts` (IKN-131). */
+export type ServiceRunCount = { service: string; passed: number; failed: number; none: number };
+
+/** Mirrors `contracts/ai-runs.ts` (IKN-131). */
+export type RunPoint = { traceId: string; service: string; startUs: number; durationUs: number; checks: Checks };
+
+/** Mirrors `contracts/ai-runs.ts` (IKN-131): the charts over every filtered run. */
+export type AiRunCharts = {
+  runsPerDay: number[];
+  byService: ServiceRunCount[];
+  points: RunPoint[];
+  pointsCapped: boolean;
 };
 
 export type AiRunFacets = {
@@ -64,6 +82,7 @@ export type AiRunFacets = {
 };
 
 export type AiRunList = {
+  charts: AiRunCharts;
   runs: AiRunSummary[];
   total: number;
   kpis: AiRunKpis;

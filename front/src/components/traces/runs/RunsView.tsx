@@ -4,6 +4,7 @@ import { useRunFilters } from "@lib/aiRunsState";
 import { useSelectedService, useTimeRange } from "@lib/chassisState";
 import { useRunList } from "@lib/useAiRuns";
 import { LoadState } from "../shared/LoadState";
+import { RunCharts } from "./RunCharts";
 import { RunFilters } from "./RunFilters";
 import { RunKpis } from "./RunKpis";
 import { RunTable } from "./RunTable";
@@ -23,18 +24,24 @@ export const RunsView = () => {
 
   return (
     <div
-      className="flex h-full min-h-0 flex-col gap-2.75 overflow-y-auto bg-work-ground px-3 py-2.75"
+      className="ik-scroll flex h-full min-h-0 flex-col gap-4 overflow-y-auto bg-ink-950 p-4"
       data-testid="runs-view"
     >
-      <section className="flex flex-none flex-col gap-3 rounded-card border border-work-border bg-work-surface px-3.5 py-3">
-        <RunFilters
-          list={list.data}
-          range={range}
-          filters={filters}
-          onChange={(next) => void setState({ ...next, page: 0 })}
-        />
-        {list.data !== null && <RunKpis kpis={list.data.kpis} />}
-      </section>
+      <RunFilters
+        list={list.data}
+        range={range}
+        filters={filters}
+        onChange={(next) => void setState({ ...next, page: 0 })}
+      />
+      {list.data !== null && (
+        <>
+          <RunKpis
+            kpis={list.data.kpis}
+            runsPerDay={list.data.charts.runsPerDay}
+          />
+          <RunCharts charts={list.data.charts} />
+        </>
+      )}
 
       {list.data !== null ? (
         <RunTable
@@ -44,7 +51,7 @@ export const RunsView = () => {
           onPage={(page) => void setState({ page })}
         />
       ) : (
-        <section className="rounded-card border border-work-border bg-work-surface">
+        <section className="rounded-xl border border-ink-800 bg-ink-900">
           <LoadState polled={list} />
         </section>
       )}

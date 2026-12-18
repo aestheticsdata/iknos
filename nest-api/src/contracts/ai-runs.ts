@@ -85,7 +85,28 @@ export type AiRunKpis = {
   rejected: Rate;
   /** Completed runs only; `null` with none. */
   durationP95Us: number | null;
+  /** Completed runs only, like the p95 (IKN-131). */
+  durationP50Us: number | null;
+  durationMaxUs: number | null;
   tokens: number;
+  inputTokens: number;
+  outputTokens: number;
+};
+
+/** One service's runs by check result, for the "runs by service" bars (IKN-131). */
+export type ServiceRunCount = { service: string; passed: number; failed: number; none: number };
+
+/** One dot of the duration scatter (IKN-131): a completed run, coloured by its checks. */
+export type RunPoint = { traceId: string; service: string; startUs: number; durationUs: number; checks: Checks };
+
+/** The run list's charts over every filtered run, not the page (IKN-131). */
+export type AiRunCharts = {
+  /** Runs per UTC day across the window, oldest first. */
+  runsPerDay: number[];
+  byService: ServiceRunCount[];
+  /** The newest completed runs, at most `RUN_POINTS_CAP`; `pointsCapped` says when more were left out. */
+  points: RunPoint[];
+  pointsCapped: boolean;
 };
 
 /** What the filter selects can offer: the values seen in the window. */
@@ -97,6 +118,7 @@ export type AiRunFacets = {
 
 /** `GET /api/traces` — newest first, one page. */
 export type AiRunList = {
+  charts: AiRunCharts;
   runs: AiRunSummary[];
   /** Runs the filters kept, before paging. */
   total: number;
