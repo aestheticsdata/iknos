@@ -8,6 +8,7 @@ import type {
   OperationQueryInput,
   SeenQuery,
   SeenQueryInput,
+  SiteRow,
 } from "./interfaces/itinera-types";
 
 /** A panel reads one hour. A day is room to spare, and the bound keeps one call from scanning the retention. */
@@ -136,3 +137,20 @@ export const traceHref = (traceId: string | null): string | null =>
 /** The console's log view on the route over the last hour. The route filter understands `:name`. */
 export const openHref = (service: string, route: string): string =>
   `/logs?${new URLSearchParams({ service, route, range: "1h" })}`;
+
+/** A domain as nginx's `$host` has it: lower case, no port, no trailing dot. */
+const normaliseHost = (host: string) => host.trim().toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
+
+/**
+ * The site that serves a domain: the row whose `hosts` lists it (the shared access log's rule), else
+ * the row whose own log is `<first label>.access.log` (`/var/log/nginx/iknos.access.log` for
+ * `iknos.1991computer.com`). `null` when no row claims it.
+ */
+export function siteForHost(rows: SiteRow[], host: string): string | null {
+  const domain = normaliseHost(host);
+  const listed = rows.find((row) => (row.hosts ?? "").toLowerCase().split(/\s+/).includes(domain));
+  if (listed) return listed.name;
+  const label = domain.split(".")[0] ?? "";
+  const own = rows.find((row) => row.logGlob !== null && row.logGlob.split("/").at(-1) === `${label}.access.log`);
+  return own?.name ?? null;
+}

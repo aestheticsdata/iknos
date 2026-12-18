@@ -6,6 +6,7 @@ import {
   fillBuckets,
   logHref,
   openHref,
+  siteForHost,
   toOperationQuery,
   toSeenQuery,
   traceHref,
@@ -102,5 +103,26 @@ describe("hrefs", () => {
     expect(traceHref(null)).toBeNull();
     expect(traceHref("abc")).toBe("/logs?range=24h&trace=abc");
     expect(openHref("iknos", "/api/logs/:id")).toBe("/logs?service=iknos&route=%2Fapi%2Flogs%2F%3Aid&range=1h");
+  });
+});
+
+describe("siteForHost", () => {
+  const rows = [
+    { name: "iknos-front", logGlob: "/var/log/nginx/iknos.access.log", hosts: null },
+    { name: "pfa-front", logGlob: null, hosts: "pfa.1991computer.com www.pfa.1991computer.com" },
+    { name: "zeus-api", logGlob: null, hosts: null },
+  ];
+
+  it("finds the site whose hosts list the domain, whatever its case or port", () => {
+    expect(siteForHost(rows, "PFA.1991computer.com:443")).toBe("pfa-front");
+    expect(siteForHost(rows, "www.pfa.1991computer.com")).toBe("pfa-front");
+  });
+
+  it("falls back on the site whose own log is named after the domain's first label", () => {
+    expect(siteForHost(rows, "iknos.1991computer.com")).toBe("iknos-front");
+  });
+
+  it("answers null when no site claims the domain", () => {
+    expect(siteForHost(rows, "zeus.1991computer.com")).toBeNull();
   });
 });
