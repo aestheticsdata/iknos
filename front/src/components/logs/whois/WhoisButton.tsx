@@ -1,7 +1,7 @@
 "use client";
 
-import { SURFACE_TEXT_DIM } from "@components/ui/surface";
-import { Tooltip } from "@components/ui/Tooltip";
+import { SURFACE_TEXT_DIM } from "@components/legacyUi/surface";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { cn } from "@lib/utils";
 import { LOGS_TEXT } from "@text/logs";
 

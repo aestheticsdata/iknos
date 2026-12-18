@@ -2,13 +2,13 @@
 
 import { BucketBars } from "@components/charts/BucketBars";
 import { sparkTip } from "@components/issues/sparkTip";
-import { Badge } from "@components/ui/Badge";
-import { Button } from "@components/ui/Button";
-import { Modal } from "@components/ui/Modal";
-import { MODAL_SIZE } from "@components/ui/modalSize";
-import { Pending } from "@components/ui/Pending";
-import { TONE_TEXT } from "@components/ui/surface";
-import { Tooltip } from "@components/ui/Tooltip";
+import { Badge } from "@components/legacyUi/Badge";
+import { Button } from "@components/legacyUi/Button";
+import { Modal } from "@components/legacyUi/Modal";
+import { MODAL_SIZE } from "@components/legacyUi/modalSize";
+import { Pending } from "@components/legacyUi/Pending";
+import { TONE_TEXT } from "@components/legacyUi/surface";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { CHART_SURFACE } from "@lib/charts/chartSurface";
 import { METRIC } from "@lib/charts/metricTokens";
 import { useTimeRange } from "@lib/chassisState";

@@ -1,6 +1,6 @@
 "use client";
 
-import { SURFACE_SCROLL } from "@components/ui/surface";
+import { SURFACE_SCROLL } from "@components/legacyUi/surface";
 import { useTrafficOverview } from "@lib/useTraffic";
 import { cn } from "@lib/utils";
 import { TRAFFIC_TEXT } from "@text/traffic";

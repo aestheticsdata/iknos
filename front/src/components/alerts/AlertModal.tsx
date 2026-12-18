@@ -1,9 +1,9 @@
 "use client";
 
-import { Button } from "@components/ui/Button";
-import { Modal } from "@components/ui/Modal";
-import { Pending } from "@components/ui/Pending";
-import { TONE_TEXT } from "@components/ui/surface";
+import { Button } from "@components/legacyUi/Button";
+import { Modal } from "@components/legacyUi/Modal";
+import { Pending } from "@components/legacyUi/Pending";
+import { TONE_TEXT } from "@components/legacyUi/surface";
 import { formatDuration, formatValue, openFor, SEVERITY_TONE } from "@lib/alertFormat";
 import { useTimeRange } from "@lib/chassisState";
 import { logsHref } from "@lib/logsHref";

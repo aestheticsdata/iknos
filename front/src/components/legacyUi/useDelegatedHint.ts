@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import type { CursorHover } from "@components/ui/useCursorHover";
+import type { CursorHover } from "@components/legacyUi/useCursorHover";
 import type { RefObject } from "react";
 
 /**

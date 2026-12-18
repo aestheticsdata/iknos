@@ -1,6 +1,6 @@
 "use client";
 
-import { Modal } from "@components/ui/Modal";
+import { Modal } from "@components/legacyUi/Modal";
 import { readApiError } from "@lib/api";
 import { deleteTestSet, removeRunFromSet, useTestSet } from "@lib/useTestSets";
 import { TRACES_TEXT } from "@text/traces";

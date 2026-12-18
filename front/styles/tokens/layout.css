@@ -69,3 +69,20 @@
   --container-rail: 17.625rem; /* 282px */
   --container-rail-collapsed: 3.25rem; /* 52px */
 }
+
+/**
+ * Theme D shell (IKN-127, handoff README §4 and §8). The sidebar collapses to an icon bar; the
+ * detail panel replaces the modals and widens on large screens; prose (a trace README, a stack)
+ * keeps a reading measure instead of stretching across a 27" display.
+ */
+@theme {
+  --spacing-sidebar: 16.5rem; /* 264px */
+  --spacing-topbar: 3.75rem; /* 60px */
+  --spacing-statusbar: 1.75rem; /* 28px */
+  --container-panel-narrow: 20rem; /* 320px */
+  --container-panel: 23.75rem; /* 380px */
+  --container-panel-wide: 27.5rem; /* 440px */
+  --container-table-min: 35rem; /* 560px: a table never narrower, beside an open panel */
+  --container-card-min: 18.125rem; /* 290px: card grids auto-fill from this */
+  --container-reading: 80ch;
+}

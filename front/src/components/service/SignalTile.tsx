@@ -1,11 +1,11 @@
 "use client";
 
-import { Spinner } from "@components/ui/Spinner";
-import { Tooltip } from "@components/ui/Tooltip";
+import { Spinner } from "@components/legacyUi/Spinner";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { cn } from "@lib/utils";
 import Link from "next/link";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 import type { ReactNode } from "react";
 
 /**

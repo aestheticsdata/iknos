@@ -1,6 +1,6 @@
 import { ABSENT } from "@lib/serviceFormat";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 import type { IssueRow } from "@lib/issueTypes";
 
 /**

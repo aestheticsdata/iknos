@@ -1,6 +1,6 @@
 "use client";
 
-import { SURFACE_TEXT, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED, TONE_FILL, TONE_TEXT } from "@components/ui/surface";
+import { SURFACE_TEXT, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED, TONE_FILL, TONE_TEXT } from "@components/legacyUi/surface";
 import { formatDuration, formatValue, openFor, SEVERITY_TONE } from "@lib/alertFormat";
 import { cn } from "@lib/utils";
 import { ALERTS_TEXT } from "@text/alerts";

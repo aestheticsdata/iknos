@@ -1,6 +1,6 @@
 import { formatBytes } from "@lib/format";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 import type { PoolGauge } from "@lib/serviceTypes";
 
 /**

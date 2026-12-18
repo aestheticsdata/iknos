@@ -1,4 +1,4 @@
-import { Badge } from "@components/ui/Badge";
+import { Badge } from "@components/legacyUi/Badge";
 import { CHECKS_TONE, REVIEW_TONE, TELEMETRY_TONE } from "@lib/aiRunFormat";
 import { CHECKS } from "@lib/interfaces/aiRunTypes";
 import { TRACES_TEXT } from "@text/traces";

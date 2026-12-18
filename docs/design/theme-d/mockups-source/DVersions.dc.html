@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iknos · AI versions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0D12}
+a{color:#22D3EE}a:hover{color:#67E8F9}
+*{scrollbar-width:thin;scrollbar-color:#1E293B transparent}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:#1E293B;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.t th{text-align:left;white-space:nowrap;font-family:'Inter',sans-serif;font-weight:500;color:#94A3B8;font-size:11px;padding:9px 14px;border-bottom:1px solid #1B222D;background:#10141B}
+.t td{padding:9px 14px;color:#CBD5E1;white-space:nowrap;border-bottom:1px solid #141A23}
+.t tbody tr:last-child td{border-bottom:0}
+@keyframes sh{from{background-position:-400px 0}to{background-position:400px 0}}
+@media (prefers-reduced-motion: reduce){.sk{animation:none!important}}
+</style>
+</helmet>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
+<linearGradient id="gCyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22D3EE" stop-opacity=".2"></stop><stop offset="1" stop-color="#22D3EE" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6" stop-opacity=".18"></stop><stop offset="1" stop-color="#3B82F6" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gPink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DB2777" stop-opacity=".18"></stop><stop offset="1" stop-color="#DB2777" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EF4444" stop-opacity=".18"></stop><stop offset="1" stop-color="#EF4444" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59E0B" stop-opacity=".18"></stop><stop offset="1" stop-color="#F59E0B" stop-opacity="0"></stop></linearGradient>
+</defs></svg>
+<div style="min-height: 1080px; background: #0A0D12; color: #E2E8F0; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <dc-import name="DSidebar" active="versions" service="" hint-size="264px,1080px"></dc-import>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="DTopbar" scope="AI observability" page="AI versions" hint-size="100%,60px"></dc-import>
+    <main style="padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+        <div><h1 style="margin: 0; font-family: 'Sora'; font-size: 26px; font-weight: 600">AI versions</h1><p style="margin: 4px 0 0; font-size: 12.5px; color: #94A3B8">prompt × model grid · checks pass rate</p></div>
+        <div style="flex: 1"></div><div role="tablist" style="display: flex; padding: 3px; border-radius: 6px; background: #10141B; border: 1px solid #1B222D; font-size: 12.5px"><button role="tab" aria-selected="true" style="background: #1E293B; border: 0; color: #E2E8F0; padding: 6px 12px; border-radius: 6px; font: inherit">Pass rate</button><button role="tab" style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">p95 duration</button><button role="tab" style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">Tokens / run</button><button role="tab" style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">Runs</button></div><button style="padding: 7px 12px; border-radius: 6px; border: 1px solid #1B222D; background: #10141B; color: #CBD5E1; font: inherit; font-size: 12.5px">Service: all ▾</button>
+      </div>
+      <section style="border-radius: 10px; background: #10141B; border: 1px solid #1B222D; padding: 18px 20px; overflow-x: auto">
+        <div style="display: grid; grid-template-columns: 190px repeat(4, minmax(150px, 1fr)); gap: 6px; min-width: 820px">
+          <span></span>
+          <sc-for list="{{ models }}" as="m" hint-placeholder-count="4"><div style="padding: 0 4px 6px"><div style="font-family: 'JetBrains Mono'; font-size: 11.5px; color: #E2E8F0">{{ m.n }}</div><div style="font-size: 11px; color: #94A3B8">{{ m.q }}</div></div></sc-for>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+            <div style="display: flex; flex-direction: column; justify-content: center; padding-right: 8px"><span style="font-family: 'JetBrains Mono'; font-size: 12px; color: #E2E8F0">{{ r.p }}</span><span style="font-size: 11px; color: #94A3B8">{{ r.s }}</span></div>
+            <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="4">
+              <div style="min-height: 54px; border-radius: 6px; padding: 8px 10px; background: {{ c.bg }}; border: 1px solid {{ c.bd }}; display: flex; flex-direction: column; justify-content: center">
+                <span style="font-family: 'Sora'; font-size: 16px; font-weight: 600; color: {{ c.fg }}">{{ c.v }}</span>
+                <span style="font-family: 'JetBrains Mono'; font-size: 10.5px; color: {{ c.sc }}">{{ c.sub }}</span>
+              </div>
+            </sc-for>
+          </sc-for>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 11px; color: #94A3B8">
+          <span>0%</span><div style="width: 180px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgba(34,211,238,.06), rgba(34,211,238,.55))"></div><span>100%</span>
+          <span style="margin-left: 16px; display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 3px; border: 1px dashed #1E293B"></span>not run</span>
+        </div>
+      </section>
+      <section style="display: flex; flex-wrap: wrap; gap: 14px">
+        <div style="flex: 999 1 560px; min-width: 0; padding: 16px 18px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Version history</h2><span style="display: flex; gap: 12px; font-size: 11.5px; color: #94A3B8"><span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0891B2"></span>prompt</span><span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3B82F6"></span>model</span></span></div>
+          <div style="position: relative; margin-top: 18px; height: 70px">
+            <div style="position: absolute; left: 0; right: 0; top: 30px; border-top: 1px solid #1E293B"></div>
+            <sc-for list="{{ events }}" as="e" hint-placeholder-count="6">
+              <div style="position: absolute; left: {{ e.l }}; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px">
+                <span style="font-family: 'JetBrains Mono'; font-size: 10.5px; color: #CBD5E1; white-space: nowrap">{{ e.n }}</span>
+                <span style="width: 10px; height: 10px; border-radius: 50%; background: {{ e.c }}; box-shadow: 0 0 0 3px #10141B"></span>
+                <span style="font-family: 'JetBrains Mono'; font-size: 10px; color: #94A3B8">{{ e.d }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="flex: 1 1 300px; padding: 16px 18px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Selected cell</h2></div>
+          <div style="font-family: 'JetBrains Mono'; font-size: 12.5px">extractA@v7 × Qwen2.5-Coder-1.5B</div>
+          <div style="font-size: 12px; color: #94A3B8">8 runs · 2 passed · 6 failed · p95 41 s</div>
+          <a href="#" style="font-size: 12.5px">Open these runs →</a>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const smooth = (pts) => { let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1); for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, t = 0.16; const c = [p1[0] + (p2[0] - p0[0]) * t, p1[1] + (p2[1] - p0[1]) * t, p2[0] - (p3[0] - p1[0]) * t, p2[1] - (p3[1] - p1[1]) * t, p2[0], p2[1]]; d += ' C' + c.map((v) => v.toFixed(1)).join(' '); } return d; };
+    const rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const shape = (vals, w, h, max) => { const n = vals.length; const pts = vals.map((v, i) => [(i / (n - 1)) * w, h - (v / max) * h * 0.92]); const line = smooth(pts); return { line, fill: line + ' L' + w + ' ' + h + ' L0 ' + h + ' Z' }; };
+    const series = (seed, base, amp, n) => { const r = rng(seed * 7919 + 11); const out = []; let lvl = 0.5; for (let i = 0; i < n; i++) { const hour = (i % 12) / 12; const day = 0.3 + 0.7 * Math.max(0, Math.sin(hour * Math.PI)); lvl = Math.min(1, Math.max(0.15, lvl + (r() - 0.5) * 0.35)); let x = base + amp * day * lvl * (0.6 + r() * 0.7); if (r() > 0.94) x += amp * (0.5 + r() * 0.8); out.push(x); } return out; };
+    const models = [{ n: 'Qwen2.5-Coder-1.5B', q: 'q4f16_1 · WebLLM' }, { n: 'Qwen2.5-Coder-3B', q: 'q4f16_1 · WebLLM' }, { n: 'Llama-3.2-1B', q: 'q4f32_1 · WebLLM' }, { n: 'Phi-3.5-mini', q: 'q4f16_1 · WebLLM' }];
+    const grid = [
+      ['diagnoser@v1', 'hodos-front', [[100, 5, '6.5 s'], [null], [80, 5, '4.1 s'], [null]]],
+      ['planner@v1', 'hodos-front', [[100, 5, '4.8 s'], [null], [null], [null]]],
+      ['guard@v1', 'hodos-front', [[null, 4, '845 ms', 'no checks'], [null], [null], [null]]],
+      ['readA@v1 · readB@v1', 'groma-front', [[0, 3, '55 min'], [50, 2, '9.2 s'], [null], [null]]],
+      ['extractA@v7', 'auscult-front', [[25, 8, '41 s'], [60, 5, '52 s'], [null], [40, 5, '38 s']]],
+      ['planner@v2 · coder@v3', 'opifex-front', [[67, 3, '5.8 s'], [null], [null], [null]]],
+      ['writer@v1', 'opifex-front', [[100, 1, '3.2 s'], [null], [null], [null]]],
+      ['vidar@v2', 'vidar-front', [[50, 2, '12 s'], [100, 1, '15 s'], [null], [null]]]
+    ];
+    const rows = grid.map(([p, s, cells]) => ({ p, s, cells: cells.map(([v, n, d, label]) => {
+      if (v === undefined || (v === null && !n)) return { v: '—', sub: 'not run', bg: 'transparent', bd: '#1E293B', fg: '#64748B', sc: '#94A3B8' };
+      if (v === null) return { v: label, sub: n + ' runs · ' + d, bg: '#141A23', bd: '#1B222D', fg: '#94A3B8', sc: '#94A3B8' };
+      const a = (0.06 + v / 100 * 0.5).toFixed(2);
+      return { v: v + '%', sub: n + ' runs · ' + d, bg: 'rgba(34,211,238,' + a + ')', bd: 'rgba(34,211,238,' + (a * 0.8).toFixed(2) + ')', fg: v >= 60 ? '#ECFEFF' : '#E2E8F0', sc: v >= 50 ? '#CFFAFE' : '#94A3B8' };
+    }) }));
+    const ev = [['extractA@v7', '12-09', '#0891B2', 4], ['diagnoser@v1', '12-12', '#0891B2', 22], ['Qwen2.5-3B', '12-13', '#3B82F6', 38], ['readA/B@v1', '12-15', '#0891B2', 62], ['planner@v2', '12-16', '#0891B2', 78], ['vidar@v2', '12-17', '#0891B2', 94]];
+    const events = ev.map(([n, d, c, l]) => ({ n, d, c, l: l + '%' }));
+    return { models, rows, events };
+  }
+}
+</script>
+</body>
+</html>

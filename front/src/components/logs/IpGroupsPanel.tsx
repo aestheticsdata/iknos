@@ -1,11 +1,17 @@
 "use client";
 
+import { Button } from "@components/legacyUi/Button";
+import { Pending } from "@components/legacyUi/Pending";
+import {
+  SURFACE_BORDER,
+  SURFACE_TEXT,
+  SURFACE_TEXT_DIM,
+  SURFACE_TEXT_MUTED,
+  TONE_TEXT,
+} from "@components/legacyUi/surface";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { WhoisAnswer } from "@components/logs/whois/WhoisAnswer";
 import { WhoisButton } from "@components/logs/whois/WhoisButton";
-import { Button } from "@components/ui/Button";
-import { Pending } from "@components/ui/Pending";
-import { SURFACE_BORDER, SURFACE_TEXT, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED, TONE_TEXT } from "@components/ui/surface";
-import { Tooltip } from "@components/ui/Tooltip";
 import { useWhois } from "@lib/useWhois";
 import { cn } from "@lib/utils";
 import { fullInstant, timeOfDay } from "@lib/zone";

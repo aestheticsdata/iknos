@@ -1,11 +1,11 @@
 "use client";
 
-import { Button } from "@components/ui/Button";
-import { Dot } from "@components/ui/Dot";
-import { Modal } from "@components/ui/Modal";
-import { Pending } from "@components/ui/Pending";
-import { SURFACE_TEXT, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED, TONE_FILL, TONE_TEXT } from "@components/ui/surface";
-import { Tooltip, TooltipBlock } from "@components/ui/Tooltip";
+import { Button } from "@components/legacyUi/Button";
+import { Dot } from "@components/legacyUi/Dot";
+import { Modal } from "@components/legacyUi/Modal";
+import { Pending } from "@components/legacyUi/Pending";
+import { SURFACE_TEXT, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED, TONE_FILL, TONE_TEXT } from "@components/legacyUi/surface";
+import { Tooltip, TooltipBlock } from "@components/legacyUi/Tooltip";
 import { formatDuration } from "@lib/duration";
 import { severityOf } from "@lib/logTypes";
 import { cn } from "@lib/utils";
@@ -13,7 +13,7 @@ import { timeOfDay } from "@lib/zone";
 import { useZone } from "@lib/zoneState";
 import { LOGS_TEXT } from "@text/logs";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 import type { LogRow, Trace } from "@lib/logTypes";
 
 /**

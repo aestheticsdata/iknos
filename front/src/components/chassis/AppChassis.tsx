@@ -1,6 +1,6 @@
 import { AlertOverlay } from "@components/alerts/AlertOverlay";
 import { IssueOverlay } from "@components/issues/IssueOverlay";
-import { ToastProvider } from "@components/ui/Toast";
+import { ToastProvider } from "@components/legacyUi/Toast";
 import { AlertClaimsProvider } from "@lib/alertClaims";
 import { IssueClaimsProvider } from "@lib/issueClaims";
 import { readServices } from "@lib/services";

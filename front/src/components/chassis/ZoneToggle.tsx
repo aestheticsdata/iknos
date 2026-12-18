@@ -1,6 +1,6 @@
 "use client";
 
-import { Tooltip } from "@components/ui/Tooltip";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { cn } from "@lib/utils";
 import { useZone } from "@lib/zoneState";
 import { CHASSIS_TEXT } from "@text/chassis";

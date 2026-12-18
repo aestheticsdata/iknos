@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Iknos · Traffic</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0D12}
+a{color:#22D3EE}a:hover{color:#67E8F9}
+*{scrollbar-width:thin;scrollbar-color:#1E293B transparent}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:#1E293B;border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+</style>
+</helmet>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs>
+<linearGradient id="gCyan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22D3EE" stop-opacity=".2"></stop><stop offset="1" stop-color="#22D3EE" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6" stop-opacity=".18"></stop><stop offset="1" stop-color="#3B82F6" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EF4444" stop-opacity=".18"></stop><stop offset="1" stop-color="#EF4444" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="gAmber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59E0B" stop-opacity=".18"></stop><stop offset="1" stop-color="#F59E0B" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="lCyan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0891B2" stop-opacity=".55"></stop><stop offset="1" stop-color="#67E8F9"></stop></linearGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6EE7B7"></stop><stop offset="1" stop-color="#0891B2"></stop></linearGradient>
+</defs></svg>
+<div style="min-height: 1080px; background: #0A0D12; color: #E2E8F0; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-wrap: wrap">
+  <dc-import name="DSidebar" active="traffic" hint-size="264px,1080px"></dc-import>
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <dc-import name="DTopbar" scope="all services" page="Traffic" hint-size="100%,60px"></dc-import>
+    <main style="padding: 24px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px">
+        <div>
+          <h1 style="margin: 0; font-family: 'Sora'; font-size: 28px; font-weight: 600; letter-spacing: -.01em">Traffic</h1>
+          <p style="margin: 4px 0 0; font-size: 12.5px; color: #94A3B8">18 public sites · last 7 days · bots filtered by UA and behaviour</p>
+        </div>
+        <div style="flex: 1"></div>
+        <div role="group" aria-label="Metric" style="display: flex; padding: 3px; border-radius: 6px; background: #10141B; border: 1px solid #1B222D; font-size: 12px">
+          <button style="background: #1E293B; border: 0; color: #E2E8F0; padding: 6px 12px; border-radius: 6px; font: inherit">Visitors</button>
+          <button style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">Page views</button>
+          <button style="background: transparent; border: 0; color: #94A3B8; padding: 6px 12px; font: inherit">Sources</button>
+        </div>
+      </div>
+
+      <section style="display: flex; flex-wrap: wrap; gap: 16px">
+        <div style="flex: 999 1 560px; min-width: 0; padding: 20px 22px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D">
+          <div style="display: flex; flex-wrap: wrap; gap: 36px">
+            <div><div style="font-size: 11.5px; color: #94A3B8">Visitors</div><div style="font-family: 'Sora'; font-size: 31.5px; font-weight: 600; margin-top: 2px">1 432 <span style="font-family: 'JetBrains Mono'; font-size: 11px; color: #34D399">▲ 12%</span></div></div>
+            <div><div style="font-size: 11.5px; color: #94A3B8">Page views</div><div style="font-family: 'Sora'; font-size: 31.5px; font-weight: 600; margin-top: 2px">3 210 <span style="font-family: 'JetBrains Mono'; font-size: 11px; color: #34D399">▲ 8%</span></div></div>
+            <div><div style="font-size: 11.5px; color: #94A3B8">Humans</div><div style="font-family: 'Sora'; font-size: 31.5px; font-weight: 600; margin-top: 2px">41% <span style="font-family: 'JetBrains Mono'; font-size: 11px; color: #94A3B8">of visitors</span></div></div>
+            <div style="flex: 1"></div>
+            <div style="display: flex; gap: 16px; align-self: flex-start; font-size: 11.5px; color: #94A3B8">
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 3px; border-radius: 2px; background: #22D3EE"></span>Visitors</span>
+              <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 3px; border-radius: 2px; background: #60A5FA"></span>Page views</span>
+            </div>
+          </div>
+          <div style="position: relative; height: 220px; margin-top: 18px">
+            <div style="position: absolute; inset: 0 0 22px 36px">
+              <div style="position: absolute; left: 0; right: 0; top: 0; border-top: 1px solid rgba(148,163,184,.07)"></div>
+              <div style="position: absolute; left: 0; right: 0; top: 33%; border-top: 1px solid rgba(148,163,184,.07)"></div>
+              <div style="position: absolute; left: 0; right: 0; top: 66%; border-top: 1px solid rgba(148,163,184,.07)"></div>
+              <div style="position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid #1E293B"></div>
+              <svg viewBox="0 0 1000 200" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%" role="img" aria-label="Visitors and page views per hour over 7 days">
+                                <path d="{{ pv.line }}" fill="none" stroke="#60A5FA" stroke-opacity=".85" stroke-width="1.25" vector-effect="non-scaling-stroke"></path>
+                <path d="{{ vis.fill }}" fill="url(#gCyan)"></path>
+                <path d="{{ vis.line }}" fill="none" stroke="#22D3EE" stroke-width="1.25" vector-effect="non-scaling-stroke"></path>
+                <path d="M690 0 V200" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></path>
+              </svg>
+              <span style="position: absolute; left: 69%; top: {{ mk }}; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #22D3EE; box-shadow: 0 0 0 2px #10141B"></span>
+              <div style="position: absolute; left: 69%; top: 18px; transform: translateX(12px); padding: 10px 12px; border-radius: 7px; background: #141A23; border: 1px solid #1E293B; box-shadow: 0 8px 24px #00000066; font-size: 11px; min-width: 150px">
+                <div style="font-family: 'JetBrains Mono'; color: #94A3B8; margin-bottom: 6px">Thu 17 Dec · 14:00</div>
+                <div style="display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 2px; background: #0891B2"></span><span style="flex: 1; color: #CBD5E1">Visitors</span><span style="font-family: 'JetBrains Mono'">38</span></div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px"><span style="width: 8px; height: 8px; border-radius: 2px; background: #3B82F6"></span><span style="flex: 1; color: #CBD5E1">Page views</span><span style="font-family: 'JetBrains Mono'">91</span></div>
+              </div>
+            </div>
+            <div style="position: absolute; left: 0; top: 0; bottom: 22px; width: 30px; display: flex; flex-direction: column; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 10px; color: #94A3B8; text-align: right"><span>120</span><span>80</span><span>40</span><span>0</span></div>
+            <div style="position: absolute; left: 36px; right: 0; bottom: 0; display: flex; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 10px; color: #94A3B8"><span>Fri 11</span><span>Sat 12</span><span>Sun 13</span><span>Mon 14</span><span>Tue 15</span><span>Wed 16</span><span>Thu 17</span><span>now</span></div>
+          </div>
+        </div>
+        <div style="flex: 1 1 300px; padding: 20px 22px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Top sources</h2><span style="font-family: 'JetBrains Mono'; font-size: 10.5px; color: #94A3B8">visitors</span></div>
+          <sc-for list="{{ sources }}" as="s" hint-placeholder-count="7">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; justify-content: space-between; font-size: 12px"><span style="color: #CBD5E1">{{ s.name }}</span><span style="font-family: 'JetBrains Mono'; color: #E2E8F0">{{ s.n }}</span></div>
+              <div style="height: 6px; border-radius: 3px; background: #1B222D"><div style="width: {{ s.w }}; height: 6px; border-radius: 3px; background: #0891B2"></div></div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px">
+        <sc-for list="{{ sites }}" as="s" hint-placeholder-count="9">
+          <a href="#" style="display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: 10px; background: #10141B; border: 1px solid #1B222D; color: #E2E8F0; text-decoration: none">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span style="width: 26px; height: 26px; border-radius: 5px; display: grid; place-items: center; background: #141A23; color: #94A3B8; font-family: 'Sora'; font-size: 11px; font-weight: 600">{{ s.letter }}</span>
+              <span style="flex: 1; font-size: 13px; font-weight: 500">{{ s.name }}</span>
+              <span style="font-family: 'JetBrains Mono'; font-size: 10.5px; color: {{ s.dc }}">{{ s.delta }}</span>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 18px">
+              <div><span style="font-family: 'Sora'; font-size: 24px; font-weight: 600">{{ s.v }}</span> <span style="font-size: 11px; color: #94A3B8">visitors</span></div>
+              <div><span style="font-family: 'Sora'; font-size: 16.5px; font-weight: 500; color: #CBD5E1">{{ s.pv }}</span> <span style="font-size: 11px; color: #94A3B8">views</span></div>
+            </div>
+            <svg viewBox="0 0 300 48" preserveAspectRatio="none" style="width: 100%; height: 48px" aria-hidden="true">
+              <path d="{{ s.fill }}" fill="url(#gCyan)"></path>
+              <path d="{{ s.line }}" fill="none" stroke="url(#lCyan)" stroke-width="1.25" vector-effect="non-scaling-stroke"></path>
+            </svg>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; gap: 2px; height: 6px">
+                <div style="width: {{ s.hw }}; background: #0891B2; border-radius: 3px 0 0 3px"></div>
+                <div style="flex: 1; background: #1E293B; border-radius: 0 3px 3px 0"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 11px; color: #94A3B8"><span><span style="color: #E2E8F0; font-family: 'JetBrains Mono'">{{ s.h }}</span> humans</span><span>top: <span style="color: #CBD5E1">{{ s.src }}</span></span></div>
+            </div>
+          </a>
+        </sc-for>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1280}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const smooth = (pts) => { let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1); for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, t = 0.16; const c = [p1[0] + (p2[0] - p0[0]) * t, p1[1] + (p2[1] - p0[1]) * t, p2[0] - (p3[0] - p1[0]) * t, p2[1] - (p3[1] - p1[1]) * t, p2[0], p2[1]]; d += ' C' + c.map((v) => v.toFixed(1)).join(' '); } return d; };
+    const shape = (vals, w, h, max) => {
+      const n = vals.length;
+      const pts = vals.map((v, i) => [(i / (n - 1)) * w, h - (v / max) * h * 0.92]);
+      const line = smooth(pts);
+      return { line, fill: line + ' L' + w + ' ' + h + ' L0 ' + h + ' Z' };
+    };
+    const rng = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const series = (seed, base, amp, n) => { const r = rng(seed * 7919 + 11); const out = []; let lvl = 0.5; for (let i = 0; i < n; i++) { const hour = (i % 12) / 12; const day = 0.3 + 0.7 * Math.max(0, Math.sin(hour * Math.PI)); lvl = Math.min(1, Math.max(0.15, lvl + (r() - 0.5) * 0.35)); let x = base + amp * day * lvl * (0.6 + r() * 0.7); if (r() > 0.94) x += amp * (0.5 + r() * 0.8); out.push(x); } return out; };
+    const v = series(3, 3, 34, 84); const pvv = v.map((x, i) => x * (2.1 + ((i * 7) % 5) / 6));
+    v[58] = 38; pvv[58] = 91; v[41] = 26; pvv[41] = 70;
+    const srcs = [['linksdirectory.net', 243], ['itinera.1991computer.com', 204], ['Direct or unknown', 520], ['tomos.1991computer.com', 110], ['Google', 109], ['LinkedIn', 64], ['1991computer.com', 58]];
+    srcs.sort((a, b) => b[1] - a[1]);
+    const sdef = [
+      ['landing-page', 243, 308, 8, 'linksdirectory.net', '+14%'], ['iknos-front', 204, 345, 32, 'itinera.1991computer.com', '+31%'],
+      ['affinis-front', 142, 615, 3, 'Direct', '−6%'], ['photophore-front', 110, 333, 59, 'tomos.1991computer.com', '+52%'],
+      ['fighter', 74, 92, 1, 'Google', '+3%'], ['shatter-api', 68, 214, 2, 'Direct', '−2%'],
+      ['loamkeep', 63, 198, 2, 'Direct', '0%'], ['itinera', 57, 80, 74, 'Direct', '+18%'], ['zeus-front', 47, 266, 97, 'Direct', '+9%']
+    ];
+    const sites = sdef.map(([name, vv, pv, h, src, delta], i) => {
+      const sh = shape(series(i + 2, 1, 10, 42), 300, 48, 13);
+      return { name, letter: name[0].toUpperCase(), v: vv, pv, h: h + '%', hw: h + '%', src, delta, dc: delta[0] === '−' ? '#F87171' : (delta === '0%' ? '#94A3B8' : '#34D399'), line: sh.line, fill: sh.fill };
+    });
+    return {
+      mk: (100 - (v[58] / 120) * 92).toFixed(1) + '%',
+      vis: shape(v, 1000, 200, 120), pv: shape(pvv, 1000, 200, 120),
+      sources: srcs.map(([name, n]) => ({ name, n, w: Math.round((n / 520) * 100) + '%' })),
+      sites
+    };
+  }
+}
+</script>
+</body>
+</html>

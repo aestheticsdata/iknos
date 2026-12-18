@@ -1,8 +1,8 @@
 "use client";
 
-import { Card } from "@components/ui/Card";
-import { Pending } from "@components/ui/Pending";
-import { SURFACE_SCROLL, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED } from "@components/ui/surface";
+import { Card } from "@components/legacyUi/Card";
+import { Pending } from "@components/legacyUi/Pending";
+import { SURFACE_SCROLL, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED } from "@components/legacyUi/surface";
 import { useOpenIssue } from "@lib/issueState";
 import { ROUTES } from "@lib/routes";
 import { useIssueCounts } from "@lib/useIssueCounts";

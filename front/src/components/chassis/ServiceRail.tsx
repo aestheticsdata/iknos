@@ -1,9 +1,9 @@
 "use client";
 
 import { BucketBars } from "@components/charts/BucketBars";
-import { Pending } from "@components/ui/Pending";
-import { TONE_FILL, TONE_TEXT } from "@components/ui/surface";
-import { Tooltip, TooltipBlock } from "@components/ui/Tooltip";
+import { Pending } from "@components/legacyUi/Pending";
+import { TONE_FILL, TONE_TEXT } from "@components/legacyUi/surface";
+import { Tooltip, TooltipBlock } from "@components/legacyUi/Tooltip";
 import { foldSum } from "@lib/charts/barGeometry";
 import { CHART_SURFACE } from "@lib/charts/chartSurface";
 import { METRIC } from "@lib/charts/metricTokens";
@@ -21,7 +21,7 @@ import { useState } from "react";
 import { IngestCard } from "./IngestCard";
 import { RailSearch } from "./RailSearch";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 import type { Service, ServiceHealth } from "@lib/services";
 
 /**

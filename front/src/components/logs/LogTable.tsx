@@ -1,9 +1,9 @@
 "use client";
 
-import { Badge } from "@components/ui/Badge";
-import { Button } from "@components/ui/Button";
-import { DelegatedTooltip } from "@components/ui/DelegatedTooltip";
-import { Pending } from "@components/ui/Pending";
+import { Badge } from "@components/legacyUi/Badge";
+import { Button } from "@components/legacyUi/Button";
+import { DelegatedTooltip } from "@components/legacyUi/DelegatedTooltip";
+import { Pending } from "@components/legacyUi/Pending";
 import {
   SURFACE_BG,
   SURFACE_BORDER,
@@ -13,7 +13,7 @@ import {
   SURFACE_TEXT_MUTED,
   TONE_FILL,
   TONE_TEXT,
-} from "@components/ui/surface";
+} from "@components/legacyUi/surface";
 import { durationSegments } from "@lib/duration";
 import { dayStarts } from "@lib/logDays";
 import { severityOf } from "@lib/logTypes";
@@ -23,7 +23,7 @@ import { useZone } from "@lib/zoneState";
 import { LOGS_TEXT } from "@text/logs";
 import { Fragment, memo, useEffect, useMemo, useRef } from "react";
 
-import type { Tone } from "@components/ui/surface";
+import type { Tone } from "@components/legacyUi/surface";
 import type { LogFeedItem, LogRow } from "@lib/logTypes";
 
 /**

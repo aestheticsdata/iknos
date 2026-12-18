@@ -1,6 +1,6 @@
 "use client";
 
-import { TONE_FILL } from "@components/ui/surface";
+import { TONE_FILL } from "@components/legacyUi/surface";
 import { SPAN_KIND } from "@lib/interfaces/spanKindTypes";
 import { EVALUATION_VERDICT } from "@lib/interfaces/traceSpanTypes";
 import { evaluationsOf, feedbackOf } from "@lib/spanEvents";

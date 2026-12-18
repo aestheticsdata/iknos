@@ -1,10 +1,10 @@
-import { Card } from "@components/ui/Card";
-import { DenseTable } from "@components/ui/DenseTable";
+import { Card } from "@components/legacyUi/Card";
+import { DenseTable } from "@components/legacyUi/DenseTable";
 import { formatCount } from "@lib/format";
 import { TRAFFIC_TEXT } from "@text/traffic";
 import { RouteLink } from "./RouteLink";
 
-import type { Column } from "@components/ui/DenseTable";
+import type { Column } from "@components/legacyUi/DenseTable";
 import type { SiteScope } from "../interfaces/trafficViewTypes";
 
 /** Top pages (views and visitors) or entry pages (visitors only) — the same table, two questions. */

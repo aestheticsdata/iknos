@@ -141,6 +141,86 @@ for (const theme of Object.keys(SHEETS)) {
   }
 }
 
+/**
+ * Theme D (IKN-127, `docs/design/theme-d/`). Its surfaces are the four `ink-*` tokens, read from
+ * `tokens/shadcn.css`; its inks are Tailwind's default palette, whose hexes are listed here because
+ * Tailwind v4 ships them as `oklch()` and this script measures hex. The values are the ones the
+ * handoff's README names.
+ *
+ * Chip backgrounds are translucent (`red-500/15`), so the ink is measured against the tint laid over
+ * the card it sits on (`ink-900`), which is what the eye actually gets.
+ */
+const shadcnCss = read("shadcn.css");
+const ink = (step) => {
+  const match = shadcnCss.match(new RegExp(`--color-ink-${step}:\\s*(#[0-9a-fA-F]{6})`));
+  if (!match) throw new Error(`token not found: --color-ink-${step}`);
+  return match[1];
+};
+
+const TW = {
+  "slate-200": "#e2e8f0",
+  "slate-300": "#cbd5e1",
+  "slate-400": "#94a3b8",
+  "slate-500": "#64748b",
+  "cyan-400": "#22d3ee",
+  "cyan-950": "#083344",
+  "emerald-300": "#6ee7b7",
+  "emerald-950": "#022c22",
+  "amber-300": "#fcd34d",
+  "amber-500": "#f59e0b",
+  "red-400": "#f87171",
+  "red-500": "#ef4444",
+};
+
+/** `top` at `alpha` laid over `ground`, as the browser composites it. */
+const over = (top, alpha, ground) => {
+  const channels = (hex) => [0, 2, 4].map((i) => Number.parseInt(hex.slice(1 + i, 3 + i), 16));
+  const [a, b] = [channels(top), channels(ground)];
+  return `#${a
+    .map((c, i) =>
+      Math.round(c * alpha + b[i] * (1 - alpha))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+};
+
+const SURFACES = { "ink-950": ink(950), "ink-900": ink(900), "ink-850": ink(850) };
+const THEME_D = [
+  ...["slate-200", "slate-300", "slate-400"].flatMap((fg) => Object.keys(SURFACES).map((bg) => [fg, bg])),
+  ["cyan-400", "ink-950"],
+  ["cyan-400", "ink-900"],
+  ["red-400", "ink-900"],
+  ["amber-300", "ink-900"],
+  ["emerald-300", "ink-900"],
+];
+const THEME_D_CHIPS = [
+  ["cyan-400 on cyan-950 (active nav, LIVE)", TW["cyan-400"], TW["cyan-950"]],
+  ["cyan-950 on cyan-400 (primary button)", TW["cyan-950"], TW["cyan-400"]],
+  ["emerald-300 on emerald-950", TW["emerald-300"], TW["emerald-950"]],
+  ["amber-300 on amber-500/15", TW["amber-300"], over(TW["amber-500"], 0.15, SURFACES["ink-900"])],
+  ["red-400 on red-500/15", TW["red-400"], over(TW["red-500"], 0.15, SURFACES["ink-900"])],
+];
+
+console.log(`\n══ theme D ══\n\ntext on surfaces (need ${AA_TEXT}:1)`);
+for (const [fg, bg] of THEME_D) {
+  const measured = ratio(TW[fg], SURFACES[bg]);
+  const ok = measured >= AA_TEXT;
+  if (!ok) failed++;
+  console.log(`  ${`${fg} on ${bg}`.padEnd(34)} ${measured.toFixed(2)}  ${ok ? "ok" : "FAIL"}`);
+}
+console.log(`\nchips and buttons (need ${AA_TEXT}:1)`);
+for (const [name, fg, bg] of THEME_D_CHIPS) {
+  const measured = ratio(fg, bg);
+  const ok = measured >= AA_TEXT;
+  if (!ok) failed++;
+  console.log(`  ${name.padEnd(42)} ${measured.toFixed(2)}  ${ok ? "ok" : "FAIL"}`);
+}
+// The missing-value dash is a mark, not text to read — reported only.
+console.log(
+  `\n  slate-500 dash on ink-900 (reported)        ${ratio(TW["slate-500"], SURFACES["ink-900"]).toFixed(2)}`,
+);
+
 if (failed > 0) {
   console.error(`\n${failed} pairing(s) below ${AA_TEXT}:1.`);
   process.exit(1);

@@ -1,6 +1,6 @@
 "use client";
 
-import { Tooltip } from "@components/ui/Tooltip";
+import { Tooltip } from "@components/legacyUi/Tooltip";
 import { useSelectedService, useTimeRange } from "@lib/chassisState";
 import { useChromeMode } from "@lib/commandState";
 import { formatDuration } from "@lib/duration";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge } from "@components/ui/Badge";
+import { Badge } from "@components/legacyUi/Badge";
 import { SPAN_KIND } from "@lib/interfaces/spanKindTypes";
 import { CONTENT_STATE } from "@lib/interfaces/traceSpanTypes";
 import { contentOf, hasContent, messagesOf } from "@lib/runInsights";

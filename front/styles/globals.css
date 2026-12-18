@@ -1,8 +1,10 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /* Design tokens — by type, the split PFA settled on. Values are Iknos's own. */
 @import "./tokens/colors.css";
 @import "./tokens/charts.css";
+@import "./tokens/shadcn.css";
 @import "./tokens/light.css";
 @import "./tokens/typography.css";
 @import "./tokens/radius.css";

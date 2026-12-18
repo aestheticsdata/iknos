@@ -1,12 +1,12 @@
 "use client";
 
-import { Select } from "@components/ui/Select";
+import { Select } from "@components/legacyUi/Select";
 import { shortModel } from "@lib/aiRunFormat";
 import { useSelectedService } from "@lib/chassisState";
 import { CHECKS, REVIEW } from "@lib/interfaces/aiRunTypes";
 import { TRACES_TEXT } from "@text/traces";
 
-import type { Option } from "@components/ui/Select";
+import type { Option } from "@components/legacyUi/Select";
 import type { AiRunList, Checks, Review, RunFilterState } from "@lib/interfaces/aiRunTypes";
 import type { RangeKey } from "@lib/timeRange";
 

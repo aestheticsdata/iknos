@@ -1,6 +1,6 @@
 "use client";
 
-import { Select } from "@components/ui/Select";
+import { Select } from "@components/legacyUi/Select";
 import { useVersionView } from "@lib/aiRunsState";
 import { useSelectedService, useTimeRange } from "@lib/chassisState";
 import { useVersions } from "@lib/useAiRuns";

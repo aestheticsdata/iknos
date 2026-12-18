@@ -1,7 +1,7 @@
 "use client";
 
-import { Tooltip } from "@components/ui/Tooltip";
-import { useDelegatedHint } from "@components/ui/useDelegatedHint";
+import { Tooltip } from "@components/legacyUi/Tooltip";
+import { useDelegatedHint } from "@components/legacyUi/useDelegatedHint";
 
 import type { RefObject } from "react";
 

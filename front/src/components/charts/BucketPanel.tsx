@@ -1,7 +1,7 @@
 "use client";
 
-import { Card } from "@components/ui/Card";
-import { TOOLTIP_SKIN, Tooltip } from "@components/ui/Tooltip";
+import { Card } from "@components/legacyUi/Card";
+import { TOOLTIP_SKIN, Tooltip } from "@components/legacyUi/Tooltip";
 import { meanOf, peakOf } from "@lib/charts/barGeometry";
 import { formatChartValue, peakAvgLabel } from "@lib/charts/chartFormat";
 import { METRIC_INK } from "@lib/charts/metricTokens";

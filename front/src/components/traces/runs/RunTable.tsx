@@ -1,6 +1,6 @@
 "use client";
 
-import { DenseTable } from "@components/ui/DenseTable";
+import { DenseTable } from "@components/legacyUi/DenseTable";
 import { runName, shortModel } from "@lib/aiRunFormat";
 import { formatCount } from "@lib/format";
 import { RUN_STATE } from "@lib/interfaces/aiRunTypes";
@@ -14,7 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChecksBadge, ReviewBadge, TelemetryBadge } from "../badges/RunBadges";
 
-import type { Column } from "@components/ui/DenseTable";
+import type { Column } from "@components/legacyUi/DenseTable";
 import type { AiRunList, AiRunSummary } from "@lib/interfaces/aiRunTypes";
 
 /**

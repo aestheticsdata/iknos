@@ -1,4 +1,4 @@
-import { Pending } from "@components/ui/Pending";
+import { Pending } from "@components/legacyUi/Pending";
 import { TRAFFIC_TEXT } from "@text/traffic";
 
 /** Reading, or the error with a retry — the two states before a traffic payload exists. */

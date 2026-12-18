@@ -1,0 +1,98 @@
+/**
+ * Theme D — "Signal × Instrument" (IKN-127, handoff in `docs/design/theme-d/`). Dark only.
+ *
+ * Everything uses Tailwind's default palette (slate, cyan, emerald, amber, red, blue, pink, lime).
+ * The only custom colours are the four `ink-*` surfaces, which carry the blue-black identity and
+ * have no close Tailwind equivalent (`gray-900` is bluer and lighter).
+ *
+ * The shadcn/ui variables below are what `components/ui/` reads. They sit next to the old
+ * `chassis-*` / `work-*` ramps until every screen has moved (IKN-138 deletes those). The names do
+ * not collide: no legacy class is spelled `bg-card`, `text-muted-foreground` or `border-border`.
+ *
+ * `shadcn.css` because `components.json` points the shadcn CLI at it.
+ */
+/* shadcn's `dark:` tweaks apply under `<html class="dark">`, which theme D always sets. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-ink-950: #0a0d12; /* app background, sidebar, side panels */
+  --color-ink-900: #10141b; /* cards, inputs, chart surface */
+  --color-ink-850: #141a23; /* hovered / selected rows, chips, tooltips */
+  --color-ink-800: #1b222d; /* borders, dividers */
+}
+
+:root {
+  --radius: 0.375rem; /* 6px: buttons and inputs `rounded-lg`, cards and panels `rounded-xl` 10px */
+
+  --background: #0a0d12; /* ink-950 */
+  --foreground: #e2e8f0; /* slate-200 */
+  --card: #10141b; /* ink-900 */
+  --card-foreground: #e2e8f0;
+  --popover: #141a23; /* ink-850 */
+  --popover-foreground: #e2e8f0;
+  --primary: #22d3ee; /* cyan-400 */
+  --primary-foreground: #083344; /* cyan-950 */
+  --secondary: #1e293b; /* slate-800 */
+  --secondary-foreground: #e2e8f0;
+  --muted: #141a23; /* ink-850 */
+  --muted-foreground: #94a3b8; /* slate-400 — never darker for text */
+  --accent: #1e293b; /* slate-800: hover, selected segment */
+  --accent-foreground: #e2e8f0;
+  --destructive: #ef4444; /* red-500 */
+  --border: #1b222d; /* ink-800 */
+  --input: #1b222d;
+  --ring: #22d3ee;
+
+  /* Categorical series, validated for colour-vision deficiency and contrast on ink-900. Fixed order,
+     never recycled; past four, group into "Other". The colour follows the entity, not its rank. */
+  --chart-1: #0891b2; /* cyan-600 */
+  --chart-2: #db2777; /* pink-600 */
+  --chart-3: #3b82f6; /* blue-500 */
+  --chart-4: #65a30d; /* lime-600 */
+
+  --sidebar: #0a0d12;
+  --sidebar-foreground: #94a3b8;
+  --sidebar-primary: #22d3ee;
+  --sidebar-primary-foreground: #083344;
+  --sidebar-accent: #083344; /* cyan-950: active item */
+  --sidebar-accent-foreground: #e2e8f0;
+  --sidebar-border: #1b222d;
+  --sidebar-ring: #22d3ee;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}

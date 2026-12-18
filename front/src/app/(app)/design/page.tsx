@@ -5,25 +5,26 @@ import { ChartTip } from "@components/charts/ChartTip";
 import { GaugeCurve } from "@components/charts/GaugeCurve";
 import { RangeStrips } from "@components/charts/RangeStrips";
 import { ShareMeter } from "@components/charts/ShareMeter";
-import { Badge } from "@components/ui/Badge";
-import { Button } from "@components/ui/Button";
-import { Card } from "@components/ui/Card";
-import { Chip } from "@components/ui/Chip";
-import { DenseTable } from "@components/ui/DenseTable";
-import { Dot } from "@components/ui/Dot";
-import { Field } from "@components/ui/Field";
-import { Modal } from "@components/ui/Modal";
-import { Pending } from "@components/ui/Pending";
-import { Select } from "@components/ui/Select";
-import { Spinner } from "@components/ui/Spinner";
-import { SURFACE_SCROLL, SURFACE_TEXT_MUTED } from "@components/ui/surface";
-import { useToast } from "@components/ui/Toast";
+import { ThemeDShowcase } from "@components/design/ThemeDShowcase";
+import { Badge } from "@components/legacyUi/Badge";
+import { Button } from "@components/legacyUi/Button";
+import { Card } from "@components/legacyUi/Card";
+import { Chip } from "@components/legacyUi/Chip";
+import { DenseTable } from "@components/legacyUi/DenseTable";
+import { Dot } from "@components/legacyUi/Dot";
+import { Field } from "@components/legacyUi/Field";
+import { Modal } from "@components/legacyUi/Modal";
+import { Pending } from "@components/legacyUi/Pending";
+import { Select } from "@components/legacyUi/Select";
+import { Spinner } from "@components/legacyUi/Spinner";
+import { SURFACE_SCROLL, SURFACE_TEXT_MUTED } from "@components/legacyUi/surface";
+import { useToast } from "@components/legacyUi/Toast";
 import { formatChartValue } from "@lib/charts/chartFormat";
 import { METRIC, METRIC_INK } from "@lib/charts/metricTokens";
 import { cn } from "@lib/utils";
 import { useState } from "react";
 
-import type { Surface, Tone } from "@components/ui/surface";
+import type { Surface, Tone } from "@components/legacyUi/surface";
 
 /**
  * The internal primitive gallery — the checklist's internal demo page, rendering every primitive
@@ -116,6 +117,9 @@ export default function DesignPage() {
 
   return (
     <div className="grid gap-4 p-4 lg:grid-cols-2">
+      <div className="lg:col-span-2">
+        <ThemeDShowcase />
+      </div>
       <SurfacePanel surface="work" />
       <SurfacePanel surface="chassis" />
 
