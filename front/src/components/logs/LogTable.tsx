@@ -1,6 +1,5 @@
 "use client";
 
-import { Badge } from "@components/legacyUi/Badge";
 import { Button } from "@components/legacyUi/Button";
 import { DelegatedTooltip } from "@components/legacyUi/DelegatedTooltip";
 import { Pending } from "@components/legacyUi/Pending";
@@ -11,9 +10,9 @@ import {
   SURFACE_TEXT,
   SURFACE_TEXT_DIM,
   SURFACE_TEXT_MUTED,
-  TONE_FILL,
   TONE_TEXT,
 } from "@components/legacyUi/surface";
+import { LEVEL_INK } from "@components/logs/levelInk";
 import { durationSegments } from "@lib/duration";
 import { dayStarts } from "@lib/logDays";
 import { severityOf } from "@lib/logTypes";
@@ -44,19 +43,6 @@ import type { LogFeedItem, LogRow } from "@lib/logTypes";
 
 /** The nine columns, and therefore the `colSpan` of every full-width row below the header. */
 const COLUMN_COUNT = 9;
-
-/**
- * Which tone a row is drawn in, from the same `severityOf` the histogram splits on.
- *
- * `info` maps to **neutral**, not to the info blue. Nine rows in ten are info; painting all of
- * them makes the two that matter invisible, and the ramp exists for exceptions. The blue is kept
- * for the status column, where 2xx/3xx/4xx/5xx is a genuinely four-valued axis.
- */
-const SEVERITY_TONE: Record<ReturnType<typeof severityOf>, Tone> = {
-  error: "error",
-  warn: "warn",
-  info: "neutral",
-};
 
 /**
  * HTTP status as a second severity axis.
@@ -356,7 +342,7 @@ const LogTableRow = memo(
     tz: string;
   }) => {
     const severity = severityOf(row.level);
-    const tone = SEVERITY_TONE[severity];
+    const LevelIcon = LEVEL_INK[severity].Icon;
     const isError = severity === "error";
     // Lifted out of `row` so the narrowing survives into the click handler — TypeScript widens a
     // property back to `string | null` inside a closure, since nothing stops the object changing
@@ -397,12 +383,13 @@ const LogTableRow = memo(
             // The error tint is a *row* fact, so it is painted on the row rather than on the level
             // cell: what makes an error findable while scrolling past it at speed is the band, not
             // the four letters in column two.
-            isError && "bg-chassis-error-bg",
+            isError && "bg-red-500/5",
             // `!isError` is load-bearing: both are `bg-*`, so without it the merge keeps the last
             // and a selected error row silently loses the red band that made it findable. The left
             // rule below already answers "where am I", so selection gives the tint up, not the
             // other way round.
-            selected && !isError && "bg-chassis-raised",
+            selected && !isError && "bg-ink-850",
+            !selected && "hover:bg-ink-900",
           )}
         >
           <td className={cn(CELL, "relative whitespace-nowrap", SURFACE_TEXT_MUTED.chassis)}>
@@ -417,7 +404,7 @@ const LogTableRow = memo(
               aria-hidden="true"
               className={cn(
                 "absolute inset-y-0 left-0 w-0.5 transition-colors duration-150 ease-out",
-                selected ? "bg-brand" : isError ? TONE_FILL.chassis.error : "bg-transparent",
+                selected ? "bg-cyan-400" : isError ? "bg-red-500" : "bg-transparent",
               )}
             />
             {/*
@@ -455,12 +442,13 @@ const LogTableRow = memo(
           </td>
 
           <td className={cn(CELL, "whitespace-nowrap")}>
-            <Badge
-              tone={tone}
-              surface="chassis"
-            >
+            <span className={cn("inline-flex items-center gap-1 font-mono uppercase", LEVEL_INK[severity].text)}>
+              <LevelIcon
+                className="size-3"
+                aria-hidden="true"
+              />
               {row.levelName}
-            </Badge>
+            </span>
           </td>
 
           <td className={cn(CELL, "whitespace-nowrap", SURFACE_TEXT.chassis)}>{row.service}</td>

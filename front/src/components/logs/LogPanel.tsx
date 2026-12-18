@@ -2,12 +2,13 @@
 
 import { Pending } from "@components/legacyUi/Pending";
 import { useToast } from "@components/legacyUi/Toast";
+import { LogDetailPanel } from "@components/logs/detail/LogDetailPanel";
 import { IpGroupsPanel } from "@components/logs/IpGroupsPanel";
+import { LevelHistogram } from "@components/logs/LevelHistogram";
+import { LogsHeader } from "@components/logs/LogsHeader";
 import { LogTable } from "@components/logs/LogTable";
 import { QueryBar } from "@components/logs/QueryBar";
-import { RowDetail } from "@components/logs/RowDetail";
 import { TraceTimeline } from "@components/logs/TraceTimeline";
-import { VolumeHistogram } from "@components/logs/VolumeHistogram";
 import { useCommand } from "@lib/commandState";
 import { isFilterActive, LOG_FILTER, useLogQueryState } from "@lib/logQuery";
 import { useTraceParam } from "@lib/traceState";
@@ -464,207 +465,199 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
 
   return (
     <section
-      className="flex h-full min-h-0 flex-col bg-chassis-deep"
+      className="flex h-full min-h-0 bg-ink-950"
       data-testid="log-panel"
     >
-      <QueryBar
-        state={state}
-        services={services.map((service) => service.name)}
-        onSetValue={setValue}
-        onToggle={toggle}
-        onClear={clear}
-        live={live}
-        onToggleLive={() => {
-          setLive((current) => {
-            const next = !current;
-            // Turning LIVE back on always means fully live — an anchored window left standing
-            // behind it would leave the newer-chain's scroll-to-top and the tail's own top-of-list
-            // prepending both reaching for the same few pixels, each on its own idea of what
-            // belongs there.
-            if (next && state.anchor) unpinWindow();
-            return next;
-          });
-        }}
-        tookMs={older.tookMs}
-        pinned={state.pinned}
-        onUnpinWindow={unpinWindow}
-        onJumpToTime={(at) => {
-          jumpTo(at);
-          // The jump is the point at which live and anchored stop being compatible — see the note
-          // on `items` above for why the two are not expected to coexist.
-          setLive(false);
-        }}
-        onRefresh={() => {
-          refresh();
-          older.reload();
-          // Not `newer.reload()`: the newer chain fetches nothing except when the reader scrolls
-          // up for it, and a reload cannot un-ask a question that was never asked.
-          histogram.reload();
-          ipGroups.reload();
-        }}
-        ipGroupsOpen={ipGroupsOpen}
-        onToggleIpGroups={() => void setIpGroupsOpen(!ipGroupsOpen)}
-      />
+      {/* The list column and, beside it, the detail panel (IKN-129). The column keeps 560 px
+          (`min-w-table-min`) with the panel open; under 768 px the panel covers the screen. */}
+      <div className="flex min-w-0 flex-1 flex-col gap-3 md:min-w-table-min">
+        <LogsHeader histogram={histogram.histogram} />
+        <QueryBar
+          state={state}
+          services={services.map((service) => service.name)}
+          onSetValue={setValue}
+          onToggle={toggle}
+          onClear={clear}
+          live={live}
+          onToggleLive={() => {
+            setLive((current) => {
+              const next = !current;
+              // Turning LIVE back on always means fully live — an anchored window left standing
+              // behind it would leave the newer-chain's scroll-to-top and the tail's own top-of-list
+              // prepending both reaching for the same few pixels, each on its own idea of what
+              // belongs there.
+              if (next && state.anchor) unpinWindow();
+              return next;
+            });
+          }}
+          tookMs={older.tookMs}
+          pinned={state.pinned}
+          onUnpinWindow={unpinWindow}
+          onJumpToTime={(at) => {
+            jumpTo(at);
+            // The jump is the point at which live and anchored stop being compatible — see the note
+            // on `items` above for why the two are not expected to coexist.
+            setLive(false);
+          }}
+          onRefresh={() => {
+            refresh();
+            older.reload();
+            // Not `newer.reload()`: the newer chain fetches nothing except when the reader scrolls
+            // up for it, and a reload cannot un-ask a question that was never asked.
+            histogram.reload();
+            ipGroups.reload();
+          }}
+          ipGroupsOpen={ipGroupsOpen}
+          onToggleIpGroups={() => void setIpGroupsOpen(!ipGroupsOpen)}
+        />
 
-      <VolumeHistogram
-        histogram={histogram.histogram}
-        loading={histogram.loading}
-        error={histogram.error}
-        onSelectBucket={setWindow}
-        onRetry={histogram.reload}
-      />
-
-      <IpGroupsPanel
-        open={ipGroupsOpen}
-        groups={ipGroups.data}
-        loading={ipGroups.loading}
-        error={ipGroups.error}
-        activeIp={isFilterActive(state, LOG_FILTER.ip) ? state.values.ip : null}
-        onFilter={(ip) => setValue(LOG_FILTER.ip, ip)}
-        onCopy={copyText}
-        onRetry={ipGroups.reload}
-      />
-
-      {/* The text carries the live count (`3 new lines · back to top`), so the name is the handle. */}
-      {held > 0 && (
-        <button
-          type="button"
-          onClick={backToTop}
-          data-testid="new-lines-bar"
-          className="border-y border-chassis-border bg-chassis-raised px-3 py-1 text-label text-chassis-accent transition-[filter] duration-150 ease-out hover:brightness-110"
-        >
-          {LOGS_TEXT.newLines(held)} · {LOGS_TEXT.resume}
-        </button>
-      )}
-
-      {/*
-       * The stream's scroller, and the reason `ik-scroll-head` exists: the table's column headings
-       * are `sticky` *inside* this box — which is what keeps them the same width as the rows
-       * sliding under them — so without it the bar starts level with the titles and the thumb sits
-       * across them, and the band stops 9px short of the edge where the rail was carved out.
-       *
-       * `HEAD_BAND` rather than `SURFACE_HEAD_BAND.chassis`: this table inverts the usual pair.
-       * `DenseTable`'s band is inset into its rows; the stream's is `chassis-surface`, a step
-       * *lighter* than the `chassis-inset` it sits above, so the headings read as chrome over the
-       * stream rather than as its first line (`LogTable` has the long version). The ink the
-       * gradient paints across the rail has to be the ink the cells beside it are painted with.
-       *
-       * `bg-chassis-inset` on the scroller, not only on the table inside it, so the strip beside
-       * the rows is the stream's own ground and not the `chassis-deep` of the section behind.
-       */}
-      {/*
-       * The wrapper exists for the overlay: an element absolutely positioned over the *viewport*
-       * of the stream has to be a sibling of the scroller, not a child — inside, it would be laid
-       * out against the ten-thousand-row scroll box and either scroll away or cover only the top
-       * screenful. The scroller keeps every behaviour it had; only `flex-1 min-h-0` moves up here.
-       */}
-      <div className="relative min-h-0 flex-1">
-        <div
-          ref={listRef}
-          onScroll={onScroll}
-          onWheel={onWheel}
-          data-testid="stream-scroll"
-          className={cn("ik-scroll ik-scroll-head h-full overflow-y-auto bg-chassis-inset", HEAD_BAND)}
-        >
-          <LogTable
-            items={items}
-            selectedKey={selectedKey}
-            onSelect={setSelectedKey}
-            onOpen={setExpandedKey}
-            onOpenTrace={setOpenTraceId}
-            onCopyText={copyText}
-            loading={older.loading}
-            hasMore={older.hasMore}
-            loadingMore={older.loadingMore}
-            error={older.error}
-            onRetry={older.reload}
+        <div className="mx-4 rounded-xl border border-ink-800 bg-ink-900 px-3 pt-3 pb-1">
+          <LevelHistogram
+            histogram={histogram.histogram}
+            error={histogram.error}
+            onSelectBucket={setWindow}
+            onRetry={histogram.reload}
           />
         </div>
 
+        <IpGroupsPanel
+          open={ipGroupsOpen}
+          groups={ipGroups.data}
+          loading={ipGroups.loading}
+          error={ipGroups.error}
+          activeIp={isFilterActive(state, LOG_FILTER.ip) ? state.values.ip : null}
+          onFilter={(ip) => setValue(LOG_FILTER.ip, ip)}
+          onCopy={copyText}
+          onRetry={ipGroups.reload}
+        />
+
+        {/* The text carries the live count (`3 new lines · back to top`), so the name is the handle. */}
+        {held > 0 && (
+          <button
+            type="button"
+            onClick={backToTop}
+            data-testid="new-lines-bar"
+            className="border-y border-chassis-border bg-chassis-raised px-3 py-1 text-label text-chassis-accent transition-[filter] duration-150 ease-out hover:brightness-110"
+          >
+            {LOGS_TEXT.newLines(held)} · {LOGS_TEXT.resume}
+          </button>
+        )}
+
         {/*
-         * The append scrim — a page is on its way in at one of the scroll edges (IKN-59).
+         * The stream's scroller, and the reason `ik-scroll-head` exists: the table's column headings
+         * are `sticky` *inside* this box — which is what keeps them the same width as the rows
+         * sliding under them — so without it the bar starts level with the titles and the thumb sits
+         * across them, and the band stops 9px short of the edge where the rail was carved out.
          *
-         * `chassis-deep` at 0.9, not the zone dim's own 0.6: that recipe is tuned to leave the
-         * rows underneath legible through a 180ms flash, and the point here is the opposite one —
-         * this stands in *for* the rows while they are mid-reflow, so it has to read as opaque
-         * rather than as a tint. `z-[44]`: above the lifted time handles at 40, or ten thousand
-         * bright timestamps would punch through it, and below the heading band at 45, which stays
-         * crisp because it is chrome over the stream rather than the stream. Always mounted, faded
-         * on opacity — an unmounted overlay cannot animate its exit, and these fetches are short
-         * enough that the exit is most of what is ever seen of it.
+         * `HEAD_BAND` rather than `SURFACE_HEAD_BAND.chassis`: this table inverts the usual pair.
+         * `DenseTable`'s band is inset into its rows; the stream's is `chassis-surface`, a step
+         * *lighter* than the `chassis-inset` it sits above, so the headings read as chrome over the
+         * stream rather than as its first line (`LogTable` has the long version). The ink the
+         * gradient paints across the rail has to be the ink the cells beside it are painted with.
          *
-         * The word is `text-title` — the size this house uses for a screen's own heading — because
-         * at the row grid's own `text-row` it read as another line of log rather than as the
-         * reason the log stopped moving for a moment.
-         *
-         * `aria-hidden`, deliberately: it is a visual echo of state, not the state's announcement.
-         * The newer edge is wheel-only today (the known IKN-59 gap), and the older edge's fetch
-         * announces itself in the footer strip a screen reader already had.
+         * `bg-chassis-inset` on the scroller, not only on the table inside it, so the strip beside
+         * the rows is the stream's own ground and not the `chassis-deep` of the section behind.
          */}
-        <div
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-0 z-[44] flex items-center justify-center bg-chassis-deep/90 transition-opacity duration-150 ease-out",
-            appending ? "opacity-100" : "opacity-0",
-          )}
-        >
-          {appendNote !== null && (
-            <span className="rounded-chip border border-chassis-border-strong bg-chassis-surface px-4 py-3 text-title text-chassis-text">
-              <Pending>{appendNote}</Pending>
-            </span>
-          )}
+        {/*
+         * The wrapper exists for the overlay: an element absolutely positioned over the *viewport*
+         * of the stream has to be a sibling of the scroller, not a child — inside, it would be laid
+         * out against the ten-thousand-row scroll box and either scroll away or cover only the top
+         * screenful. The scroller keeps every behaviour it had; only `flex-1 min-h-0` moves up here.
+         */}
+        <div className="relative min-h-0 flex-1">
+          <div
+            ref={listRef}
+            onScroll={onScroll}
+            onWheel={onWheel}
+            data-testid="stream-scroll"
+            className={cn("ik-scroll ik-scroll-head h-full overflow-y-auto bg-chassis-inset", HEAD_BAND)}
+          >
+            <LogTable
+              items={items}
+              selectedKey={selectedKey}
+              onSelect={setSelectedKey}
+              onOpen={setExpandedKey}
+              onOpenTrace={setOpenTraceId}
+              onCopyText={copyText}
+              loading={older.loading}
+              hasMore={older.hasMore}
+              loadingMore={older.loadingMore}
+              error={older.error}
+              onRetry={older.reload}
+            />
+          </div>
+
+          {/*
+           * The append scrim — a page is on its way in at one of the scroll edges (IKN-59).
+           *
+           * `chassis-deep` at 0.9, not the zone dim's own 0.6: that recipe is tuned to leave the
+           * rows underneath legible through a 180ms flash, and the point here is the opposite one —
+           * this stands in *for* the rows while they are mid-reflow, so it has to read as opaque
+           * rather than as a tint. `z-[44]`: above the lifted time handles at 40, or ten thousand
+           * bright timestamps would punch through it, and below the heading band at 45, which stays
+           * crisp because it is chrome over the stream rather than the stream. Always mounted, faded
+           * on opacity — an unmounted overlay cannot animate its exit, and these fetches are short
+           * enough that the exit is most of what is ever seen of it.
+           *
+           * The word is `text-title` — the size this house uses for a screen's own heading — because
+           * at the row grid's own `text-row` it read as another line of log rather than as the
+           * reason the log stopped moving for a moment.
+           *
+           * `aria-hidden`, deliberately: it is a visual echo of state, not the state's announcement.
+           * The newer edge is wheel-only today (the known IKN-59 gap), and the older edge's fetch
+           * announces itself in the footer strip a screen reader already had.
+           */}
+          <div
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute inset-0 z-[44] flex items-center justify-center bg-chassis-deep/90 transition-opacity duration-150 ease-out",
+              appending ? "opacity-100" : "opacity-0",
+            )}
+          >
+            {appendNote !== null && (
+              <span className="rounded-chip border border-chassis-border-strong bg-chassis-surface px-4 py-3 text-title text-chassis-text">
+                <Pending>{appendNote}</Pending>
+              </span>
+            )}
+          </div>
         </div>
+
+        {/*
+         * Mounted for the whole session, never `{openTraceId && …}` — which is what it was until
+         * IKN-53, and what made two of its own guarantees false.
+         *
+         * `TraceTimeline` derives its `open` from the trace precisely so the element can stay put:
+         * a `<dialog>` returns focus to whatever opened it when it closes, and a node torn down in
+         * the same frame takes that with it — the reader lands at the top of the document instead of
+         * on the row they came from, which its own comment says is the difference between the modal
+         * being usable and being a trap. Since IKN-53 it costs the exit as well: unmounting on close
+         * is exactly the case `allow-discrete` cannot save, because there is no longer an element to
+         * hold. The timeline vanished where every other modal leaves.
+         *
+         * It costs nothing to leave mounted: `useTrace(null)` fetches nothing, and `TraceBody`
+         * returns `null` with no trace, no request and no failure.
+         */}
+        <TraceTimeline
+          trace={trace.trace}
+          loading={trace.loading}
+          error={trace.error}
+          onClose={() => setOpenTraceId(null)}
+          onOpenInLogs={openInLogs}
+          onCopyId={copyText}
+        />
       </div>
 
-      {/*
-       * Mounted for the whole session, never `{openTraceId && …}` — which is what it was until
-       * IKN-53, and what made two of its own guarantees false.
-       *
-       * `TraceTimeline` derives its `open` from the trace precisely so the element can stay put:
-       * a `<dialog>` returns focus to whatever opened it when it closes, and a node torn down in
-       * the same frame takes that with it — the reader lands at the top of the document instead of
-       * on the row they came from, which its own comment says is the difference between the modal
-       * being usable and being a trap. Since IKN-53 it costs the exit as well: unmounting on close
-       * is exactly the case `allow-discrete` cannot save, because there is no longer an element to
-       * hold. The timeline vanished where every other modal leaves.
-       *
-       * It costs nothing to leave mounted: `useTrace(null)` fetches nothing, and `TraceBody`
-       * returns `null` with no trace, no request and no failure.
-       */}
-      <TraceTimeline
-        trace={trace.trace}
-        loading={trace.loading}
-        error={trace.error}
-        onClose={() => setOpenTraceId(null)}
-        onOpenInLogs={openInLogs}
-        onCopyId={copyText}
-      />
-
-      {/* Same reasoning as `TraceTimeline` above — mounted for the session, `open` derived from
-          `expandedRow` rather than kept as a state of its own, so closing it does not throw away
-          the `<dialog>`'s own focus return (IKN-60). */}
-      <RowDetail
-        row={expandedRow}
-        state={detail}
-        onClose={() => setExpandedKey(null)}
-        onOpenTrace={setOpenTraceId}
-        /* `⌘I` cannot fire from inside a modal — every non-`esc` key is dead there — so the panel
-           reaches its issue through a button in its own footer instead (IKN-14).
-
-           **This panel closes as the issue opens, and only if it opens.** Two `<dialog>`s stacked
-           in the top layer is a shape this application has never run, and the reader has moved on
-           to a different question anyway — one closing as the other arrives is the handoff
-           `traceState.ts` already makes through URL state. Closing it up front instead would take
-           the panel away for nothing on a line that was never grouped, which is the ordinary case
-           for most lines. */
-        onOpenIssue={(row) => {
-          void openIssueForLog(row.id, state.bounds).then((opened) => {
-            if (opened) setExpandedKey(null);
-          });
-        }}
-        onCopy={copyRow}
-        onCopyText={copyText}
-      />
+      {expandedRow !== null && (
+        <LogDetailPanel
+          key={expandedRow.id}
+          row={expandedRow}
+          fetch={detail}
+          onClose={() => setExpandedKey(null)}
+          onOpenTrace={setOpenTraceId}
+          /* The issue this line was grouped into (IKN-14); the panel stays open behind the modal. */
+          onOpenIssue={(row) => void openIssueForLog(row.id, state.bounds)}
+        />
+      )}
     </section>
   );
 };

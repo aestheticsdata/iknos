@@ -49,6 +49,11 @@ export function chooseBucketMs(fromMs: number, toMs: number): number {
 
 type RawBucket = { bucket: bigint; error: bigint; warn: bigint; info: bigint };
 
+type RawCount = { bucket: bigint; n: bigint };
+
+/** "Same message · 24 h" is read by the hour (IKN-129). */
+export const SIMILAR_BUCKET_MS = 3_600_000;
+
 @Injectable()
 export class HistogramService {
   constructor(private readonly prisma: PrismaService) {}
@@ -67,6 +72,28 @@ export class HistogramService {
        ORDER BY bucket`;
 
     return { bucketMs, buckets: fill(rows, +filters.from, +filters.to, bucketMs) };
+  }
+
+  /**
+   * The lines of one service whose message matches `pattern` (`likePatternOf`), per hour
+   * (IKN-129). Bounded by `(service, ts)`, the index the rail's sparklines already read, so the
+   * `LIKE` only runs over one service's day.
+   */
+  async similar(service: string, pattern: string, window: { from: Date; to: Date }) {
+    const rows = await this.prisma.$queryRaw<RawCount[]>`
+      SELECT CAST(FLOOR(TIMESTAMPDIFF(SECOND, ${window.from}, ts) / ${SIMILAR_BUCKET_MS / 1000}) AS SIGNED) AS bucket,
+             CAST(COUNT(*) AS SIGNED) AS n
+        FROM log_entry
+       WHERE service = ${service} AND ts >= ${window.from} AND ts < ${window.to} AND message LIKE ${pattern}
+       GROUP BY bucket
+       ORDER BY bucket`;
+
+    const found = new Map(rows.map((r) => [Number(r.bucket), Number(r.n)]));
+    const count = Math.ceil((+window.to - +window.from) / SIMILAR_BUCKET_MS);
+    return Array.from({ length: count }, (_, i) => ({
+      t: new Date(+window.from + i * SIMILAR_BUCKET_MS).toISOString(),
+      count: found.get(i) ?? 0,
+    }));
   }
 }
 
