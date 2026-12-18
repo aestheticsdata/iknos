@@ -12,6 +12,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { LoadState } from "../shared/LoadState";
 import { SpanWaterfall } from "../waterfall/SpanWaterfall";
+import { useSpanArrows } from "./hooks/useSpanArrows";
 import { SpanInspector } from "./inspector/SpanInspector";
 import { RunHeader } from "./RunHeader";
 import { WaterfallLegend } from "./WaterfallLegend";
@@ -38,48 +39,52 @@ export const RunDetailView = ({ traceId }: RunDetailViewProps) => {
   const shownId = hovered ?? pinnedId;
   const shown = spans.find((span) => span.spanId === shownId) ?? null;
   const summary = detail.data?.summary ?? null;
+  useSpanArrows({ lines, pickedId: pinnedId, onPick: setPicked });
 
   return (
     <div
-      className="flex h-full min-h-0 flex-col gap-2.75 overflow-y-auto bg-work-ground px-3 py-2.75"
+      className="ik-scroll flex h-full min-h-0 flex-col gap-4 overflow-y-auto bg-ink-950 p-4"
       data-testid="run-detail"
     >
-      <nav className="flex-none text-row text-work-text-dim">
+      <nav className="flex-none text-xs text-slate-500">
         <Link
           href={search ? `${ROUTES.traces}?${search}` : ROUTES.traces}
-          className="transition-colors duration-150 ease-out hover:text-work-text"
+          className="transition-colors duration-150 ease-out hover:text-slate-200"
           data-testid="back-to-runs"
         >
           {TRACES_TEXT.backToRuns}
         </Link>
         {" / "}
-        <span className="text-work-text">{runName(traceId)}</span>
+        <span className="text-slate-300">{runName(traceId)}</span>
       </nav>
 
       {detail.data === null ? (
-        <section className="rounded-card border border-work-border bg-work-surface">
+        <section className="rounded-xl border border-ink-800 bg-ink-900">
           <LoadState polled={detail} />
         </section>
       ) : summary === null ? (
-        <p className="rounded-card border border-work-border bg-work-surface px-3 py-4 text-row text-work-text-muted">
+        <p className="rounded-xl border border-ink-800 bg-ink-900 px-3 py-4 text-row text-work-text-muted">
           {TRACES_TEXT.notFound}
         </p>
       ) : (
         <>
-          <RunHeader run={summary} />
+          <RunHeader
+            run={summary}
+            spans={spans}
+          />
           <div className="flex min-h-0 flex-wrap items-start gap-2.75">
             <section
               aria-label={TRACES_TEXT.spansTitle}
-              className="flex max-h-[80dvh] min-w-0 flex-[3_1_40rem] flex-col overflow-hidden rounded-card border border-work-border bg-work-surface"
+              className="flex max-h-[80dvh] min-w-0 flex-[3_1_40rem] flex-col overflow-hidden rounded-xl border border-ink-800 bg-ink-900"
             >
-              <header className="flex flex-none items-center gap-2.5 border-b border-work-border px-3 py-2">
-                <h2 className="flex-1 font-sans text-ui font-medium text-work-text">{TRACES_TEXT.spansTitle}</h2>
-                <span className="text-micro text-work-text-dim">
+              <header className="flex flex-none items-center gap-2.5 border-b border-ink-800 px-4 py-3">
+                <h2 className="flex-1 font-display text-sm font-semibold text-slate-100">{TRACES_TEXT.spansTitle}</h2>
+                <span className="font-mono text-xs text-slate-500">
                   {TRACES_TEXT.spansExtent(spans.length, formatMicros(timeline.durationUs))}
                 </span>
               </header>
               {detail.data.truncated && (
-                <p className="flex-none border-b border-work-border px-3 py-1 text-row text-work-warn">
+                <p className="flex-none border-b border-ink-800 px-4 py-1.5 text-xs text-amber-400">
                   {TRACES_TEXT.spansTruncated}
                 </p>
               )}

@@ -1,6 +1,5 @@
 "use client";
 
-import { SURFACE_SCROLL } from "@components/legacyUi/surface";
 import { axisTicks, formatMicros } from "@lib/spanTimeline";
 import { cn } from "@lib/utils";
 import { TRACES_TEXT } from "@text/traces";
@@ -26,18 +25,19 @@ export const SpanWaterfall = ({ lines, timeline, selected, onPick, onHover }: Sp
   <div
     role="tree"
     aria-label={TRACES_TEXT.waterfallLabel}
-    className={cn("min-h-0 flex-1 overflow-y-auto", SURFACE_SCROLL.work)}
+    // Under 768 px the bars keep a readable width and the tree scrolls sideways (IKN-132).
+    className="ik-scroll min-h-0 flex-1 overflow-auto"
     onMouseLeave={() => onHover(null)}
     data-testid="span-waterfall"
   >
-    <div className="sticky top-0 z-10 flex h-head-band border-b border-work-border bg-work-inset">
+    <div className="sticky top-0 z-10 flex h-head-band min-w-2xl border-b border-ink-800 bg-ink-900">
       <div className="w-span-names flex-none" />
       <div className="relative mx-3 flex-1">
         {axisTicks(timeline, AXIS_STEPS).map((tick) => (
           <span
             key={tick.pct}
             className={cn(
-              "absolute top-0 flex h-full items-center text-kicker tabular-nums text-work-text-dim",
+              "absolute top-0 flex h-full items-center font-mono text-kicker tabular-nums text-slate-500",
               tick.pct === 100 ? "-translate-x-full" : tick.pct > 0 && "-translate-x-1/2",
             )}
             style={{ left: `${tick.pct}%` }}
@@ -50,16 +50,18 @@ export const SpanWaterfall = ({ lines, timeline, selected, onPick, onHover }: Sp
       <div className="w-16 flex-none" />
     </div>
 
-    {lines.map((line) => (
-      <WaterfallRow
-        key={line.span.spanId}
-        line={line}
-        timeline={timeline}
-        selected={line.span.spanId === selected}
-        onPick={onPick}
-        onHover={onHover}
-      />
-    ))}
+    <div className="min-w-2xl">
+      {lines.map((line) => (
+        <WaterfallRow
+          key={line.span.spanId}
+          line={line}
+          timeline={timeline}
+          selected={line.span.spanId === selected}
+          onPick={onPick}
+          onHover={onHover}
+        />
+      ))}
+    </div>
   </div>
 );
 

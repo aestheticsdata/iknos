@@ -12,6 +12,7 @@ import { ChecksTab } from "./ChecksTab";
 import { ContentTab } from "./ContentTab";
 import { EventsTab } from "./EventsTab";
 import { InfoTab } from "./InfoTab";
+import { TimeSplit } from "./TimeSplit";
 
 import type { InspectorTab } from "@lib/interfaces/spanKindTypes";
 import type { SpanRow, Timeline } from "@lib/interfaces/traceSpanTypes";
@@ -38,7 +39,7 @@ export const SpanInspector = ({ span, spans, timeline, tz }: SpanInspectorProps)
   return (
     <aside
       aria-label={TRACES_TEXT.inspectorLabel}
-      className="flex max-h-[80dvh] min-w-0 flex-[2_1_var(--container-run-inspector)] flex-col overflow-hidden rounded-card border border-work-border bg-work-surface"
+      className="flex max-h-[80dvh] min-w-0 flex-[2_1_var(--container-run-inspector)] flex-col overflow-hidden rounded-xl border border-ink-800 bg-ink-900"
       data-testid="span-inspector"
     >
       {span === null ? (
@@ -89,8 +90,9 @@ export const SpanInspector = ({ span, spans, timeline, tz }: SpanInspectorProps)
 
           <div
             role="tabpanel"
-            className="ik-scroll-work min-h-0 flex-1 overflow-y-auto px-3.5 pt-1.5 pb-3.5"
+            className="ik-scroll min-h-0 flex-1 overflow-y-auto px-3.5 pt-1.5 pb-3.5"
           >
+            {tab === INSPECTOR_TAB.info && <TimeSplit span={span} />}
             {tab === INSPECTOR_TAB.info && (
               <InfoTab
                 span={span}

@@ -1,30 +1,27 @@
-import { TONE_FILL } from "@components/legacyUi/surface";
+import { FAILED_INK, SPAN_INK } from "@components/traces/waterfall/spanInk";
 import { SPAN_KIND } from "@lib/interfaces/spanKindTypes";
-import { KIND_TONE } from "@lib/spanKind";
 import { cn } from "@lib/utils";
 import { TRACES_TEXT } from "@text/traces";
 
-import type { Tone } from "@components/legacyUi/surface";
-
-/** What the bar inks mean, under the waterfall (IKN-92). Failed spans are labelled, not only red. */
-const ENTRIES: { label: string; tone: Tone }[] = [
-  { label: TRACES_TEXT.legend.step, tone: KIND_TONE[SPAN_KIND.step] },
-  { label: TRACES_TEXT.legend.model, tone: KIND_TONE[SPAN_KIND.model] },
-  { label: TRACES_TEXT.legend.tool, tone: KIND_TONE[SPAN_KIND.tool] },
-  { label: TRACES_TEXT.legend.gate, tone: KIND_TONE[SPAN_KIND.gate] },
-  { label: TRACES_TEXT.legend.failed, tone: "error" },
+/** What the bar inks mean, under the waterfall (IKN-132): step, model call, check, human, failed. */
+const ENTRIES = [
+  { label: TRACES_TEXT.legend.step, bar: SPAN_INK[SPAN_KIND.step].bar },
+  { label: TRACES_TEXT.legend.model, bar: SPAN_INK[SPAN_KIND.model].bar },
+  { label: TRACES_TEXT.legend.gate, bar: SPAN_INK[SPAN_KIND.gate].bar },
+  { label: TRACES_TEXT.legend.human, bar: SPAN_INK[SPAN_KIND.human].bar },
+  { label: TRACES_TEXT.legend.failed, bar: FAILED_INK.bar },
 ];
 
 export const WaterfallLegend = () => (
-  <ul className="flex flex-none flex-wrap gap-3.5 border-t border-work-border px-3 py-2 text-micro text-work-text-dim">
+  <ul className="flex flex-none flex-wrap gap-4 border-t border-ink-800 px-4 py-2.5 text-xs text-slate-400">
     {ENTRIES.map((entry) => (
       <li
         key={entry.label}
-        className="flex items-center gap-1.25"
+        className="flex items-center gap-1.5"
       >
         <span
           aria-hidden="true"
-          className={cn("h-1.75 w-3 rounded-chip", TONE_FILL.work[entry.tone])}
+          className={cn("h-2 w-3 rounded-xs", entry.bar)}
         />
         {entry.label}
       </li>

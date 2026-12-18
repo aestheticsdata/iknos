@@ -1,13 +1,13 @@
 "use client";
 
-import { TONE_FILL } from "@components/legacyUi/surface";
 import { SPAN_KIND } from "@lib/interfaces/spanKindTypes";
 import { EVALUATION_VERDICT } from "@lib/interfaces/traceSpanTypes";
 import { evaluationsOf, feedbackOf } from "@lib/spanEvents";
-import { attrNumber, isFailed, kindTone, OFFICINA, spanKindOf } from "@lib/spanKind";
+import { attrNumber, isFailed, OFFICINA, spanKindOf } from "@lib/spanKind";
 import { barBox, formatMicros } from "@lib/spanTimeline";
 import { cn } from "@lib/utils";
 import { TRACES_TEXT } from "@text/traces";
+import { FAILED_INK, SPAN_INK } from "./spanInk";
 
 import type { Timeline, WaterfallLine } from "@lib/interfaces/traceSpanTypes";
 
@@ -31,6 +31,7 @@ export const WaterfallRow = ({ line, timeline, selected, onPick, onHover }: Wate
   const hint = TRACES_TEXT.spanHint(span.name, duration);
   const kind = spanKindOf(span);
   const failed = isFailed(span);
+  const ink = failed ? FAILED_INK : SPAN_INK[kind];
   const attempt = attrNumber(span, OFFICINA.attempt);
   const decisions = feedbackOf(span).length;
   /* A gate's overall verdicts only: the per-rule events of a failure would count it once per rule. */
@@ -50,9 +51,9 @@ export const WaterfallRow = ({ line, timeline, selected, onPick, onHover }: Wate
       onFocus={() => onHover(span.spanId)}
       onBlur={() => onHover(null)}
       className={cn(
-        "flex h-6 w-full items-center border-b border-l-2 border-work-border text-left text-row transition-colors duration-150 ease-out last:border-b-0 hover:bg-work-inset focus-visible:bg-work-inset",
-        // The pinned span wears an accent edge and tint; hover and focus only preview, in the plain inset.
-        selected ? "border-l-work-accent bg-work-accent/12 hover:bg-work-accent/12" : "border-l-transparent",
+        "flex h-7 w-full items-center border-b border-l-2 border-ink-850 text-left text-row transition-colors duration-150 ease-out last:border-b-0 hover:bg-ink-850 focus-visible:bg-ink-850",
+        // The pinned span wears a cyan edge and the cyan-950 band; hover and focus only preview.
+        selected ? "border-l-cyan-400 bg-cyan-950 hover:bg-cyan-950" : "border-l-transparent",
       )}
       data-testid="span-row"
       data-span-id={span.spanId}
@@ -65,25 +66,28 @@ export const WaterfallRow = ({ line, timeline, selected, onPick, onHover }: Wate
         {orphan && (
           <span
             aria-hidden="true"
-            className="flex-none text-work-warn"
+            className="flex-none text-amber-400"
           >
             ↳
           </span>
         )}
         <span
-          className="w-11 flex-none rounded-chip border border-work-border-strong text-center text-kicker tracking-kicker text-work-text-dim uppercase"
+          className={cn(
+            "w-11 flex-none rounded border text-center font-mono text-kicker tracking-kicker uppercase",
+            ink.chip,
+          )}
           data-testid="span-kind"
         >
           {TRACES_TEXT.kind[kind]}
         </span>
-        <span className={cn("truncate", failed ? "text-work-error" : "text-work-text")}>{span.name}</span>
-        {failed && <span className="flex-none text-micro text-work-error">✕ {TRACES_TEXT.failedLabel}</span>}
+        <span className={cn("truncate font-mono", failed ? "text-red-400" : "text-slate-200")}>{span.name}</span>
+        {failed && <span className="flex-none text-micro text-red-400">✕ {TRACES_TEXT.failedLabel}</span>}
         {kind === SPAN_KIND.attempt && attempt !== null && attempt > 1 && (
-          <span className="flex-none text-micro text-work-text-dim">{TRACES_TEXT.attemptShort(attempt)}</span>
+          <span className="flex-none text-micro text-slate-500">{TRACES_TEXT.attemptShort(attempt)}</span>
         )}
         {failedEvaluations > 0 && (
           <span
-            className="flex-none text-micro tabular-nums text-work-error"
+            className="flex-none text-micro tabular-nums text-red-400"
             title={TRACES_TEXT.markFailedHint(failedEvaluations)}
             data-testid="mark-failed"
           >
@@ -93,7 +97,7 @@ export const WaterfallRow = ({ line, timeline, selected, onPick, onHover }: Wate
         )}
         {passedEvaluations > 0 && (
           <span
-            className="flex-none text-micro tabular-nums text-work-text-dim"
+            className="flex-none text-micro tabular-nums text-slate-500"
             title={TRACES_TEXT.markPassedHint(passedEvaluations)}
             data-testid="mark-passed"
           >
@@ -103,7 +107,7 @@ export const WaterfallRow = ({ line, timeline, selected, onPick, onHover }: Wate
         )}
         {decisions > 0 && (
           <span
-            className="flex-none text-micro tabular-nums text-work-warn"
+            className="flex-none text-micro tabular-nums text-amber-400"
             title={TRACES_TEXT.markFeedbackHint(decisions)}
             data-testid="mark-feedback"
           >
@@ -115,12 +119,12 @@ export const WaterfallRow = ({ line, timeline, selected, onPick, onHover }: Wate
 
       <span className="relative mx-3 h-full flex-1">
         <span
-          className={cn("absolute top-1/2 h-2.5 -translate-y-1/2 rounded-chip", TONE_FILL.work[kindTone(span)])}
+          className={cn("absolute top-1/2 h-2.5 -translate-y-1/2 rounded-xs transition-colors duration-150", ink.bar)}
           style={{ left: `${box.leftPct}%`, width: `${box.widthPct}%` }}
         />
       </span>
 
-      <span className="w-16 flex-none pr-3 text-right text-micro tabular-nums text-work-text-muted">{duration}</span>
+      <span className="w-16 flex-none pr-3 text-right text-micro tabular-nums text-slate-400">{duration}</span>
     </button>
   );
 };
