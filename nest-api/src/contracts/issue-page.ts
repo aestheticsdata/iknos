@@ -34,3 +34,22 @@ export type IssueCounts = {
   resolved: number;
   ignored: number;
 };
+
+/** The error shared by the most services (IKN-133): same type, same normalised message. */
+export type WidespreadIssue = {
+  type: string | null;
+  message: string;
+  services: string[];
+  /** The issue to open for it: the one with the most events. */
+  fingerprint: string;
+};
+
+/**
+ * The issues screen's three stats (IKN-133), over unresolved issues: how many appeared in the last
+ * 24 h, how many events all issues logged over 7 d, and the most widespread error.
+ */
+export type IssueStats = {
+  newLast24h: number;
+  events7d: number;
+  widespread: WidespreadIssue | null;
+};

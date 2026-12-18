@@ -24,6 +24,16 @@ export const ISSUES_TEXT = {
 
   /* The full view. */
   title: "Issues",
+  statsFailed: "Could not read the issue stats.",
+  statNew: "New · 24 h",
+  statEvents: "Events · 7 d",
+  statWidespread: "Most widespread",
+  statWidespreadNone: "No error shared by two services",
+  statWidespreadServices: (n: number) => `${n} services`,
+  sortMenu: (sort: string) => `Sort · ${sort}`,
+  panelClose: "Close issue",
+  peakAvg: (peak: string, avg: string) => `peak ${peak} · avg ${avg}`,
+  eventsLabel: "events",
   tag: "grouped errors",
   segments: { unresolved: "unresolved", resolved: "resolved", ignored: "ignored" } as const,
   sorts: { last: "last seen", volume: "volume", first: "first seen" } as const,

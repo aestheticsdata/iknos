@@ -39,3 +39,12 @@ export type GrouperPorts = {
   /** The next offset to read on this partition, committed to `iknos-grouper`. */
   commit: (partition: number, nextOffset: string) => Promise<void>;
 };
+
+/** What `mostWidespread` reads of an unresolved issue (IKN-133). */
+export type WidespreadCandidate = {
+  fingerprint: string;
+  service: string;
+  type: string | null;
+  message: string;
+  eventCount: number;
+};
