@@ -25,6 +25,7 @@
   --text-kicker: 0.5625rem; /* 9px */
 
   /* Hints and fine print under a field. */
+  --text-section: 0.59375rem; /* 9.5px — the compact sidebar's section labels (IKN-143) */
   --text-micro: 0.625rem; /* 10px */
 
   /* Log rows and table cells — the densest text in the product. */
@@ -38,6 +39,8 @@
 
   /* Input values and prose. */
   --text-ui: 0.75rem; /* 12px */
+  --text-nav: 0.78125rem; /* 12.5px — the sidebar's view rows (IKN-143) */
+  --text-brand: 0.84375rem; /* 13.5px — the sidebar wordmark (IKN-143) */
 
   /* Signal tile values — the biggest number on any screen. */
   --text-signal: 1.25rem; /* 20px */

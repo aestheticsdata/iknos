@@ -40,13 +40,13 @@ export const HostSelector = () => {
       onOpenChange={setOpen}
     >
       <DropdownMenuTrigger
-        className="flex h-9.5 w-full items-center gap-2.5 rounded-lg border border-ink-800 bg-ink-900 px-2.5 text-left text-xs text-slate-200 transition-colors duration-150 hover:border-slate-700 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+        className="flex h-7 w-full items-center gap-2 rounded-md border border-ink-800 bg-ink-900 px-2 text-left text-ui text-slate-200 transition-colors duration-150 hover:border-slate-700 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
         data-tour={TOUR_ANCHOR.host}
         data-testid="host-selector"
       >
         <span
           className={cn(
-            "size-2 flex-none rounded-full ring-3 transition-colors duration-200",
+            "size-1.5 flex-none rounded-full ring-2 transition-colors duration-200",
             first ? "bg-emerald-400 ring-emerald-950" : "bg-slate-600 ring-ink-850",
           )}
           aria-hidden="true"
