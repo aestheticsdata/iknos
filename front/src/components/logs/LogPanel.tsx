@@ -33,10 +33,10 @@ import type { Service } from "@lib/services";
  * reach into.
  *
  * Not `SURFACE_HEAD_BAND.chassis`: that pair is the inset one every other table uses, and this one
- * is inverted. `chassis-surface` over `chassis-inset` is `LogTable`'s "chrome above the stream,
+ * is inverted. `ink-900` over `ink-950` is `LogTable`'s "chrome above the stream,
  * not its first line" — a step lighter, where a `DenseTable` heading is a step darker.
  */
-const HEAD_BAND = "[--ik-head-bg:var(--color-chassis-surface)] [--ik-head-line:var(--color-chassis-border)]";
+const HEAD_BAND = "[--ik-head-bg:var(--color-ink-900)] [--ik-head-line:var(--color-ink-800)]";
 
 /**
  * How near the list's bottom edge, in pixels, counts as having reached it — a few rows, so the
@@ -537,7 +537,7 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
             type="button"
             onClick={backToTop}
             data-testid="new-lines-bar"
-            className="border-y border-chassis-border bg-chassis-raised px-3 py-1 text-label text-chassis-accent transition-[filter] duration-150 ease-out hover:brightness-110"
+            className="border-y border-ink-800 bg-ink-850 px-3 py-1 text-label text-cyan-400 transition-[filter] duration-150 ease-out hover:brightness-110"
           >
             {LOGS_TEXT.newLines(held)} · {LOGS_TEXT.resume}
           </button>
@@ -550,13 +550,13 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
          * across them, and the band stops 9px short of the edge where the rail was carved out.
          *
          * `HEAD_BAND` rather than `SURFACE_HEAD_BAND.chassis`: this table inverts the usual pair.
-         * `DenseTable`'s band is inset into its rows; the stream's is `chassis-surface`, a step
-         * *lighter* than the `chassis-inset` it sits above, so the headings read as chrome over the
+         * `DenseTable`'s band is inset into its rows; the stream's is `ink-900`, a step
+         * *lighter* than the `ink-950` it sits above, so the headings read as chrome over the
          * stream rather than as its first line (`LogTable` has the long version). The ink the
          * gradient paints across the rail has to be the ink the cells beside it are painted with.
          *
-         * `bg-chassis-inset` on the scroller, not only on the table inside it, so the strip beside
-         * the rows is the stream's own ground and not the `chassis-deep` of the section behind.
+         * `bg-ink-950` on the scroller, not only on the table inside it, so the strip beside
+         * the rows is the stream's own ground and not the `ink-950` of the section behind.
          */}
         {/*
          * The wrapper exists for the overlay: an element absolutely positioned over the *viewport*
@@ -570,7 +570,7 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
             onScroll={onScroll}
             onWheel={onWheel}
             data-testid="stream-scroll"
-            className={cn("ik-scroll ik-scroll-head h-full overflow-y-auto bg-chassis-inset", HEAD_BAND)}
+            className={cn("ik-scroll ik-scroll-head h-full overflow-y-auto bg-ink-950", HEAD_BAND)}
           >
             <LogTable
               items={items}
@@ -590,7 +590,7 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
           {/*
            * The append scrim — a page is on its way in at one of the scroll edges (IKN-59).
            *
-           * `chassis-deep` at 0.9, not the zone dim's own 0.6: that recipe is tuned to leave the
+           * `ink-950` at 0.9, not the zone dim's own 0.6: that recipe is tuned to leave the
            * rows underneath legible through a 180ms flash, and the point here is the opposite one —
            * this stands in *for* the rows while they are mid-reflow, so it has to read as opaque
            * rather than as a tint. `z-[44]`: above the lifted time handles at 40, or ten thousand
@@ -610,12 +610,12 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
           <div
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute inset-0 z-[44] flex items-center justify-center bg-chassis-deep/90 transition-opacity duration-150 ease-out",
+              "pointer-events-none absolute inset-0 z-[44] flex items-center justify-center bg-ink-950/90 transition-opacity duration-150 ease-out",
               appending ? "opacity-100" : "opacity-0",
             )}
           >
             {appendNote !== null && (
-              <span className="rounded-chip border border-chassis-border-strong bg-chassis-surface px-4 py-3 text-title text-chassis-text">
+              <span className="rounded-chip border border-ink-700 bg-ink-900 px-4 py-3 text-title text-slate-100">
                 <Pending>{appendNote}</Pending>
               </span>
             )}

@@ -11,13 +11,10 @@ import type { ReactNode } from "react";
  */
 export const DetailCard = ({ kicker, testId, className, children }: DetailCardProps) => (
   <section
-    className={cn(
-      "flex flex-none flex-col gap-2 rounded-card border border-work-border bg-work-surface px-3 py-2.5",
-      className,
-    )}
+    className={cn("flex flex-none flex-col gap-2 rounded-card border border-ink-800 bg-ink-900 px-3 py-2.5", className)}
     data-testid={testId}
   >
-    <h4 className="text-kicker tracking-kicker text-work-text-dim uppercase">{kicker}</h4>
+    <h4 className="text-kicker tracking-kicker text-slate-500 uppercase">{kicker}</h4>
     {children}
   </section>
 );

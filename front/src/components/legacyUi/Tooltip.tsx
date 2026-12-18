@@ -34,7 +34,7 @@ import type { ComponentPropsWithRef, FocusEvent, KeyboardEvent, ReactNode } from
  * The bubble's skin.
  *
  * **Always the chassis, whatever it is covering** — §3.1 puts everything that overhangs on the dark
- * ramp, and `chassis-raised` is one step up from the log panel it floats over while being a value
+ * ramp, and `ink-850` is one step up from the log panel it floats over while being a value
  * nothing on the work surface holds. That was the old component's rule too, and the one thing about
  * it worth keeping.
  *
@@ -63,7 +63,7 @@ import type { ComponentPropsWithRef, FocusEvent, KeyboardEvent, ReactNode } from
  * instead of beside the pointer.
  */
 const SURFACE =
-  "pointer-events-none z-60 inset-auto m-0 w-max max-w-60 whitespace-pre-line rounded-control border border-chassis-border-strong bg-chassis-raised/90 px-2 py-1.5 text-micro leading-hint text-chassis-text shadow-menu backdrop-blur-[3px]";
+  "pointer-events-none z-60 inset-auto m-0 w-max max-w-60 whitespace-pre-line rounded-control border border-ink-700 bg-ink-850/90 px-2 py-1.5 text-micro leading-hint text-slate-100 shadow-menu backdrop-blur-[3px]";
 
 /**
  * The chart tooltip's skin (IKN-86): the darker ink of the chart language, a 6px corner and a
@@ -430,8 +430,8 @@ export const TooltipBlock = ({
 
   return (
     <div className="flex flex-col">
-      <div className="text-row font-medium text-chassis-text-bright">{subject}</div>
-      {context ? <div className="text-chassis-text-dim">{context}</div> : null}
+      <div className="text-row font-medium text-slate-50">{subject}</div>
+      {context ? <div className="text-slate-500">{context}</div> : null}
 
       {rows.length > 0 ? (
         // Padding rather than `gap-x`, so the columns keep their spacing without the grid reserving
@@ -439,9 +439,9 @@ export const TooltipBlock = ({
         <div className={cn("mt-1 grid gap-y-0.5", wide ? "grid-cols-[auto_1fr_auto]" : "grid-cols-[auto_1fr]")}>
           {rows.map((row) => (
             <Fragment key={row.label}>
-              <div className="pr-4 text-chassis-text-dim">{row.label}</div>
-              <div className="text-right tabular-nums text-chassis-text">{row.value}</div>
-              {wide ? <div className="pl-3 text-right tabular-nums text-chassis-text">{row.extra}</div> : null}
+              <div className="pr-4 text-slate-500">{row.label}</div>
+              <div className="text-right tabular-nums text-slate-100">{row.value}</div>
+              {wide ? <div className="pl-3 text-right tabular-nums text-slate-100">{row.extra}</div> : null}
             </Fragment>
           ))}
         </div>

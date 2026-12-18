@@ -24,7 +24,7 @@ export const TrafficView = ({ services }: TrafficViewProps) => {
   if (!sites.includes(service)) {
     return (
       <div
-        className="flex h-full flex-col items-center justify-center gap-3 bg-work-ground px-3 text-row text-work-text-muted"
+        className="flex h-full flex-col items-center justify-center gap-3 bg-ink-950 px-3 text-row text-slate-400"
         data-testid="traffic-notice"
       >
         <p>{TRAFFIC_TEXT.notASite}</p>

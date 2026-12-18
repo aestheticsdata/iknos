@@ -50,7 +50,7 @@ export const Select = ({
             SURFACE_INSET_BG[surface],
             SURFACE_TEXT[surface],
             SURFACE_BORDER_STRONG[surface],
-            surface === "chassis" ? "focus:border-chassis-border-focus" : "focus:border-work-text-muted",
+            surface === "chassis" ? "focus:border-cyan-500" : "focus:border-slate-400",
           )}
           {...props}
         >

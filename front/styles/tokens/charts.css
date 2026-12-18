@@ -44,15 +44,15 @@
 
   /* ── Structure ───────────────────────────────────────────────────────────────────────────── */
   /* Baseline, axes, the ticks of buckets still to come. */
-  --color-chart-axis: var(--color-work-border);
+  --color-chart-axis: var(--color-ink-800);
   /* Day separators, vertical guides (dotted), and the empty segments of a share meter. */
-  --color-chart-grid: var(--color-work-border-strong);
+  --color-chart-grid: var(--color-slate-700);
   /* The dashed average and the peak/avg label. */
-  --color-chart-ref: var(--color-work-text-muted);
+  --color-chart-ref: var(--color-slate-400);
   --color-chart-label-muted: #8496a6;
   --color-chart-crosshair: rgb(203 216 208 / 0.5);
   /* The panel ground: the halo around the "now" dot and the backing behind the `avg` label. */
-  --color-chart-ground: var(--color-work-surface);
+  --color-chart-ground: var(--color-ink-900);
 
   /* ── Tooltip ─────────────────────────────────────────────────────────────────────────────── */
   --color-chart-tip-bg: #1e2733;
@@ -61,9 +61,9 @@
   --color-chart-tip-label: #b8c7cf;
 
   /* ── The dark rail (#171E27) ─────────────────────────────────────────────────────────────── */
-  --color-chart-spark-active: var(--color-chassis-accent);
+  --color-chart-spark-active: var(--color-cyan-400);
   --color-chart-spark: #7f93a0;
-  --color-chart-spark-axis: var(--color-chassis-border-strong);
+  --color-chart-spark-axis: var(--color-slate-700);
 
   /* ── Type and furniture ──────────────────────────────────────────────────────────────────── */
   /* peak/avg, avg, axis ticks under a panel. */

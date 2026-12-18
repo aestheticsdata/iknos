@@ -34,7 +34,7 @@ export const WhoisButton = ({ ip, whois }: WhoisButtonProps) => (
       aria-label={LOGS_TEXT.whoisLabel(ip)}
       data-testid="whois-lookup"
       className={cn(
-        "text-kicker transition-colors duration-150 ease-out hover:text-chassis-text disabled:opacity-60",
+        "text-kicker transition-colors duration-150 ease-out hover:text-slate-100 disabled:opacity-60",
         SURFACE_TEXT_DIM.chassis,
       )}
     >

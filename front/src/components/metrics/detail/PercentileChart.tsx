@@ -94,7 +94,7 @@ export const PercentileChart = ({ detail }: PercentileChartProps) => {
           )}
         />
       ) : (
-        <p className="flex flex-1 items-center justify-center text-row text-work-text-dim">{METRICS_TEXT.noChart}</p>
+        <p className="flex flex-1 items-center justify-center text-row text-slate-500">{METRICS_TEXT.noChart}</p>
       )}
       {/* Always rendered, so the card does not change height between a chart and its absence. */}
       <div className="flex h-3.5 flex-none justify-between text-chart-label tabular-nums text-chart-ref">

@@ -44,18 +44,18 @@ export const SpanInspector = ({ span, spans, timeline, tz, traceId }: SpanInspec
       data-testid="span-inspector"
     >
       {span === null ? (
-        <p className="px-3 py-4 text-row text-work-text-dim">{TRACES_TEXT.noSpan}</p>
+        <p className="px-3 py-4 text-row text-slate-500">{TRACES_TEXT.noSpan}</p>
       ) : (
         <>
           <header className="flex flex-none flex-col gap-1 px-3.5 pt-2.75">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-chip border border-work-border-strong px-1.5 text-kicker tracking-kicker text-work-text-dim uppercase">
+              <span className="rounded-chip border border-ink-700 px-1.5 text-kicker tracking-kicker text-slate-500 uppercase">
                 {TRACES_TEXT.kind[spanKindOf(span)]}
               </span>
-              <h2 className="font-mono text-ui font-semibold break-all text-work-text">{span.name}</h2>
-              <span className="text-label text-work-text-dim">{formatMicros(span.durationUs)}</span>
+              <h2 className="font-mono text-ui font-semibold break-all text-slate-100">{span.name}</h2>
+              <span className="text-label text-slate-500">{formatMicros(span.durationUs)}</span>
             </div>
-            <p className="text-micro text-work-text-dim">{TRACES_TEXT.spanIds(span.spanId, span.parentSpanId)}</p>
+            <p className="text-micro text-slate-500">{TRACES_TEXT.spanIds(span.spanId, span.parentSpanId)}</p>
             <CompareAttemptsLink
               span={span}
               spans={spans}
@@ -66,7 +66,7 @@ export const SpanInspector = ({ span, spans, timeline, tz, traceId }: SpanInspec
           <div
             role="tablist"
             aria-label={TRACES_TEXT.inspectorLabel}
-            className="flex flex-none gap-0.5 overflow-x-auto border-b border-work-border px-1.5 pt-1.5"
+            className="flex flex-none gap-0.5 overflow-x-auto border-b border-ink-800 px-1.5 pt-1.5"
           >
             {Object.values(INSPECTOR_TAB).map((key) => (
               <button
@@ -78,15 +78,15 @@ export const SpanInspector = ({ span, spans, timeline, tz, traceId }: SpanInspec
                 className={cn(
                   "flex h-9 items-center gap-1.5 border-b-2 px-3.5 text-dense transition-colors duration-150 ease-out",
                   tab === key
-                    ? "border-work-accent text-work-text"
-                    : "border-transparent text-work-text-dim hover:text-work-text",
+                    ? "border-cyan-500 text-slate-100"
+                    : "border-transparent text-slate-500 hover:text-slate-100",
                 )}
                 data-testid="inspector-tab"
                 data-tab={key}
               >
                 {TRACES_TEXT.tabs[key]}
                 {count[key] !== undefined && (
-                  <span className="rounded-chip border border-work-border-strong px-1 text-micro text-work-text-dim">
+                  <span className="rounded-chip border border-ink-700 px-1 text-micro text-slate-500">
                     {count[key]}
                   </span>
                 )}

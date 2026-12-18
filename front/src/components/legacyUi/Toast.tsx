@@ -76,8 +76,8 @@ const ToastHost = ({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: num
       <div
         key={toast.id}
         className={cn(
-          "pointer-events-auto flex items-center gap-2 rounded-control border border-chassis-border-strong",
-          "bg-chassis-raised px-2.5 py-1.5 font-mono text-dense shadow-menu",
+          "pointer-events-auto flex items-center gap-2 rounded-control border border-ink-700",
+          "bg-ink-850 px-2.5 py-1.5 font-mono text-dense shadow-menu",
           TONE_TEXT.chassis[toast.tone],
         )}
         data-testid="toast"
@@ -89,7 +89,7 @@ const ToastHost = ({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: num
           onClick={() => onDismiss(toast.id)}
           aria-label="Dismiss"
           data-testid="toast-dismiss"
-          className="text-chassis-text-dim transition-colors duration-150 ease-out hover:text-chassis-text"
+          className="text-slate-500 transition-colors duration-150 ease-out hover:text-slate-100"
         >
           ×
         </button>

@@ -57,7 +57,7 @@ export const ChassisFrame = ({ children }: { children: React.ReactNode }) => {
          */
         zoneFlashClass(pulse),
       )}
-      data-testid="chassis-frame"
+      data-testid="app-frame"
     >
       {children}
     </div>

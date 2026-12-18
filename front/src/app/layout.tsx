@@ -94,7 +94,7 @@ export const viewport: Viewport = {
   //
   // One of the three hexes in the codebase outside `styles/tokens/` — the other two are the
   // pinned-tab colour above and the manifest's, and all three are literals for the same reason.
-  // Next serialises this into a `<meta>` tag at build time, so `var(--color-chassis-deep)` here is
+  // Next serialises this into a `<meta>` tag at build time, so `var(--color-ink-950)` here is
   // not a colour, it is a string the browser discards. It must be kept equal to that token, which
   // is why it is written in the same lowercase form the token file uses: a grep for the value
   // finds both — and finds `site.webmanifest`, whose `theme_color` has to agree with this one or

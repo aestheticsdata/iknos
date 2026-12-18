@@ -25,23 +25,23 @@ export const MessageBlock = ({ title, tokens, messages }: MessageBlockProps) => 
   return (
     <div>
       <div className="flex items-center justify-between pb-1">
-        <span className="text-kicker tracking-kicker text-work-text-dim uppercase">
+        <span className="text-kicker tracking-kicker text-slate-500 uppercase">
           {title}
           {tokens !== null && ` · ${formatCount(tokens)}`}
         </span>
         <button
           type="button"
           onClick={copy}
-          className="h-5.5 rounded-control border border-work-border-strong px-2 text-label text-work-text transition-colors duration-150 ease-out hover:bg-work-inset"
+          className="h-5.5 rounded-control border border-ink-700 px-2 text-label text-slate-100 transition-colors duration-150 ease-out hover:bg-ink-950"
         >
           {copied ? TRACES_TEXT.copied : TRACES_TEXT.copy}
         </button>
       </div>
-      <pre className="ik-scroll-work max-h-58 overflow-x-auto overflow-y-auto rounded-control border border-work-border bg-work-inset px-3 py-2.5 text-row leading-relaxed whitespace-pre-wrap text-work-text">
+      <pre className="ik-scroll max-h-58 overflow-x-auto overflow-y-auto rounded-control border border-ink-800 bg-ink-950 px-3 py-2.5 text-row leading-relaxed whitespace-pre-wrap text-slate-100">
         {messages.map((message) => (
           <span key={message.position}>
             {message.role !== "" && (
-              <span className="text-work-text-dim">
+              <span className="text-slate-500">
                 [{TRACES_TEXT.role(message.role)}]{"\n"}
               </span>
             )}

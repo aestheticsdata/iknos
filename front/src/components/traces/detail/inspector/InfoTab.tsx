@@ -8,10 +8,10 @@ export const InfoTab = ({ span, spans, timeline }: InfoTabProps) => (
     {infoRows(span, spans, timeline).map((row) => (
       <div
         key={row.field}
-        className="grid grid-cols-[9rem_minmax(0,1fr)] gap-2.5 border-b border-work-border py-1.75 text-dense"
+        className="grid grid-cols-[9rem_minmax(0,1fr)] gap-2.5 border-b border-ink-800 py-1.75 text-dense"
       >
-        <dt className="pt-0.5 text-kicker tracking-kicker text-work-text-dim uppercase">{row.field}</dt>
-        <dd className="break-words text-work-text">{row.value}</dd>
+        <dt className="pt-0.5 text-kicker tracking-kicker text-slate-500 uppercase">{row.field}</dt>
+        <dd className="break-words text-slate-100">{row.value}</dd>
       </div>
     ))}
   </dl>

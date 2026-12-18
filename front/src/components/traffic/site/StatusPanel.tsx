@@ -31,10 +31,10 @@ export const StatusPanel = ({ traffic }: StatusPanelProps) => {
         testId="traffic-status"
       />
       {traffic.topCodes.length > 0 && (
-        <p className="flex flex-wrap gap-x-3 border-t border-work-border px-2 py-1.5 text-row text-work-text-muted tabular-nums">
+        <p className="flex flex-wrap gap-x-3 border-t border-ink-800 px-2 py-1.5 text-row text-slate-400 tabular-nums">
           {traffic.topCodes.map((code) => (
             <span key={code.code}>
-              <span className="text-work-text">{code.code}</span> {formatCount(code.requests)}
+              <span className="text-slate-100">{code.code}</span> {formatCount(code.requests)}
             </span>
           ))}
         </p>

@@ -45,7 +45,7 @@ export const PagesTable = ({ title, scope, rows, more }: PagesTableProps) => {
         empty={TRAFFIC_TEXT.emptyTable}
         testId={`traffic-${title.replace(/\s+/g, "-")}`}
       />
-      {more > 0 && <p className="px-2 py-1 text-row text-work-text-dim">{TRAFFIC_TEXT.morePages(more)}</p>}
+      {more > 0 && <p className="px-2 py-1 text-row text-slate-500">{TRAFFIC_TEXT.morePages(more)}</p>}
     </Card>
   );
 };

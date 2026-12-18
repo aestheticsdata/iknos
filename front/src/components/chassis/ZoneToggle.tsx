@@ -36,11 +36,11 @@ const HALVES: readonly Zone[] = ["utc", "local"];
  * `role="switch"`: a switch has an on and an off, and this has two peers.
  *
  * **The accent is the brand ink, not the healthy one, and the difference decides how it is used
- * here.** `chassis-accent` also paints a collector that is up, so a control wearing it on one side
+ * here.** `cyan-400` also paints a collector that is up, so a control wearing it on one side
  * of a pair could be read as *this clock is the well one*. What stops that reading is that the
  * block is never absent: it is on one half or the other at all times, and it is the same green in
  * both places. Green on a dot means a state was measured; green here means an option was chosen,
- * and it is the same pairing — `bg-chassis-accent` under `text-chassis-deep` — that `Button`'s
+ * and it is the same pairing — `bg-cyan-500` under `text-ink-950` — that `Button`'s
  * solid variant already uses for the one thing a screen is for.
  *
  * So: two real buttons in a `fieldset`, which is the idiom the range buttons three items to the
@@ -174,8 +174,8 @@ export const ZoneToggle = () => {
                * within the half's own edge and says which half has focus.
                *
                * And on the lit half it changes colour, which is the second thing the accent costs
-               * here: the base ring *is* `chassis-accent`, so on a half the accent has just filled
-               * it is green on green and there is no ring at all. `chassis-deep` is the ink already
+               * here: the base ring *is* `cyan-400`, so on a half the accent has just filled
+               * it is green on green and there is no ring at all. `ink-950` is the ink already
                * carrying the label on that ground, and it reads there at 8.22:1.
                */
               "relative flex min-w-[5ch] items-center justify-center px-2",

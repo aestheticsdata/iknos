@@ -16,7 +16,7 @@ const reasonLines = (reasons: GateVerdict["reasons"]): string[] => (Array.isArra
  * evaluation event per rule); otherwise it says how many there were.
  */
 export const ChecksTab = ({ gates }: ChecksTabProps) => {
-  if (gates.length === 0) return <p className="py-5.5 text-dense text-work-text-dim">{TRACES_TEXT.noChecks}</p>;
+  if (gates.length === 0) return <p className="py-5.5 text-dense text-slate-500">{TRACES_TEXT.noChecks}</p>;
   const failed = gates.filter((gate) => !gate.passed).length;
 
   return (
@@ -24,23 +24,23 @@ export const ChecksTab = ({ gates }: ChecksTabProps) => {
       className="flex flex-col"
       data-testid="span-checks"
     >
-      <p className="py-2 text-label text-work-text-dim">{TRACES_TEXT.checksSummary(gates.length - failed, failed)}</p>
+      <p className="py-2 text-label text-slate-500">{TRACES_TEXT.checksSummary(gates.length - failed, failed)}</p>
       {gates.map((gate) => (
         <div
           key={gate.node.spanId}
-          className="grid grid-cols-[6rem_minmax(0,1fr)] gap-2.5 border-t border-work-border py-2"
+          className="grid grid-cols-[6rem_minmax(0,1fr)] gap-2.5 border-t border-ink-800 py-2"
         >
           <span>
             <Badge tone={gate.passed ? "ok" : "error"}>{gate.passed ? TRACES_TEXT.passed : TRACES_TEXT.failed_}</Badge>
           </span>
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-dense text-work-text">{gate.node.name}</span>
+            <span className="text-dense text-slate-100">{gate.node.name}</span>
             {gate.verdicts.map((verdict) => (
               <div
                 key={verdict.spanId}
                 className="flex flex-col"
               >
-                <span className="text-label text-work-text-muted">
+                <span className="text-label text-slate-400">
                   {TRACES_TEXT.verdictLine(verdict.attempt)} ·{" "}
                   {verdict.passed ? TRACES_TEXT.passed : TRACES_TEXT.failed_}
                   {verdict.score !== null && ` · ${verdict.score.toFixed(2)}`}
@@ -49,7 +49,7 @@ export const ChecksTab = ({ gates }: ChecksTabProps) => {
                 {reasonLines(verdict.reasons).map((reason, index) => (
                   <span
                     key={reason}
-                    className="pl-3 text-label text-work-text"
+                    className="pl-3 text-label text-slate-100"
                   >
                     {TRACES_TEXT.ruleLine(index, reason)}
                   </span>

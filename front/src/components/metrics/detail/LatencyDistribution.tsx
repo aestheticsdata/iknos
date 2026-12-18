@@ -25,7 +25,7 @@ export const LatencyDistribution = ({ buckets, thresholdMs }: LatencyDistributio
       testId="latency-distribution"
     >
       {empty ? (
-        <p className="text-row text-work-text-dim">{METRICS_TEXT.distributionEmpty}</p>
+        <p className="text-row text-slate-500">{METRICS_TEXT.distributionEmpty}</p>
       ) : (
         <ul className="flex flex-col gap-1">
           {buckets.map((bucket, index) => (
@@ -33,7 +33,7 @@ export const LatencyDistribution = ({ buckets, thresholdMs }: LatencyDistributio
               <Tooltip
                 mode="hover"
                 content={METRICS_TEXT.bucketHint(bucketLabel(bucket), formatCount(bucket.count))}
-                className="flex items-center gap-2 text-row text-work-text-muted"
+                className="flex items-center gap-2 text-row text-slate-400"
               >
                 <span className="w-20 flex-none tabular-nums">{bucketLabel(bucket)}</span>
                 <span className="flex flex-1 justify-end">
@@ -42,7 +42,7 @@ export const LatencyDistribution = ({ buckets, thresholdMs }: LatencyDistributio
                     metric={TONE_METRIC[bucketTone(bucket, thresholdMs)]}
                   />
                 </span>
-                <span className="w-9 flex-none text-right tabular-nums text-work-text">
+                <span className="w-9 flex-none text-right tabular-nums text-slate-100">
                   {formatShare(shares[index])}
                 </span>
               </Tooltip>

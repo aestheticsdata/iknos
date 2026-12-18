@@ -32,10 +32,10 @@ export const AlertCard = ({ alert, now, onOpen }: { alert: AlertRow; now: number
       type="button"
       onClick={onOpen}
       className={cn(
-        "w-full border-work-border border-b border-l-3 px-2.75 py-2.25 text-left transition-colors duration-150 ease-out last:border-b-0",
+        "w-full border-ink-800 border-b border-l-3 px-2.75 py-2.25 text-left transition-colors duration-150 ease-out last:border-b-0",
         // The left rule is the severity, always — it is what makes a column of these scannable.
         TONE_FILL.work[tone].replace("bg-", "border-l-"),
-        firing ? "bg-work-error-bg hover:brightness-[1.04]" : "hover:bg-work-inset",
+        firing ? "bg-red-500/10 hover:brightness-[1.04]" : "hover:bg-ink-950",
       )}
       data-testid="alert-card"
       data-alert-id={alert.id}
@@ -45,7 +45,7 @@ export const AlertCard = ({ alert, now, onOpen }: { alert: AlertRow; now: number
         <span
           className={cn(
             "rounded-chip px-1.5 py-0.5 text-kicker tracking-kicker uppercase",
-            "bg-work-inset",
+            "bg-ink-950",
             TONE_TEXT.work[tone],
           )}
         >

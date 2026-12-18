@@ -24,12 +24,12 @@ export const StatusCodes = ({ split }: StatusCodesProps) => {
       testId="status-codes"
     >
       {parts.length === 0 ? (
-        <p className="text-row text-work-text-dim">{METRICS_TEXT.statusEmpty}</p>
+        <p className="text-row text-slate-500">{METRICS_TEXT.statusEmpty}</p>
       ) : (
         <>
           <div
             aria-hidden="true"
-            className="flex h-2.25 overflow-hidden rounded-chip bg-work-inset"
+            className="flex h-2.25 overflow-hidden rounded-chip bg-ink-950"
           >
             {parts.map((part) => (
               <span
@@ -45,10 +45,10 @@ export const StatusCodes = ({ split }: StatusCodesProps) => {
                 <Tooltip
                   mode="hover"
                   content={formatCount(part.count)}
-                  className="items-center gap-1.25 text-row text-work-text-muted"
+                  className="items-center gap-1.25 text-row text-slate-400"
                 >
                   <span className={cn("size-1.5 rounded-xs", TONE_FILL.work[STATUS_TONE[part.key]])} />
-                  {part.key} <span className="tabular-nums text-work-text">{formatShare(part.share)}</span>
+                  {part.key} <span className="tabular-nums text-slate-100">{formatShare(part.share)}</span>
                 </Tooltip>
               </li>
             ))}

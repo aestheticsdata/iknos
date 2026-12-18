@@ -9,8 +9,8 @@ import type { ClassValue } from "clsx";
  * **Without this it silently deletes font sizes.** tailwind-merge decides which classes conflict
  * from a table of Tailwind's *default* scales, and Iknos replaced those wholesale: the type steps
  * are `kicker … display`, not `xs … 9xl`. A name it does not recognise falls through to the
- * catch-all colour matcher, so `text-row` and `text-chassis-text` both land in `text-color` — one
- * group, last one wins — and `cn("text-row", "text-chassis-text")` returns just the colour. The
+ * catch-all colour matcher, so `text-row` and `text-slate-100` both land in `text-color` — one
+ * group, last one wins — and `cn("text-row", "text-slate-100")` returns just the colour. The
  * text renders at the inherited size, which is 16px against a design whose densest step is 10.5px.
  *
  * Nothing warns about this. It is a silent wrong-size, and it was found by a reviewer noticing

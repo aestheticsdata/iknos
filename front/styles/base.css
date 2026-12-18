@@ -16,14 +16,14 @@
   }
 
   /**
-   * The document is chassis-dark in both themes. The auth pages are chassis, and the work surface
+   * The document is ink-dark. The auth pages are chassis, and the work surface
    * arrives as *cards on top of it* — dark by default, light under `data-theme="light"`. Painting
    * the root anything else would mean every screen starting by covering it up.
    */
   /**
    * Theme D (IKN-127): an element's border is `ink-800` unless it says otherwise, which is what the
    * shadcn components assume when they write a bare `border`. Every legacy border names its colour
-   * (`SURFACE_BORDER`, `border-chassis-*`), so none of them moves.
+   * (`SURFACE_BORDER`), so none of them moves.
    */
   *,
   ::before,
@@ -32,8 +32,8 @@
   }
 
   html {
-    background-color: var(--color-chassis-deep);
-    color: var(--color-chassis-text);
+    background-color: var(--color-ink-950);
+    color: var(--color-slate-200);
     font-family: var(--font-mono);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -52,7 +52,7 @@
    * `:focus` so a mouse click on a button does not leave a ring behind.
    */
   :focus-visible {
-    outline: 2px solid var(--color-chassis-accent);
+    outline: 2px solid var(--color-cyan-400);
     outline-offset: 2px;
   }
 
@@ -115,9 +115,9 @@
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
-    -webkit-text-fill-color: var(--color-chassis-text);
-    -webkit-box-shadow: 0 0 0 1000px var(--color-chassis-inset) inset;
-    caret-color: var(--color-chassis-text);
+    -webkit-text-fill-color: var(--color-slate-200);
+    -webkit-box-shadow: 0 0 0 1000px var(--color-ink-900) inset;
+    caret-color: var(--color-slate-200);
     transition: background-color 9999s ease-out 0s;
   }
 }
