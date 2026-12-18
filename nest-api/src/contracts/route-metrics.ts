@@ -110,3 +110,33 @@ export type RouteDetail = {
   status: StatusSplit;
   meta: Meta;
 };
+
+/** One route of one service, in the cross-service table (IKN-135). */
+export type FleetRouteRow = RouteRow & { service: string };
+
+/** The metrics screen's KPIs over every scraped service (IKN-135). */
+export type FleetRouteKpis = {
+  requests: number;
+  /** Requests per second over the window. */
+  ratePerSec: number | null;
+  /** Percent, 0–100 — 5xx over all requests, all routes (the route rows' unit). */
+  errorRate: number | null;
+  errors: number;
+  /**
+   * Request-weighted mean of the route p95s. Percentiles do not merge exactly; this is the honest
+   * single number the samples allow, and the tile says so.
+   */
+  p95WeightedMs: number | null;
+  slowest: { service: string; method: string; route: string; p95: number } | null;
+};
+
+/** `GET /api/routes`: every scraped service's routes over one window (IKN-135). */
+export type FleetRouteList = {
+  from: string;
+  to: string;
+  p95ThresholdMs: number;
+  services: string[];
+  kpis: FleetRouteKpis;
+  routes: FleetRouteRow[];
+  meta: Meta;
+};
