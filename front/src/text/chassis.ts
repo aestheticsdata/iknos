@@ -24,6 +24,7 @@ export const CHASSIS_TEXT = {
   viewSets: "ai test sets",
   viewIssues: "issues",
   viewAlerts: "alerts",
+  viewHosts: "Hosts",
   paused: "paused",
   pausedHint: "Collection is disabled for this service",
   /* The left column of a rail row's bubble — table labels, read down rather than across. */
@@ -68,12 +69,6 @@ export const CHASSIS_TEXT = {
   ingestTransport: "via",
   ingestWriterLag: (count: string) => `lag ${count}`,
   ingestDeadLetters: (count: string) => `${count} in DLQ`,
-  storageTitle: "Storage & retention",
-  storageTag: "collector",
-  /* Stem only; `<Pending>` draws the dots — see `SERVICE_TEXT.loading` (IKN-57). */
-  storageLoading: "reading",
-  storageFailed: "Could not read storage usage.",
-  storageRetry: "retry",
   storageForever: "∞",
   storageOldest: (date: string) => `oldest ${date}`,
   storageNoPartition: "no partition yet",

@@ -27,6 +27,8 @@ export const ROUTES = {
   tracesSets: "/traces/sets",
   /** Two runs side by side: two attempts of one trace, or two traces (IKN-139). */
   tracesCompare: "/traces/compare",
+  /** Each host's CPU, memory, load and disk, and Iknos's own storage (IKN-141). */
+  hosts: "/hosts",
   /** What the collector's rule engine is saying about the fleet (IKN-15). */
   alerts: "/alerts",
   /**

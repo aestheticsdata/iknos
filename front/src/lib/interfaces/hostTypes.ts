@@ -6,6 +6,7 @@
  * after a restart, and a sampler that has stopped are none of them a machine at 0 %.
  */
 
+import type { DISK_INK } from "@lib/hostFormat";
 import type { Meta } from "@lib/logTypes";
 import type { SignalPoint } from "@lib/serviceTypes";
 
@@ -77,3 +78,6 @@ export type HostSeries = {
 
 /** `GET /api/host/list` — the machines with samples, the one Iknos runs on first (IKN-122). */
 export type HostList = { hosts: string[] };
+
+/** Where a disk bar stands against the `disk_space` lines (IKN-141). */
+export type DiskInk = (typeof DISK_INK)[keyof typeof DISK_INK];
