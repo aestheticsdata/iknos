@@ -110,7 +110,7 @@ export const CHASSIS_TEXT = {
   /* The permanent legend. Every entry here is a shortcut that works — which is why `⌘I` was absent
      until IKN-14 gave it something to open. A legend advertising a dead key is worse than a short
      legend. */
-  keyLegend: "j/k move · ⏎ open · ⌥⏎ trace · ⌘I issue · / query · ⌘K palette",
+  keyLegend: "j/k move · ⏎ open · ⌥⏎ trace · ⌘I issue · / query · S services · ⌘B sidebar · ⌘K palette",
   /* The status bar's alert cell — the bar's first interactive element (IKN-15 §4). It reads the
      same number as the rail badge, from the same provider, and it is absent at zero rather than
      saying so: `0 alerts` in permanent chrome is reassurance nobody checked. */

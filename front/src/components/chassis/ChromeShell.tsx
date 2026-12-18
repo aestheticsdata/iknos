@@ -1,5 +1,6 @@
 "use client";
 
+import { useSidebar } from "@components/ui/sidebar";
 import { useSelectedService, useSignalsOpen } from "@lib/chassisState";
 import { CommandProvider } from "@lib/commandState";
 import { LOG_QUERY_VIEWS, ROUTES } from "@lib/routes";
@@ -27,6 +28,7 @@ export const ChromeShell = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const [selected] = useSelectedService();
   const [, toggleSignals] = useSignalsOpen();
+  const { toggleSidebar } = useSidebar();
 
   const onChromeAction = useCallback(
     (action: ChromeAction) => {
@@ -47,12 +49,15 @@ export const ChromeShell = ({ children }: { children: React.ReactNode }) => {
         case "logout":
           void logout();
           break;
+        case "sidebar":
+          toggleSidebar();
+          break;
         default:
           // `palette` and `close` are answered inside `CommandProvider`, which owns that flag.
           break;
       }
     },
-    [router, logout, pathname, selected, toggleSignals],
+    [router, logout, pathname, selected, toggleSignals, toggleSidebar],
   );
 
   return (

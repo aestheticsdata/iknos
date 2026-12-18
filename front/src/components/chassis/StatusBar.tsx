@@ -1,13 +1,12 @@
 "use client";
 
-import { Tooltip } from "@components/legacyUi/Tooltip";
+import { HostBadges } from "@components/chassis/host/HostBadges";
 import { useSelectedService, useTimeRange } from "@lib/chassisState";
 import { useChromeMode } from "@lib/commandState";
 import { formatDuration } from "@lib/duration";
 import { formatCount } from "@lib/format";
 import { ROUTES } from "@lib/routes";
 import { useAlertCounts } from "@lib/useAlertCounts";
-import { cn } from "@lib/utils";
 import { useViewStatus } from "@lib/viewStatus";
 import { CHASSIS_TEXT } from "@text/chassis";
 import Link from "next/link";
@@ -37,26 +36,29 @@ export const StatusBar = () => {
   const [service] = useSelectedService();
   const [range] = useTimeRange();
   const mode = useChromeMode();
-  const { live, count, tookMs } = useViewStatus();
+  const { count, tookMs } = useViewStatus();
   const { total: firing } = useAlertCounts();
 
+  /*
+   * Theme D (IKN-128, `ANSWERS.md` §4): 28 px, mono 10.5 px, from 1024 px only. The tail moved to
+   * the top bar's LIVE. The host badges sit here, at the right, until the Hosts screen (IKN-141)
+   * takes over the machine panel they open.
+   */
   return (
     <footer
-      className="flex h-6 flex-none items-center gap-3 border-t border-chassis-border bg-chassis-surface px-3.5 text-kicker tracking-control text-chassis-text-dim"
+      className="hidden h-statusbar flex-none items-center gap-3 border-t border-ink-800 bg-ink-950 px-4 font-mono text-row text-slate-500 lg:flex"
       data-testid="status-bar"
     >
-      {/* Every cell's text is live — the mode flips under a modal, the count and the query time move
-          with each fetch — so a cell is addressed by `data-cell`, never by what it currently says. */}
-      {/* The mode is what tells you why `j` just did nothing: a modal has the keyboard. */}
+      {/* Every cell's text is live, so a cell is addressed by `data-cell`, never by what it says. */}
       <span
-        className="text-chassis-text-muted"
+        className="rounded-sm bg-cyan-950 px-1.5 text-cyan-400 transition-colors duration-150"
         data-testid="status-cell"
         data-cell="mode"
       >
         {mode === "MODAL" ? CHASSIS_TEXT.modeModal : CHASSIS_TEXT.modeNormal}
       </span>
-      <Divider />
       <span
+        className="text-slate-400"
         data-testid="status-cell"
         data-cell="scope"
       >
@@ -69,19 +71,6 @@ export const StatusBar = () => {
       >
         {range}
       </span>
-
-      {live !== null && (
-        <>
-          <Divider />
-          <span
-            className={cn("transition-colors duration-150 ease-out", live && "text-chassis-accent")}
-            data-testid="status-cell"
-            data-cell="tail"
-          >
-            {live ? CHASSIS_TEXT.tailOn : CHASSIS_TEXT.tailOff}
-          </span>
-        </>
-      )}
 
       {count !== null && (
         <>
@@ -112,27 +101,26 @@ export const StatusBar = () => {
       {firing !== null && firing > 0 && (
         <>
           <Divider />
-          <Tooltip
-            mode="hover"
-            content={CHASSIS_TEXT.alertsCounterHint}
+          <Link
+            href={ROUTES.alerts}
+            title={CHASSIS_TEXT.alertsCounterHint}
+            data-testid="status-alerts-link"
+            className="text-red-400 tabular-nums transition-colors duration-150 hover:text-red-300"
           >
-            <Link
-              href={ROUTES.alerts}
-              data-testid="status-alerts-link"
-              className="text-chassis-error tabular-nums transition-[filter] duration-150 ease-out hover:brightness-125"
-            >
-              {CHASSIS_TEXT.alertsCounter(firing)}
-            </Link>
-          </Tooltip>
+            {CHASSIS_TEXT.alertsCounter(firing)}
+          </Link>
         </>
       )}
 
       <span
-        className="ml-auto hidden text-chassis-text-dim rail:inline"
+        className="ml-auto hidden xl:inline"
         data-testid="status-cell"
         data-cell="keys"
       >
         {CHASSIS_TEXT.keyLegend}
+      </span>
+      <span className="ml-auto flex xl:ml-0">
+        <HostBadges />
       </span>
     </footer>
   );
@@ -141,7 +129,7 @@ export const StatusBar = () => {
 const Divider = () => (
   <span
     aria-hidden
-    className="text-chassis-border-strong"
+    className="text-ink-800"
   >
     │
   </span>

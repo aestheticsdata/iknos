@@ -43,7 +43,7 @@ export const ChassisFrame = ({ children }: { children: React.ReactNode }) => {
          * in an unpositioned scroller anchored to the page and scrolled the document. Positioned,
          * this box is the last containing block anything inside can reach, and it clips it.
          */
-        "relative flex h-dvh flex-col overflow-hidden bg-chassis-deep font-mono",
+        "relative flex h-dvh overflow-hidden bg-background font-sans text-foreground",
         /*
          * The scrim that steps the rest of the screen back while the timestamps come forward —
          * IKN-49. Unconditional, because it is not a state: it is a `::after` whose opacity is

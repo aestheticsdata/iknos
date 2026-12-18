@@ -11,5 +11,5 @@ type MissingValueProps<T> = {
  */
 export const MissingValue = <T,>({ value, format }: MissingValueProps<T>) => {
   const text = orMissing(value, format);
-  return text === MISSING ? <span className="text-slate-500">{MISSING}</span> : <>{text}</>;
+  return text === MISSING ? <span className="text-slate-500">{MISSING}</span> : text;
 };
