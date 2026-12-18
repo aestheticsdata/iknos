@@ -1,4 +1,6 @@
-import { Badge } from "@components/legacyUi/Badge";
+import { Badge } from "@components/ui/badge";
+import { TONE, TONE_BADGE, TONE_CHIP } from "@lib/toneInk";
+import { cn } from "@lib/utils";
 import { TRACES_TEXT } from "@text/traces";
 
 import type { GateVerdict, GateView } from "@lib/interfaces/spanKindTypes";
@@ -31,7 +33,12 @@ export const ChecksTab = ({ gates }: ChecksTabProps) => {
           className="grid grid-cols-[6rem_minmax(0,1fr)] gap-2.5 border-t border-ink-800 py-2"
         >
           <span>
-            <Badge tone={gate.passed ? "ok" : "error"}>{gate.passed ? TRACES_TEXT.passed : TRACES_TEXT.failed_}</Badge>
+            <Badge
+              variant="outline"
+              className={cn(TONE_BADGE, TONE_CHIP[gate.passed ? TONE.ok : TONE.error])}
+            >
+              {gate.passed ? TRACES_TEXT.passed : TRACES_TEXT.failed_}
+            </Badge>
           </span>
           <div className="flex min-w-0 flex-col gap-0.5">
             <span className="text-dense text-slate-100">{gate.node.name}</span>

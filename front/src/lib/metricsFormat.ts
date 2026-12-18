@@ -1,6 +1,6 @@
 import { ABSENT, formatMs } from "@lib/serviceFormat";
 
-import type { Tone } from "@components/legacyUi/surface";
+import type { Tone } from "@lib/interfaces/toneTypes";
 import type {
   LatencyBucket,
   Percentile,

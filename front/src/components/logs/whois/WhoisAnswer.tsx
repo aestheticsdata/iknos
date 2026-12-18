@@ -1,9 +1,9 @@
 "use client";
 
-import { Pending } from "@components/legacyUi/Pending";
-import { SURFACE_TEXT, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED, TONE_TEXT } from "@components/legacyUi/surface";
-import { Tooltip } from "@components/legacyUi/Tooltip";
+import { LoadingNote } from "@components/states/LoadingNote";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@components/ui/tooltip";
 import { WHOIS_STATUS } from "@lib/interfaces/whoisTypes";
+import { TONE, TONE_TEXT } from "@lib/toneInk";
 import { cn } from "@lib/utils";
 import { whoisNetwork, whoisPlace, whoisUnknown } from "@lib/whoisFormat";
 import { LOGS_TEXT } from "@text/logs";
@@ -42,14 +42,14 @@ export const WhoisAnswer = ({ whois, className }: WhoisAnswerProps) => {
 const WhoisBody = ({ whois }: WhoisAnswerProps) => {
   if (whois.loading) {
     return (
-      <span className={SURFACE_TEXT_DIM.chassis}>
-        <Pending>{LOGS_TEXT.whoisLoading}</Pending>
+      <span className="text-slate-500">
+        <LoadingNote>{LOGS_TEXT.whoisLoading}</LoadingNote>
       </span>
     );
   }
 
   if (whois.error !== null) {
-    return <span className={TONE_TEXT.chassis.warn}>{whois.error}</span>;
+    return <span className={TONE_TEXT[TONE.warn]}>{whois.error}</span>;
   }
 
   return whois.answer === null ? null : <WhoisFacts answer={whois.answer} />;
@@ -62,7 +62,7 @@ const WhoisFacts = ({ answer }: WhoisFactsProps) => {
     return (
       <span
         data-whois-status={answer.status}
-        className={SURFACE_TEXT_DIM.chassis}
+        className="text-slate-500"
       >
         {whoisUnknown(answer.reason)}
       </span>
@@ -73,18 +73,19 @@ const WhoisFacts = ({ answer }: WhoisFactsProps) => {
   const network = whoisNetwork(answer);
 
   return (
-    <Tooltip
-      mode="hover"
-      content={answer.cached ? LOGS_TEXT.whoisCached : LOGS_TEXT.whoisFresh}
-      data-whois-status={answer.status}
-      data-whois-cached={answer.cached}
-      className="flex flex-col"
-    >
-      {place !== null && <span className={SURFACE_TEXT.chassis}>{place}</span>}
-      {network !== null && <span className={SURFACE_TEXT_MUTED.chassis}>{network}</span>}
-      {place === null && network === null && (
-        <span className={SURFACE_TEXT_DIM.chassis}>{whoisUnknown(answer.reason)}</span>
-      )}
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          className="flex flex-col"
+          data-whois-status={answer.status}
+          data-whois-cached={answer.cached}
+        >
+          {place !== null && <span className="text-slate-100">{place}</span>}
+          {network !== null && <span className="text-slate-400">{network}</span>}
+          {place === null && network === null && <span className="text-slate-500">{whoisUnknown(answer.reason)}</span>}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{answer.cached ? LOGS_TEXT.whoisCached : LOGS_TEXT.whoisFresh}</TooltipContent>
     </Tooltip>
   );
 };

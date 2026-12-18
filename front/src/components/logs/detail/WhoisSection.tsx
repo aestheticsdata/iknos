@@ -1,6 +1,6 @@
 "use client";
 
-import { Pending } from "@components/legacyUi/Pending";
+import { LoadingNote } from "@components/states/LoadingNote";
 import { Button } from "@components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@components/ui/collapsible";
 import { WHOIS_STATUS } from "@lib/interfaces/whoisTypes";
@@ -54,7 +54,7 @@ export const WhoisSection = ({ ip, open, onOpenChange }: WhoisSectionProps) => {
           data-testid="whois-answer"
         >
           {whois.loading ? (
-            <Pending>{LOGS_TEXT.loading}</Pending>
+            <LoadingNote>{LOGS_TEXT.loading}</LoadingNote>
           ) : whois.error ? (
             <span className="flex items-center gap-2 text-red-400">
               {whois.error}

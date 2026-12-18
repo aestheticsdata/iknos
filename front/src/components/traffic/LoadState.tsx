@@ -1,4 +1,4 @@
-import { Pending } from "@components/legacyUi/Pending";
+import { LoadingNote } from "@components/states/LoadingNote";
 import { TRAFFIC_TEXT } from "@text/traffic";
 
 /** Reading, or the error with a retry — the two states before a traffic payload exists. */
@@ -17,7 +17,7 @@ export const LoadState = ({ error, onRetry }: LoadStateProps) => (
         </button>
       </p>
     ) : (
-      <Pending>{TRAFFIC_TEXT.loading}</Pending>
+      <LoadingNote>{TRAFFIC_TEXT.loading}</LoadingNote>
     )}
   </div>
 );

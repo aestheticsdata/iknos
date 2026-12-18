@@ -8,7 +8,7 @@ import { SERVICE_TEXT } from "./service";
 
 /**
  * Every string in the app that names something still in flight, and the one rule they share:
- * the word is theirs, the dots are `<Pending>`'s (IKN-57).
+ * the word is theirs, the spinner is `<LoadingNote>`'s (IKN-57).
  *
  * A guard rather than a design driven out test-first — the rule was decided when the mark was, and
  * this exists because it is invisible at the call site and costs nothing to break. Someone adding a
@@ -17,7 +17,7 @@ import { SERVICE_TEXT } from "./service";
  * line ending in an ellipsis that does not move reads as an answer, and at 10px that ellipsis is
  * not even three dots.
  *
- * The pointer is deliberate: dots are now something only `ik-pending` can produce, which is what
+ * The pointer is deliberate: motion is something only `<LoadingNote>` can produce, which is what
  * makes the invariant structural rather than a thing to remember.
  */
 const PENDING_COPY: Array<[string, string]> = [

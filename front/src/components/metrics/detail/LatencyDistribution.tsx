@@ -1,8 +1,7 @@
-import { ShareMeter } from "@components/charts/ShareMeter";
-import { Tooltip } from "@components/legacyUi/Tooltip";
-import { TONE_METRIC } from "@lib/charts/metricTokens";
+import { HBarList } from "@components/charts/kit/HBarList";
 import { formatCount } from "@lib/format";
 import { bucketLabel, bucketShares, bucketTone, formatShare } from "@lib/metricsFormat";
+import { TONE_COLOR } from "@lib/toneInk";
 import { METRICS_TEXT } from "@text/metrics";
 import { DetailCard } from "./DetailCard";
 
@@ -27,28 +26,16 @@ export const LatencyDistribution = ({ buckets, thresholdMs }: LatencyDistributio
       {empty ? (
         <p className="text-row text-slate-500">{METRICS_TEXT.distributionEmpty}</p>
       ) : (
-        <ul className="flex flex-col gap-1">
-          {buckets.map((bucket, index) => (
-            <li key={`${bucket.fromMs}-${bucket.toMs}`}>
-              <Tooltip
-                mode="hover"
-                content={METRICS_TEXT.bucketHint(bucketLabel(bucket), formatCount(bucket.count))}
-                className="flex items-center gap-2 text-row text-slate-400"
-              >
-                <span className="w-20 flex-none tabular-nums">{bucketLabel(bucket)}</span>
-                <span className="flex flex-1 justify-end">
-                  <ShareMeter
-                    share={shares[index] ?? 0}
-                    metric={TONE_METRIC[bucketTone(bucket, thresholdMs)]}
-                  />
-                </span>
-                <span className="w-9 flex-none text-right tabular-nums text-slate-100">
-                  {formatShare(shares[index])}
-                </span>
-              </Tooltip>
-            </li>
-          ))}
-        </ul>
+        <HBarList
+          items={buckets.map((bucket, index) => ({
+            label: bucketLabel(bucket),
+            value: shares[index] ?? 0,
+            color: TONE_COLOR[bucketTone(bucket, thresholdMs)],
+            hint: METRICS_TEXT.bucketHint(bucketLabel(bucket), formatCount(bucket.count)),
+          }))}
+          formatValue={(share) => formatShare(Number(share))}
+          className="gap-2"
+        />
       )}
     </DetailCard>
   );

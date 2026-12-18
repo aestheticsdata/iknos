@@ -8,7 +8,7 @@ export const ISSUES_TEXT = {
   panelTitle: "Issues · fingerprints",
   panelNote: "unresolved",
   more: (n: number) => `${n} more unresolved · open Issues →`,
-  /* Stem only; `<Pending>` draws the dots — see `SERVICE_TEXT.loading` (IKN-57). */
+  /* Stem only; `<LoadingNote>` draws the spinner — see `SERVICE_TEXT.loading` (IKN-57). */
   loading: "reading",
   /*
    * Three absences, never collapsed into one.

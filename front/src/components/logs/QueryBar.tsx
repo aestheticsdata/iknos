@@ -1,14 +1,16 @@
 "use client";
 
-import { Badge } from "@components/legacyUi/Badge";
-import { Button } from "@components/legacyUi/Button";
-import { Field } from "@components/legacyUi/Field";
-import { Select } from "@components/legacyUi/Select";
-import { Tooltip } from "@components/legacyUi/Tooltip";
+import { Badge } from "@components/ui/badge";
+import { Button } from "@components/ui/button";
+import { Input } from "@components/ui/input";
+import { Label } from "@components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@components/ui/select";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@components/ui/tooltip";
 import { useCommand } from "@lib/commandState";
 import { formatDuration } from "@lib/duration";
 import { isFilterActive, LOG_FILTER_KEYS } from "@lib/logQuery";
 import { FILTERABLE_LEVELS } from "@lib/logTypes";
+import { TONE, TONE_BADGE, TONE_CHIP } from "@lib/toneInk";
 import { cn } from "@lib/utils";
 import { defaultZonedInput, parseZonedInstant } from "@lib/zone";
 import { useZone } from "@lib/zoneState";
@@ -26,8 +28,7 @@ import type { LogFilterKey, LogQueryState } from "@lib/logQuery";
  * feeds three endpoints and none of them belong to a bar.
  *
  * It is the top edge of the **dark** log window inset into the light work surface (§U3: the log
- * stream is the one place you are genuinely in a terminal), so everything here is theme D ink and
- * every primitive is handed `surface="chassis"`.
+ * stream is the one place you are genuinely in a terminal), so everything here is theme D ink.
  */
 
 /** A filter being composed, before it becomes a chip. Never more than one at a time — see `Drawer`. */
@@ -40,6 +41,10 @@ type Draft = { key: LogFilterKey; value: string };
  * error and fatal under it — the exact misreading that makes someone believe a service is calm.
  * `≥ warn` costs two characters and cannot be misread.
  */
+/** The drawers' field label and control, on theme D's inset ground. */
+const DRAWER_LABEL = "text-micro font-normal text-slate-500";
+const DRAWER_CONTROL = "h-7 w-full border-ink-700 bg-ink-950 text-xs data-[size=sm]:h-7";
+
 const levelLabel = (level: string) => `≥ ${level}`;
 
 const displayValue = (key: LogFilterKey, value: string) => (key === "level" ? levelLabel(value) : value);
@@ -185,8 +190,9 @@ export const QueryBar = ({
         {/* Opening is a pointer action, so closing has to be one too — see `Drawer`'s cancel. */}
         {!draft && unset.length > 0 && (
           <Button
+            type="button"
             ref={triggerRef}
-            variant="quiet"
+            variant="outline"
             onClick={() => setDraft({ key: unset[0], value: seedFor(unset[0]) })}
             data-testid="add-filter"
             className="h-6 px-2"
@@ -200,8 +206,9 @@ export const QueryBar = ({
               takes no side, so there is no state where it has nothing left to add. */}
           {!jumpOpen && (
             <Button
+              type="button"
               ref={jumpTriggerRef}
-              variant="quiet"
+              variant="outline"
               onClick={() => setJumpOpen(true)}
               data-testid="jump-to-time"
               className="h-6 px-2"
@@ -213,8 +220,8 @@ export const QueryBar = ({
           {pinned && (
             <>
               <Badge
-                tone="info"
-                surface="chassis"
+                variant="outline"
+                className={cn(TONE_BADGE, TONE_CHIP[TONE.info])}
                 data-testid="pinned-badge"
               >
                 {LOGS_TEXT.pinnedWindow}
@@ -224,7 +231,8 @@ export const QueryBar = ({
                * writing `range` while an explicit `from`/`to` outranks them, so they look broken.
                */}
               <Button
-                variant="quiet"
+                type="button"
+                variant="outline"
                 onClick={onUnpinWindow}
                 data-testid="unpin"
                 className="h-6 px-2"
@@ -250,26 +258,30 @@ export const QueryBar = ({
 
           {/* A toggle with a stable name and `aria-pressed`, like LIVE beside it: the panel it opens is
               a state of the view, and the name should not rewrite itself to say which. */}
-          <Tooltip
-            mode="hover"
-            content={LOGS_TEXT.ipGroupsHint}
-          >
-            <Button
-              variant="quiet"
-              onClick={onToggleIpGroups}
-              aria-pressed={ipGroupsOpen}
-              data-testid="ip-groups-toggle"
-              className={cn(
-                "h-6 px-2 transition-[color,border-color,filter,background-color] duration-150 ease-out",
-                ipGroupsOpen && "border-cyan-500 text-cyan-400 hover:text-cyan-400",
-              )}
-            >
-              {LOGS_TEXT.ipGroups}
-            </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="inline-flex">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onToggleIpGroups}
+                  aria-pressed={ipGroupsOpen}
+                  data-testid="ip-groups-toggle"
+                  className={cn(
+                    "h-6 px-2 transition-[color,border-color,filter,background-color] duration-150 ease-out",
+                    ipGroupsOpen && "border-cyan-500 text-cyan-400 hover:text-cyan-400",
+                  )}
+                >
+                  {LOGS_TEXT.ipGroups}
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{LOGS_TEXT.ipGroupsHint}</TooltipContent>
           </Tooltip>
 
           <Button
-            variant="quiet"
+            type="button"
+            variant="outline"
             onClick={onRefresh}
             data-testid="refresh"
             className="h-6 px-2"
@@ -366,35 +378,39 @@ const FilterChip = ({
      * what changes — because a name that rewrites itself reads as two different controls.
      */}
     {/* The glyph and the bubble both flip with `active`; the name below does not. */}
-    <Tooltip
-      mode="hover"
-      content={active ? LOGS_TEXT.filterOn : LOGS_TEXT.filterOff}
-    >
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-pressed={active}
-        aria-label={`${name}:${value}`}
-        data-testid="filter-toggle"
-        className="ml-0.5 px-0.5 leading-none text-slate-500 transition-colors duration-150 ease-out hover:text-slate-100"
-      >
-        {active ? "×" : "+"}
-      </button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="inline-flex">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-pressed={active}
+            aria-label={`${name}:${value}`}
+            data-testid="filter-toggle"
+            className="ml-0.5 px-0.5 leading-none text-slate-500 transition-colors duration-150 ease-out hover:text-slate-100"
+          >
+            {active ? "×" : "+"}
+          </button>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{active ? LOGS_TEXT.filterOn : LOGS_TEXT.filterOff}</TooltipContent>
     </Tooltip>
     {/* ⚠️ One glyph from the toggle, and this one drops the filter. Its own name, never a fuzzy match. */}
-    <Tooltip
-      mode="hover"
-      content={LOGS_TEXT.removeFilter}
-    >
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={`${LOGS_TEXT.removeFilter} — ${name}:${value}`}
-        data-testid="filter-remove"
-        className="px-0.5 text-kicker leading-none text-slate-500 transition-colors duration-150 ease-out hover:text-slate-100"
-      >
-        rm
-      </button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="inline-flex">
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label={`${LOGS_TEXT.removeFilter} — ${name}:${value}`}
+            data-testid="filter-remove"
+            className="px-0.5 text-kicker leading-none text-slate-500 transition-colors duration-150 ease-out hover:text-slate-100"
+          >
+            rm
+          </button>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{LOGS_TEXT.removeFilter}</TooltipContent>
     </Tooltip>
   </span>
 );
@@ -434,7 +450,9 @@ const Drawer = ({
   returnFocusTo: React.RefObject<HTMLButtonElement | null>;
   fallbackFocusTo: React.RefObject<HTMLUListElement | null>;
 }) => {
-  const keyRef = useRef<HTMLSelectElement>(null);
+  const keyRef = useRef<HTMLButtonElement>(null);
+  const keyId = useId();
+  const valueId = useId();
 
   useEffect(() => {
     keyRef.current?.focus();
@@ -460,59 +478,101 @@ const Drawer = ({
       data-testid="filter-drawer"
       className="flex flex-wrap items-end gap-2 rounded-control border border-ink-800 bg-ink-950 px-2 py-1.5"
     >
-      {/* `Select` and `Field` spread onto the control itself, so these name the `<select>` and the
-          `<input>` — the things a script picks from and types into. */}
-      <Select
-        ref={keyRef}
-        surface="chassis"
-        label={LOGS_TEXT.addFilter}
-        value={draft.key}
-        data-testid="filter-drawer-key"
-        onChange={(event) => {
-          const key = event.target.value as LogFilterKey;
-          onChange({ key, value: onSeed(key) });
-        }}
-        options={keyOptions.map((key) => ({ value: key, label: LOGS_TEXT.filterNames[key] }))}
-        className="w-[112px]"
-      />
-
-      {closedSet ? (
+      {/* The test ids name the controls themselves — the trigger a script opens and the `<input>`
+          it types into. */}
+      <div className="flex w-28 flex-col gap-1">
+        <Label
+          htmlFor={keyId}
+          className={DRAWER_LABEL}
+        >
+          {LOGS_TEXT.addFilter}
+        </Label>
         <Select
-          surface="chassis"
-          label={LOGS_TEXT.filterNames[draft.key]}
-          value={draft.value}
-          onChange={(event) => onChange({ key: draft.key, value: event.target.value })}
-          data-testid="filter-drawer-value"
-          options={
-            draft.key === "service"
-              ? services.map((service) => ({ value: service, label: service }))
-              : FILTERABLE_LEVELS.map((level) => ({ value: level, label: levelLabel(level) }))
-          }
-          className="w-[184px]"
-        />
-      ) : (
-        // Same name as the closed-set select above: one of the two renders, and both are the value.
-        <Field
-          surface="chassis"
-          label={LOGS_TEXT.filterNames[draft.key]}
-          value={draft.value}
-          onChange={(event) => onChange({ key: draft.key, value: event.target.value })}
-          data-testid="filter-drawer-value"
-          required
-          // `required` alone accepts `"   "`. This makes the browser demand a non-space character,
-          // so the refusal comes with its own message instead of a submit that quietly does nothing.
-          // A JSX string attribute is not a JS string literal — it does no escape processing, so
-          // this is one backslash, not two, and reads as "contains a non-space character".
-          pattern=".*\S.*"
-          autoComplete="off"
-          spellCheck={false}
-          className="w-[184px]"
-        />
-      )}
+          value={draft.key}
+          onValueChange={(next) => {
+            const key = next as LogFilterKey;
+            onChange({ key, value: onSeed(key) });
+          }}
+        >
+          <SelectTrigger
+            ref={keyRef}
+            id={keyId}
+            size="sm"
+            className={DRAWER_CONTROL}
+            data-testid="filter-drawer-key"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="border-ink-800">
+            {keyOptions.map((key) => (
+              <SelectItem
+                key={key}
+                value={key}
+              >
+                {LOGS_TEXT.filterNames[key]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex w-46 flex-col gap-1">
+        <Label
+          htmlFor={valueId}
+          className={DRAWER_LABEL}
+        >
+          {LOGS_TEXT.filterNames[draft.key]}
+        </Label>
+        {closedSet ? (
+          <Select
+            value={draft.value}
+            onValueChange={(value) => onChange({ key: draft.key, value })}
+          >
+            <SelectTrigger
+              id={valueId}
+              size="sm"
+              className={DRAWER_CONTROL}
+              data-testid="filter-drawer-value"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="border-ink-800">
+              {(draft.key === "service"
+                ? services.map((service) => ({ value: service, label: service }))
+                : FILTERABLE_LEVELS.map((level) => ({ value: level, label: levelLabel(level) }))
+              ).map((option) => (
+                <SelectItem
+                  key={option.value}
+                  value={option.value}
+                >
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : (
+          // Same name as the closed-set select above: one of the two renders, and both are the value.
+          <Input
+            id={valueId}
+            value={draft.value}
+            onChange={(event) => onChange({ key: draft.key, value: event.target.value })}
+            data-testid="filter-drawer-value"
+            required
+            // `required` alone accepts `"   "`. This makes the browser demand a non-space character,
+            // so the refusal comes with its own message instead of a submit that quietly does nothing.
+            // A JSX string attribute is not a JS string literal — it does no escape processing, so
+            // this is one backslash, not two, and reads as "contains a non-space character".
+            pattern=".*\S.*"
+            autoComplete="off"
+            spellCheck={false}
+            className={DRAWER_CONTROL}
+          />
+        )}
+      </div>
 
       <Button
         type="submit"
-        variant="quiet"
+        variant="outline"
         data-testid="filter-drawer-submit"
         className="h-7 px-2"
       >
@@ -526,7 +586,7 @@ const Drawer = ({
        */}
       <Button
         type="button"
-        variant="quiet"
+        variant="outline"
         onClick={onCancel}
         data-testid="filter-drawer-close"
         className="h-7 px-2"
@@ -561,6 +621,7 @@ const TimeJumpDrawer = ({
   returnFocusTo: React.RefObject<HTMLButtonElement | null>;
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const jumpId = useId();
   const [value, setValue] = useState(() => defaultZonedInput(tz));
 
   useEffect(() => {
@@ -587,22 +648,29 @@ const TimeJumpDrawer = ({
       data-testid="jump-drawer"
       className="flex flex-wrap items-end gap-2 rounded-control border border-ink-800 bg-ink-950 px-2 py-1.5"
     >
-      <Field
-        ref={inputRef}
-        surface="chassis"
-        type="datetime-local"
-        step={1}
-        label={LOGS_TEXT.jumpToTime}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        data-testid="jump-input"
-        required
-        className="w-[210px]"
-      />
+      <div className="flex w-52 flex-col gap-1">
+        <Label
+          htmlFor={jumpId}
+          className={DRAWER_LABEL}
+        >
+          {LOGS_TEXT.jumpToTime}
+        </Label>
+        <Input
+          ref={inputRef}
+          id={jumpId}
+          type="datetime-local"
+          step={1}
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          data-testid="jump-input"
+          required
+          className={DRAWER_CONTROL}
+        />
+      </div>
 
       <Button
         type="submit"
-        variant="quiet"
+        variant="outline"
         data-testid="jump-submit"
         className="h-7 px-2"
       >
@@ -611,7 +679,7 @@ const TimeJumpDrawer = ({
 
       <Button
         type="button"
-        variant="quiet"
+        variant="outline"
         onClick={onCancel}
         data-testid="jump-close"
         className="h-7 px-2"
@@ -629,8 +697,8 @@ const TimeJumpDrawer = ({
  * the state is what a reader needs, and "pressed" carries it once instead of the name meaning two
  * different things at two different times.
  *
- * The dot is decoration here, not a `ui/Dot` — that primitive is a labelled `role="img"` by
- * construction, and inside a button its label would be glued onto the button's own name. The button
+ * The dot is decoration here, not a labelled `role="img"` pastille like the issue rows' — inside a
+ * button its label would be glued onto the button's own name. The button
  * says LIVE in words already, which is also the answer for anyone who cannot separate the hues.
  *
  * `animate-pulse-live` is the house's one liveness animation and it is what distinguishes a page
@@ -642,33 +710,36 @@ const TimeJumpDrawer = ({
  * here would claim a reason that is often untrue.
  */
 const LiveToggle = ({ live, onToggle }: { live: boolean; onToggle: () => void }) => (
-  <Tooltip
-    mode="hover"
-    content={LOGS_TEXT.liveHint}
-  >
-    <Button
-      variant="quiet"
-      onClick={onToggle}
-      aria-pressed={live}
-      /* The text reads LIVE or PAUSED by state; `aria-pressed` says which, this says where. */
-      data-testid="live-toggle"
-      /* The four properties written out rather than `transition-colors`: `Button` already sets
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <span className="inline-flex">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onToggle}
+          aria-pressed={live}
+          /* The text reads LIVE or PAUSED by state; `aria-pressed` says which, this says where. */
+          data-testid="live-toggle"
+          /* The four properties written out rather than `transition-colors`: `Button` already sets
          `transition-[filter,background-color,color]`, and tailwind-merge keeps only the last transition
          utility — a bare `transition-colors` here would silently delete the hover brightness. */
-      className={cn(
-        "h-6 gap-1.5 px-2 transition-[color,border-color,filter,background-color] duration-150 ease-out",
-        live && "border-cyan-500 text-cyan-400 hover:text-cyan-400",
-      )}
-    >
-      {live ? (
-        <span
-          aria-hidden
-          className="size-1.5 shrink-0 animate-pulse-live rounded-full bg-cyan-500"
-        />
-      ) : (
-        <span aria-hidden>❙❙</span>
-      )}
-      {live ? LOGS_TEXT.live : LOGS_TEXT.paused}
-    </Button>
+          className={cn(
+            "h-6 gap-1.5 px-2 transition-[color,border-color,filter,background-color] duration-150 ease-out",
+            live && "border-cyan-500 text-cyan-400 hover:text-cyan-400",
+          )}
+        >
+          {live ? (
+            <span
+              aria-hidden
+              className="size-1.5 shrink-0 animate-pulse-live rounded-full bg-cyan-500"
+            />
+          ) : (
+            <span aria-hidden>❙❙</span>
+          )}
+          {live ? LOGS_TEXT.live : LOGS_TEXT.paused}
+        </Button>
+      </span>
+    </TooltipTrigger>
+    <TooltipContent>{LOGS_TEXT.liveHint}</TooltipContent>
   </Tooltip>
 );

@@ -1,9 +1,10 @@
 "use client";
 
-import { useToast } from "@components/legacyUi/Toast";
 import { useAlertClaims } from "@lib/alertClaims";
 import { readApiError } from "@lib/api";
 import { mutateWithCsrf } from "@lib/csrf";
+import { showToast } from "@lib/toast";
+import { TONE } from "@lib/toneInk";
 import { usePolledResource } from "@lib/usePolledResource";
 import { ALERTS_TEXT } from "@text/alerts";
 import { useCallback, useEffect, useMemo } from "react";
@@ -105,7 +106,6 @@ const LANDED: Record<AlertAction, string> = {
  * set rather than a map. See `alertClaims.tsx`.
  */
 export const useAlertActions = () => {
-  const toast = useToast();
   const claims = useAlertClaims();
 
   const run = useCallback(
@@ -114,16 +114,16 @@ export const useAlertActions = () => {
 
       try {
         await mutateWithCsrf(`/alerts/${id}/${action}`, duration === undefined ? {} : { data: { duration } });
-        toast.show(LANDED[action], "ok");
+        showToast(LANDED[action], TONE.ok);
         // The claim stands until a payload agrees with it — dropping it here would put the row
         // back for the rest of the poll interval, having just been acknowledged.
       } catch (cause) {
         // The rollback, and there is nothing to undo: the row was only ever hidden by the claim.
         claims.drop(id);
-        toast.show(readApiError(cause, ALERTS_TEXT.actionFailed), "error");
+        showToast(readApiError(cause, ALERTS_TEXT.actionFailed), TONE.error);
       }
     },
-    [claims.claim, claims.drop, toast],
+    [claims.claim, claims.drop],
   );
 
   return run;

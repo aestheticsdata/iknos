@@ -1,78 +1,13 @@
 /**
- * The chart language (IKN-86, direction D · Hybrid): one set of inks for every chart in the app.
- *
- * A metric keeps its colour everywhere it is drawn: visitors green, page views blue, bots amber,
- * errors red. `src/lib/charts/metricTokens.ts` holds the metric → token mapping, so a chart asks for
- * a metric, never for a colour.
- *
- * Each series has three inks. The **full** one is for its bars. The **strong** one is for the
- * 24h trend curve. The **tint** is what the bars step back to while that curve is drawn over them.
- *
- * Where a value already exists in the palette under another name it is an alias, not a second copy,
- * so the two can never drift apart.
- *
- * These are the dark theme's values (2026-11-12). The originals, tuned for the light work surface,
- * are in `tokens/light.css`.
+ * The three series inks still read outside the chart kit (IKN-86): the AI quality chart's two lines
+ * (`stroke-chart-views`, `stroke-chart-bots`) and the failure table's share bars (`bg-chart-neutral`).
+ * Every other chart draws through `components/charts/kit/` on the theme D plot tokens below.
  */
 @theme {
-  /* ── Series ──────────────────────────────────────────────────────────────────────────────── */
-  --color-chart-visitors: #6fa385;
-  --color-chart-visitors-strong: #a5d1b6;
-  --color-chart-visitors-tint: #2f4a3c;
   --color-chart-views: #6a9bc0;
-  --color-chart-views-strong: #a3c6e0;
-  --color-chart-views-tint: #2a4257;
   --color-chart-bots: #c89a3e;
-  --color-chart-bots-strong: #e6bd6a;
-  /* Above a threshold, and the SLO line. */
-  --color-chart-error: #e4736b;
-  /* "ok" bars under a threshold, and any count with no metric of its own. */
+  /* Any count with no metric of its own. */
   --color-chart-neutral: #5c7886;
-  /* The p50 → p99 strip. */
-  --color-chart-range: #3d4f5b;
-  --color-chart-p95: var(--color-chart-bots);
-  --color-chart-gauge: var(--color-chart-visitors);
-
-  /*
-   * The same series as **text**: the totals a panel prints in its series' colour. `pnpm run
-   * contrast` holds all four at 4.5:1 on the work surface, in both themes.
-   */
-  --color-chart-visitors-ink: #86b99a;
-  --color-chart-views-ink: #7fa8c4;
-  --color-chart-bots-ink: #e0ae55;
-  --color-chart-error-ink: var(--color-chart-error);
-
-  /* ── Structure ───────────────────────────────────────────────────────────────────────────── */
-  /* Baseline, axes, the ticks of buckets still to come. */
-  --color-chart-axis: var(--color-ink-800);
-  /* Day separators, vertical guides (dotted), and the empty segments of a share meter. */
-  --color-chart-grid: var(--color-slate-700);
-  /* The dashed average and the peak/avg label. */
-  --color-chart-ref: var(--color-slate-400);
-  --color-chart-label-muted: #8496a6;
-  --color-chart-crosshair: rgb(203 216 208 / 0.5);
-  /* The panel ground: the halo around the "now" dot and the backing behind the `avg` label. */
-  --color-chart-ground: var(--color-ink-900);
-
-  /* ── Tooltip ─────────────────────────────────────────────────────────────────────────────── */
-  --color-chart-tip-bg: #1e2733;
-  --color-chart-tip-fg: #e3ebe6;
-  --color-chart-tip-muted: #9fb3bf;
-  --color-chart-tip-label: #b8c7cf;
-
-  /* ── The dark rail (#171E27) ─────────────────────────────────────────────────────────────── */
-  --color-chart-spark-active: var(--color-cyan-400);
-  --color-chart-spark: #7f93a0;
-  --color-chart-spark-axis: var(--color-slate-700);
-
-  /* ── Type and furniture ──────────────────────────────────────────────────────────────────── */
-  /* peak/avg, avg, axis ticks under a panel. */
-  --text-chart-label: 0.59375rem; /* 9.5px */
-  /* min/max and time ticks on a compact gauge. Not `chart-axis`: that is the axis colour. */
-  --text-chart-tick: 0.53125rem; /* 8.5px */
-  --radius-chart-tip: 6px;
-  --shadow-chart-tip: 0 8px 24px rgb(10 18 24 / 0.3);
-  --tracking-chart-tip: 0.08em;
 }
 
 /**

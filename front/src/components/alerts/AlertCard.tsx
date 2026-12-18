@@ -1,7 +1,7 @@
 "use client";
 
-import { SURFACE_TEXT, SURFACE_TEXT_DIM, SURFACE_TEXT_MUTED, TONE_FILL, TONE_TEXT } from "@components/legacyUi/surface";
 import { formatDuration, formatValue, openFor, SEVERITY_TONE } from "@lib/alertFormat";
+import { TONE_FILL, TONE_TEXT } from "@lib/toneInk";
 import { cn } from "@lib/utils";
 import { ALERTS_TEXT } from "@text/alerts";
 
@@ -34,7 +34,7 @@ export const AlertCard = ({ alert, now, onOpen }: { alert: AlertRow; now: number
       className={cn(
         "w-full border-ink-800 border-b border-l-3 px-2.75 py-2.25 text-left transition-colors duration-150 ease-out last:border-b-0",
         // The left rule is the severity, always — it is what makes a column of these scannable.
-        TONE_FILL.work[tone].replace("bg-", "border-l-"),
+        TONE_FILL[tone].replace("bg-", "border-l-"),
         firing ? "bg-red-500/10 hover:brightness-[1.04]" : "hover:bg-ink-950",
       )}
       data-testid="alert-card"
@@ -43,25 +43,21 @@ export const AlertCard = ({ alert, now, onOpen }: { alert: AlertRow; now: number
     >
       <div className="mb-1 flex items-center gap-1.75">
         <span
-          className={cn(
-            "rounded-chip px-1.5 py-0.5 text-kicker tracking-kicker uppercase",
-            "bg-ink-950",
-            TONE_TEXT.work[tone],
-          )}
+          className={cn("rounded-chip px-1.5 py-0.5 text-kicker tracking-kicker uppercase bg-ink-950", TONE_TEXT[tone])}
         >
           {ALERTS_TEXT.states[alert.state]}
         </span>
-        <span className={cn("text-micro tabular-nums", TONE_TEXT.work[tone])}>
+        <span className={cn("text-micro tabular-nums", TONE_TEXT[tone])}>
           {ALERTS_TEXT.since(formatDuration(openFor(alert, now)))}
         </span>
       </div>
 
       {/* Verbatim, and `break-all` because an expression is one unbreakable token to a browser. */}
-      <p className={cn("text-row leading-snug break-all", SURFACE_TEXT.work)}>{alert.expr}</p>
+      <p className="text-row leading-snug break-all text-slate-100">{alert.expr}</p>
 
-      <p className={cn("mt-0.75 text-micro", SURFACE_TEXT_MUTED.work)}>
+      <p className="mt-0.75 text-micro text-slate-400">
         {alert.service} ·{" "}
-        <span className={cn("font-medium", alert.value === null ? SURFACE_TEXT_DIM.work : TONE_TEXT.work[tone])}>
+        <span className={cn("font-medium", alert.value === null ? "text-slate-500" : TONE_TEXT[tone])}>
           {/* `—` when there is no reading. Never a zero — see `formatValue`. */}
           {formatValue(alert.value, alert.unit)}
         </span>

@@ -1,11 +1,13 @@
 "use client";
 
-import { Badge } from "@components/legacyUi/Badge";
+import { Badge } from "@components/ui/badge";
 import { SPAN_KIND } from "@lib/interfaces/spanKindTypes";
 import { CONTENT_STATE } from "@lib/interfaces/traceSpanTypes";
 import { contentOf, hasContent, messagesOf } from "@lib/runInsights";
 import { CONTENT_KEY, spanKindOf } from "@lib/spanKind";
+import { TONE, TONE_BADGE, TONE_CHIP } from "@lib/toneInk";
 import { runStartLabel } from "@lib/traceFormat";
+import { cn } from "@lib/utils";
 import { TRACES_TEXT } from "@text/traces";
 import { MessageBlock } from "./MessageBlock";
 
@@ -48,7 +50,12 @@ export const ContentTab = ({ span, spans, tz }: ContentTabProps) => {
     >
       <div className="flex flex-wrap items-center gap-2">
         {span.contentUntilUs !== null && (
-          <Badge tone="warn">{TRACES_TEXT.contentExpires(runStartLabel(span.contentUntilUs, tz))}</Badge>
+          <Badge
+            variant="outline"
+            className={cn(TONE_BADGE, TONE_CHIP[TONE.warn])}
+          >
+            {TRACES_TEXT.contentExpires(runStartLabel(span.contentUntilUs, tz))}
+          </Badge>
         )}
         <span className="text-micro text-slate-500">{TRACES_TEXT.contentRetention(span.contentDays)}</span>
       </div>
@@ -78,7 +85,12 @@ const Missing = ({ title, lead, body }: MissingProps) => (
     className="my-2.5 flex flex-col items-start gap-2 rounded-control border border-dashed border-ink-700 px-4.5 py-5.5"
     data-testid="content-missing"
   >
-    <Badge tone="neutral">{title}</Badge>
+    <Badge
+      variant="outline"
+      className={cn(TONE_BADGE, TONE_CHIP[TONE.neutral])}
+    >
+      {title}
+    </Badge>
     {lead !== undefined && <p className="text-ui font-semibold text-slate-100">{lead}</p>}
     <p className="text-dense text-slate-400">{body}</p>
   </div>

@@ -42,7 +42,7 @@ export const TRAFFIC_TEXT = {
   sitesHeading: "sites with traffic",
   noSites: "No website is registered yet.",
   noRequests: "no requests in this range",
-  /* Stem only; `<Pending>` draws the dots — see `SERVICE_TEXT.loading` (IKN-57). */
+  /* Stem only; `<LoadingNote>` draws the spinner — see `SERVICE_TEXT.loading` (IKN-57). */
   loading: "reading",
   failed: "Could not read this site's traffic.",
   overviewFailed: "Could not read the sites' traffic.",
@@ -91,7 +91,6 @@ export const TRAFFIC_TEXT = {
   devices: "devices",
   hourOfDay: "hour of day",
   hourOfDayLabel: "Page views by hour of day, in your time zone",
-  hourName: (hour: number) => `${String(hour).padStart(2, "0")}:00 → ${String((hour + 1) % 24).padStart(2, "0")}:00`,
   bots: "bots",
   scanners: (requests: string, addresses: string) => `scanners: ${requests} requests from ${addresses} addresses`,
   previewTag: "preview",

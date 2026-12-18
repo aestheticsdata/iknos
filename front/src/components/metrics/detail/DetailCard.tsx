@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 /**
  * The detail column's small card — a kicker and a body, the mockup's three right-hand panels.
  *
- * Not `Card`: that one's header is a sans title over a rule, and these are three lines of mono
+ * Not shadcn's `Card`: that one's header is a sans title over a rule, and these are three lines of mono
  * data under a letter-spaced kicker with no rule at all. Sharing the shell here is what keeps the
  * three the same, which is the only thing a column of three cards has to get right.
  */

@@ -185,9 +185,8 @@ export const useCommand = (name: CommandName, handler: Handler): void => {
 /**
  * Declare that this component is covering the screen while `open`.
  *
- * Called by `Modal`, so every overlay in the application counts without its author having to
- * remember — the rule that only `esc` acts under a modal is then true because it is enforced in
- * one place rather than because each modal opted in.
+ * Called by every dialog in the application (the alert, the trace, add-to-set, the palette, the
+ * host selector), so the rule that only `esc` acts under a modal holds while any of them is up.
  */
 export const useModalOpen = (open: boolean): void => {
   const bus = useContext(BusContext);
@@ -198,7 +197,7 @@ export const useModalOpen = (open: boolean): void => {
   }, [bus, open]);
 };
 
-/** Falls back to a no-op outside a provider: the auth screens render `Modal` with no chassis. */
+/** Falls back to a no-op outside a provider: the auth screens render with no chassis. */
 export const usePalette = (): { open: boolean; show: () => void; hide: () => void } => {
   const bus = useContext(BusContext);
   const { paletteOpen } = useContext(StateContext);

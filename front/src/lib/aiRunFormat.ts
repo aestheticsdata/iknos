@@ -1,8 +1,8 @@
 import { CHECKS, REVIEW, TELEMETRY } from "@lib/interfaces/aiRunTypes";
 import { ratePct } from "@lib/versionDelta";
 
-import type { Tone } from "@components/legacyUi/surface";
 import type { Checks, Rate, Review, Telemetry } from "@lib/interfaces/aiRunTypes";
+import type { Tone } from "@lib/interfaces/toneTypes";
 
 /** How the AI traces screens print their values (IKN-91 … IKN-94). Pure. */
 

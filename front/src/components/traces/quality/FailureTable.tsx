@@ -1,13 +1,15 @@
-import { Badge } from "@components/legacyUi/Badge";
-import { DenseTable } from "@components/legacyUi/DenseTable";
+import { DataTable } from "@components/table/DataTable";
+import { Badge } from "@components/ui/badge";
 import { signed } from "@lib/aiRunFormat";
 import { formatCount } from "@lib/format";
+import { TONE_BADGE, TONE_CHIP } from "@lib/toneInk";
+import { cn } from "@lib/utils";
 import { TRACES_TEXT } from "@text/traces";
 import { TicketCell } from "./TicketCell";
 
-import type { Column } from "@components/legacyUi/DenseTable";
-import type { Tone } from "@components/legacyUi/surface";
+import type { Column } from "@components/table/interfaces/dataTableTypes";
 import type { FailurePattern, TicketContext, Ticketing } from "@lib/interfaces/aiRunTypes";
+import type { Tone } from "@lib/interfaces/toneTypes";
 
 /** The trend against the window before: more failures is red, fewer green, a new gate failing says so. */
 function trendOf(pattern: FailurePattern) {
@@ -55,7 +57,14 @@ export const FailureTable = ({ failures, ticketing, context }: FailureTableProps
       header: TRACES_TEXT.colTrend,
       render: (pattern) => {
         const trend = trendOf(pattern);
-        return <Badge tone={trend.tone}>{trend.text}</Badge>;
+        return (
+          <Badge
+            variant="outline"
+            className={cn(TONE_BADGE, TONE_CHIP[trend.tone])}
+          >
+            {trend.text}
+          </Badge>
+        );
       },
     },
     {
@@ -80,7 +89,7 @@ export const FailureTable = ({ failures, ticketing, context }: FailureTableProps
         <h2 className="flex-1 font-sans text-ui font-medium text-slate-100">{TRACES_TEXT.failuresTitle}</h2>
         <span className="text-label text-slate-500">{TRACES_TEXT.failuresScope(context.range)}</span>
       </header>
-      <DenseTable
+      <DataTable
         columns={columns}
         rows={failures}
         rowKey={(pattern) => pattern.gate}

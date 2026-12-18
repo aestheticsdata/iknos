@@ -46,7 +46,7 @@ export const METRICS_TEXT = {
   /* ── Whole-view states ────────────────────────────────────────────────────────────────────── */
   pickService: "Pick a service in the rail — routes are a property of one service.",
   notScraped: "This service exposes no /metrics, so there is no route to measure.",
-  /* Stem only; `<Pending>` draws the dots — see `SERVICE_TEXT.loading` (IKN-57). */
+  /* Stem only; `<LoadingNote>` draws the spinner — see `SERVICE_TEXT.loading` (IKN-57). */
   loading: "reading",
   failed: "Could not read this service's routes.",
   detailFailed: "Could not read this route.",

@@ -6,7 +6,7 @@ import { RevealToggle } from "@components/auth/RevealToggle";
 import { StrengthMeter } from "@components/auth/StrengthMeter";
 import { registerSchema } from "@components/auth/schemas";
 import { useAuthForm } from "@components/auth/useAuthForm";
-import { Pending } from "@components/legacyUi/Pending";
+import { LoadingNote } from "@components/states/LoadingNote";
 import { Button } from "@components/ui/button";
 import { postJson, readApiError } from "@lib/api";
 import { SECRET_RULES } from "@lib/fieldLimits";
@@ -196,7 +196,7 @@ export const RegisterForm = ({ sealed }: { sealed: boolean }) => {
             disabled={dead}
             type="submit"
           >
-            {busy ? <Pending>{t.submitting}</Pending> : t.submit}
+            {busy ? <LoadingNote>{t.submitting}</LoadingNote> : t.submit}
           </Button>
           <span className="text-row text-slate-500">{AUTH_TEXT.login.or}</span>
           <Link

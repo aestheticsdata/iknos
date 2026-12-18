@@ -103,6 +103,14 @@ export const AreaPlot = ({
         {plotYAxis(formatY)}
         {plotTooltip()}
         {plotLegend(series.length)}
+        {threshold !== null && (
+          <ReferenceLine
+            y={threshold}
+            stroke="var(--color-slate-400)"
+            strokeDasharray="4 4"
+            ifOverflow="extendDomain"
+          />
+        )}
         {series.map((s) => (
           <Line
             key={s.key}

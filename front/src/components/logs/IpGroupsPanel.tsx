@@ -1,17 +1,11 @@
 "use client";
 
-import { Button } from "@components/legacyUi/Button";
-import { Pending } from "@components/legacyUi/Pending";
-import {
-  SURFACE_BORDER,
-  SURFACE_TEXT,
-  SURFACE_TEXT_DIM,
-  SURFACE_TEXT_MUTED,
-  TONE_TEXT,
-} from "@components/legacyUi/surface";
-import { Tooltip } from "@components/legacyUi/Tooltip";
 import { WhoisAnswer } from "@components/logs/whois/WhoisAnswer";
 import { WhoisButton } from "@components/logs/whois/WhoisButton";
+import { LoadingNote } from "@components/states/LoadingNote";
+import { Button } from "@components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@components/ui/tooltip";
+import { TONE, TONE_TEXT } from "@lib/toneInk";
 import { useWhois } from "@lib/useWhois";
 import { cn } from "@lib/utils";
 import { fullInstant, timeOfDay } from "@lib/zone";
@@ -78,7 +72,7 @@ export const IpGroupsPanel = ({
     <div className="min-h-0 overflow-hidden">
       {/* Capped at a third of a laptop screen: the stream under it is still the view. */}
       <section
-        className={cn("ik-scroll max-h-56 overflow-y-auto border-b bg-ink-950", SURFACE_BORDER.chassis)}
+        className="ik-scroll max-h-56 overflow-y-auto border-b bg-ink-950 border-ink-800"
         aria-label={LOGS_TEXT.ipGroupsLabel}
       >
         <IpGroupsBody
@@ -105,12 +99,13 @@ const IpGroupsBody = ({ groups, loading, error, activeIp, onFilter, onCopy, onRe
       <Strip>
         <span
           role="alert"
-          className={TONE_TEXT.chassis.error}
+          className={TONE_TEXT[TONE.error]}
         >
           {error}
         </span>
         <Button
-          variant="quiet"
+          type="button"
+          variant="outline"
           onClick={onRetry}
           data-testid="ip-groups-retry"
         >
@@ -121,7 +116,7 @@ const IpGroupsBody = ({ groups, loading, error, activeIp, onFilter, onCopy, onRe
   }
 
   if (groups === null) {
-    return <Strip>{loading && <Pending>{LOGS_TEXT.loading}</Pending>}</Strip>;
+    return <Strip>{loading && <LoadingNote>{LOGS_TEXT.loading}</LoadingNote>}</Strip>;
   }
 
   if (groups.groups.length === 0) {
@@ -133,7 +128,7 @@ const IpGroupsBody = ({ groups, loading, error, activeIp, onFilter, onCopy, onRe
 
   return (
     <>
-      <table className={cn("w-full border-collapse text-row tabular-nums", SURFACE_TEXT.chassis)}>
+      <table className="w-full border-collapse text-row tabular-nums text-slate-100">
         <thead>
           <tr>
             <HeaderCell>{LOGS_TEXT.ipGroupsColumns.ip}</HeaderCell>
@@ -192,7 +187,7 @@ const IpGroupRow = ({ group, share, active, tz, onFilter, onCopy }: IpGroupRowPr
           would take width from the bar for an answer that is not there. */}
       {whois.requested && (
         <tr
-          className={cn("border-b", SURFACE_BORDER.chassis)}
+          className="border-b border-ink-800"
           data-testid="ip-group-whois"
         >
           <td
@@ -218,46 +213,46 @@ const IpGroupLine = ({ group, share, active, tz, onFilter, onCopy, whois }: IpGr
     data-testid="ip-group"
     data-ip={group.ip}
     className={cn(
-      "group cursor-pointer border-b transition-colors duration-150 ease-out",
-      SURFACE_BORDER.chassis,
+      "group cursor-pointer border-b transition-colors duration-150 ease-out border-ink-800",
       active && "bg-ink-850",
     )}
   >
     <td className={cn(CELL, "whitespace-nowrap")}>
       <span className="inline-flex items-center gap-2">
-        <Tooltip
-          mode="hover"
-          content={LOGS_TEXT.filterIp}
-        >
-          <button
-            type="button"
-            aria-label={`${LOGS_TEXT.filterIp} — ${group.ip}`}
-            data-testid="ip-group-filter"
-            className="text-left"
-          >
-            {group.ip}
-          </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex">
+              <button
+                type="button"
+                aria-label={`${LOGS_TEXT.filterIp} — ${group.ip}`}
+                data-testid="ip-group-filter"
+                className="text-left"
+              >
+                {group.ip}
+              </button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{LOGS_TEXT.filterIp}</TooltipContent>
         </Tooltip>
-        <Tooltip
-          mode="hover"
-          content={LOGS_TEXT.copyIp}
-        >
-          <button
-            type="button"
-            // Stops here: the row's own click would narrow the stream as well as copy.
-            onClick={(event) => {
-              event.stopPropagation();
-              onCopy(group.ip);
-            }}
-            aria-label={`${LOGS_TEXT.copyIp} — ${group.ip}`}
-            data-testid="ip-group-copy"
-            className={cn(
-              "text-kicker transition-colors duration-150 ease-out hover:text-slate-100",
-              SURFACE_TEXT_DIM.chassis,
-            )}
-          >
-            {LOGS_TEXT.copy}
-          </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex">
+              <button
+                type="button"
+                // Stops here: the row's own click would narrow the stream as well as copy.
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onCopy(group.ip);
+                }}
+                aria-label={`${LOGS_TEXT.copyIp} — ${group.ip}`}
+                data-testid="ip-group-copy"
+                className="text-kicker transition-colors duration-150 ease-out hover:text-slate-100 text-slate-500"
+              >
+                {LOGS_TEXT.copy}
+              </button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{LOGS_TEXT.copyIp}</TooltipContent>
         </Tooltip>
         <WhoisButton
           ip={group.ip}
@@ -284,15 +279,17 @@ const IpGroupLine = ({ group, share, active, tz, onFilter, onCopy, whois }: IpGr
       </span>
     </td>
 
-    <td className={cn(CELL, "text-right whitespace-nowrap", SURFACE_TEXT_MUTED.chassis)}>{group.routes}</td>
+    <td className={cn(CELL, "text-right whitespace-nowrap text-slate-400")}>{group.routes}</td>
 
-    <td className={cn(CELL, "whitespace-nowrap", SURFACE_TEXT_MUTED.chassis)}>
-      <Tooltip
-        mode="hover"
-        content={fullInstant(group.lastSeen, tz)}
-      >
-        {/* Lifted out of the zone dim like every other timestamp on the panel — IKN-47/49. */}
-        <span className="ik-zone-flash ik-zone-lift">{timeOfDay(group.lastSeen, tz)}</span>
+    <td className={cn(CELL, "whitespace-nowrap text-slate-400")}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="inline-flex">
+            {/* Lifted out of the zone dim like every other timestamp on the panel — IKN-47/49. */}
+            <span className="ik-zone-flash ik-zone-lift">{timeOfDay(group.lastSeen, tz)}</span>
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>{fullInstant(group.lastSeen, tz)}</TooltipContent>
       </Tooltip>
     </td>
   </tr>
@@ -306,9 +303,7 @@ const HeaderCell = ({ numeric, className, children }: HeaderCellProps) => (
     className={cn(
       // `z-45` and `ik-zone-dim-box` for `LogTable`'s reason: the lifted timestamps in the rows sit
       // at `z-40` and would otherwise scroll through the heading.
-      "sticky top-0 z-[45] ik-zone-dim-box border-b bg-ink-900 px-2 py-1 text-left text-kicker tracking-kicker whitespace-nowrap uppercase",
-      SURFACE_BORDER.chassis,
-      SURFACE_TEXT_DIM.chassis,
+      "sticky top-0 z-[45] ik-zone-dim-box border-b bg-ink-900 px-2 py-1 text-left text-kicker tracking-kicker whitespace-nowrap uppercase border-ink-800 text-slate-500",
       numeric && "text-right",
       className,
     )}
@@ -321,7 +316,7 @@ type StripProps = { children: React.ReactNode };
 
 const Strip = ({ children }: StripProps) => (
   <div
-    className={cn("flex min-h-9 items-center justify-center gap-3 px-2 py-2 text-row", SURFACE_TEXT_DIM.chassis)}
+    className="flex min-h-9 items-center justify-center gap-3 px-2 py-2 text-row text-slate-500"
     data-testid="ip-groups-strip"
   >
     {children}

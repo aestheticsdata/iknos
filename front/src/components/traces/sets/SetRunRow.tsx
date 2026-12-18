@@ -1,11 +1,13 @@
 "use client";
 
-import { Badge } from "@components/legacyUi/Badge";
+import { Badge } from "@components/ui/badge";
 import { runName, shortModel } from "@lib/aiRunFormat";
 import { runPath } from "@lib/routes";
 import { joinedMessages, messagesOf } from "@lib/runInsights";
 import { numberedCalls } from "@lib/testSetFormat";
+import { TONE, TONE_BADGE, TONE_CHIP } from "@lib/toneInk";
 import { runStartLabel } from "@lib/traceFormat";
+import { cn } from "@lib/utils";
 import { useZone } from "@lib/zoneState";
 import { TRACES_TEXT } from "@text/traces";
 import Link from "next/link";
@@ -45,7 +47,10 @@ export const SetRunRow = ({ entry, onRemove }: SetRunRowProps) => {
         </span>
         <ChecksBadge run={run} />
         <ReviewBadge review={run.review} />
-        <Badge tone={entry.hasInputs ? "info" : "neutral"}>
+        <Badge
+          variant="outline"
+          className={cn(TONE_BADGE, TONE_CHIP[entry.hasInputs ? TONE.info : TONE.neutral])}
+        >
           {TRACES_TEXT.colInputs} {entry.hasInputs ? TRACES_TEXT.inputsKept : TRACES_TEXT.inputsMissing}
         </Badge>
         <span className="flex-1" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { DenseTable } from "@components/legacyUi/DenseTable";
+import { DataTable } from "@components/table/DataTable";
 import { Button } from "@components/ui/button";
 import { Checkbox } from "@components/ui/checkbox";
 import { runName, shortModel } from "@lib/aiRunFormat";
@@ -19,7 +19,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ChecksBadge, ReviewBadge, TelemetryBadge } from "../badges/RunBadges";
 
-import type { Column } from "@components/legacyUi/DenseTable";
+import type { Column } from "@components/table/interfaces/dataTableTypes";
 import type { AiRunList, AiRunSummary } from "@lib/interfaces/aiRunTypes";
 
 /**
@@ -139,7 +139,7 @@ export const RunTable = ({ list, page, filtered, onPage }: RunTableProps) => {
           )}
         </span>
       </h2>
-      <DenseTable
+      <DataTable
         columns={columns}
         rows={list.runs}
         rowKey={(run) => run.traceId}

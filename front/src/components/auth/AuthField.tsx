@@ -25,7 +25,8 @@ type AuthFieldProps = {
   action?: React.ReactNode;
   error?: string;
   children: React.ReactNode;
-  // The spread is what lets a `data-testid` and a `data-field` companion reach the wrapper — see `Card`.
+  // The spread is what lets a `data-testid` and a `data-field` companion reach the wrapper: TypeScript
+  // exempts hyphenated JSX attributes from excess-property checks, so without it they drop silently.
 } & React.ComponentPropsWithRef<"div">;
 
 /**

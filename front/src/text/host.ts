@@ -31,7 +31,7 @@ export const HOST_TEXT = {
   /* CPU and memory have no alert rule, so no colour — said once, so the grey reads as a decision. */
   unwatched: "no alert rule — not coloured",
   chartLabel: (name: string, range: string) => `${name} over the last ${range}`,
-  /* Stem only; `<Pending>` draws the dots — see `SERVICE_TEXT.loading` (IKN-57). */
+  /* Stem only; `<LoadingNote>` draws the spinner — see `SERVICE_TEXT.loading` (IKN-57). */
   loading: "reading",
   failed: "Could not read the machine's history.",
   retry: "retry",

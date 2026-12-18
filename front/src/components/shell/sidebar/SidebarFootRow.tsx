@@ -1,6 +1,6 @@
 "use client";
 
-import { Pending } from "@components/legacyUi/Pending";
+import { LoadingNote } from "@components/states/LoadingNote";
 import { KAFKA_LAG_WARN } from "@lib/collectorTypes";
 import { formatCount } from "@lib/format";
 import { ROUTES } from "@lib/routes";
@@ -69,9 +69,9 @@ export const SidebarFootRow = () => {
         data-testid="logout"
       >
         {leaving ? (
-          <Pending>
+          <LoadingNote>
             <span className="sr-only">{SHELL_TEXT.signingOut}</span>
-          </Pending>
+          </LoadingNote>
         ) : (
           <LogOut
             className="size-3.5"

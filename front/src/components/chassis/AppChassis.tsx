@@ -1,10 +1,10 @@
 import { AlertOverlay } from "@components/alerts/AlertOverlay";
 import { IssueOverlay } from "@components/issues/IssueOverlay";
-import { ToastProvider } from "@components/legacyUi/Toast";
 import { ShellBanners } from "@components/shell/ShellBanners";
 import { AppSidebar } from "@components/shell/sidebar/AppSidebar";
 import { ShellTopBar } from "@components/shell/topbar/ShellTopBar";
 import { SidebarProvider } from "@components/ui/sidebar";
+import { Toaster } from "@components/ui/sonner";
 import { AlertClaimsProvider } from "@lib/alertClaims";
 import { IssueClaimsProvider } from "@lib/issueClaims";
 import { readServices } from "@lib/services";
@@ -39,11 +39,7 @@ export const AppChassis = async ({ children }: { children: React.ReactNode }) =>
   const sidebarOpen = (await cookies()).get(SIDEBAR_COOKIE)?.value !== "false";
 
   return (
-    /*
-     * The toast host lives above the whole chassis, not inside the work surface: a toast raised by
-     * the rail or the top bar has to outlive the view it was raised from.
-     */
-    <ToastProvider>
+    <>
       {/* Above the whole chassis for the same reason: the top bar's clock and the panel's table
           are two renders of one decision, and a provider that wrapped only the work surface would
           let them disagree — which is exactly the failure IKN-38 exists to end. */}
@@ -103,6 +99,9 @@ export const AppChassis = async ({ children }: { children: React.ReactNode }) =>
           </AlertCountsProvider>
         </CollectorProvider>
       </ZoneProvider>
-    </ToastProvider>
+      {/* The toast host sits beside the whole chassis, not inside the work surface: a toast raised
+          by the rail or the top bar has to outlive the view it was raised from (`lib/toast.tsx`). */}
+      <Toaster position="bottom-right" />
+    </>
   );
 };

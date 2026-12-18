@@ -1,28 +1,20 @@
 "use client";
 
-import { Button } from "@components/legacyUi/Button";
-import { DelegatedTooltip } from "@components/legacyUi/DelegatedTooltip";
-import { Pending } from "@components/legacyUi/Pending";
-import {
-  SURFACE_BG,
-  SURFACE_BORDER,
-  SURFACE_INSET_BG,
-  SURFACE_TEXT,
-  SURFACE_TEXT_DIM,
-  SURFACE_TEXT_MUTED,
-  TONE_TEXT,
-} from "@components/legacyUi/surface";
 import { LEVEL_INK } from "@components/logs/levelInk";
+import { LoadingNote } from "@components/states/LoadingNote";
+import { DelegatedTooltip } from "@components/tooltip/DelegatedTooltip";
+import { Button } from "@components/ui/button";
 import { durationSegments } from "@lib/duration";
 import { dayStarts } from "@lib/logDays";
 import { severityOf } from "@lib/logTypes";
+import { TONE, TONE_TEXT } from "@lib/toneInk";
 import { cn } from "@lib/utils";
 import { fullInstant, timeOfDay } from "@lib/zone";
 import { useZone } from "@lib/zoneState";
 import { LOGS_TEXT } from "@text/logs";
 import { Fragment, memo, useEffect, useMemo, useRef } from "react";
 
-import type { Tone } from "@components/legacyUi/surface";
+import type { Tone } from "@lib/interfaces/toneTypes";
 import type { LogFeedItem, LogRow } from "@lib/logTypes";
 
 /**
@@ -37,8 +29,8 @@ import type { LogFeedItem, LogRow } from "@lib/logTypes";
  * **The dark window.** Everything here is theme D ink — design doc U3, "the log
  * stream is the one place you are genuinely in a terminal". The body is `ink-950`, the
  * darkest step in the ramp, and the header sits a step lighter on `ink-900` so it reads as
- * chrome above the stream rather than as its first line. That inverts `DenseTable`'s relationship
- * between the two, which is one of the reasons this is not a `DenseTable`.
+ * chrome above the stream rather than as its first line. That inverts `DataTable`'s relationship
+ * between the two, which is one of the reasons this is not a `DataTable`.
  */
 
 /** The nine columns, and therefore the `colSpan` of every full-width row below the header. */
@@ -155,7 +147,7 @@ export const LogTable = ({
 
   return (
     /*
-     * **No scroll container here**, unlike `DenseTable`, which wraps its table in `overflow-x-auto`.
+     * **No scroll container here**, unlike `DataTable`, which wraps its table in `overflow-x-auto`.
      * `overflow-x: auto` computes `overflow-y` to `auto` as well, so that wrapper would quietly
      * become this list's vertical scroller — and the live tail's PAUSED state (IKN-12 §4) is
      * computed from the scroll position of the panel that owns the tail. A scroller nested here
@@ -178,7 +170,7 @@ export const LogTable = ({
      */
     <div
       ref={root}
-      className={cn(SURFACE_INSET_BG.chassis, SURFACE_TEXT.chassis)}
+      className="bg-ink-950 text-slate-100"
       data-testid="log-table"
     >
       <DelegatedTooltip root={root} />
@@ -235,7 +227,7 @@ export const LogTable = ({
             <tr data-testid="log-empty">
               <td
                 colSpan={COLUMN_COUNT}
-                className={cn("px-2 py-6 text-center", SURFACE_TEXT_DIM.chassis)}
+                className="px-2 py-6 text-center text-slate-500"
               >
                 {LOGS_TEXT.empty}
               </td>
@@ -271,7 +263,7 @@ const HeaderCell = ({
     scope="col"
     data-hint={hint}
     className={cn(
-      // Sticky, for `DenseTable`'s reason and more so: scrolling ten thousand rows and losing which
+      // Sticky, for `DataTable`'s reason and more so: scrolling ten thousand rows and losing which
       // column is which is the failure this header exists to prevent. It needs an opaque background
       // of its own — the stream slides underneath it, not behind a transparent strip.
       //
@@ -288,10 +280,7 @@ const HeaderCell = ({
       // timestamps scrolling *through* it. Above the zone dim's scrim at `z-30` as a consequence,
       // which is why the band carries `ik-zone-dim-box` — it darkens in place, on its own, rather
       // than under the screen-wide one. The heading that names the zone is lifted back out of it.
-      "sticky top-0 z-[45] ik-zone-dim-box h-head-band border-b px-2 text-left text-kicker tracking-kicker whitespace-nowrap uppercase",
-      SURFACE_BG.chassis,
-      SURFACE_BORDER.chassis,
-      SURFACE_TEXT_DIM.chassis,
+      "sticky top-0 z-[45] ik-zone-dim-box h-head-band border-b px-2 text-left text-kicker tracking-kicker whitespace-nowrap uppercase bg-ink-900 border-ink-800 text-slate-500",
       numeric && "text-right",
       className,
     )}
@@ -378,8 +367,7 @@ const LogTableRow = memo(
             // The whole row opens the detail modal, not just the button in the time cell, so the
             // whole row admits it under the pointer. The base rule covers buttons and cannot reach
             // a `<tr>` that is clickable without being a control.
-            "group cursor-pointer border-b transition-colors duration-150 ease-out",
-            SURFACE_BORDER.chassis,
+            "group cursor-pointer border-b transition-colors duration-150 ease-out border-ink-800",
             // The error tint is a *row* fact, so it is painted on the row rather than on the level
             // cell: what makes an error findable while scrolling past it at speed is the band, not
             // the four letters in column two.
@@ -392,11 +380,11 @@ const LogTableRow = memo(
             !selected && "hover:bg-ink-900",
           )}
         >
-          <td className={cn(CELL, "relative whitespace-nowrap", SURFACE_TEXT_MUTED.chassis)}>
+          <td className={cn(CELL, "relative whitespace-nowrap text-slate-400")}>
             {/*
              * The left rule. Selection wins over severity when a row is both, because the rule
              * answers "where am I" and the row is still visibly red from its tint and its level.
-             * `bg-brand` rather than `TONE_FILL.chassis.ok`: colors.css keeps *brand* and *ok* on
+             * `bg-brand` rather than `TONE_FILL[TONE.ok]`: colors.css keeps *brand* and *ok* on
              * separate tokens precisely so a re-theme cannot recolour health, and a selected row is
              * not a healthy one.
              */}
@@ -451,7 +439,7 @@ const LogTableRow = memo(
             </span>
           </td>
 
-          <td className={cn(CELL, "whitespace-nowrap", SURFACE_TEXT.chassis)}>{row.service}</td>
+          <td className={cn(CELL, "whitespace-nowrap text-slate-100")}>{row.service}</td>
 
           {/*
            * Blank, not a dash, when the line has no address — IKN-72. The dash elsewhere in this row
@@ -459,7 +447,7 @@ const LogTableRow = memo(
            * lines with no caller at all, so the IP column is empty as its normal state, and a column
            * of dashes would read as data that failed to arrive. The heading's bubble says so.
            */}
-          <td className={cn(CELL, "whitespace-nowrap", SURFACE_TEXT_MUTED.chassis)}>
+          <td className={cn(CELL, "whitespace-nowrap text-slate-400")}>
             {clientIp !== null && (
               <button
                 type="button"
@@ -479,17 +467,17 @@ const LogTableRow = memo(
             )}
           </td>
 
-          <td className={cn(CELL, "whitespace-nowrap", SURFACE_TEXT_MUTED.chassis)}>{row.route ?? <NoValue />}</td>
+          <td className={cn(CELL, "whitespace-nowrap text-slate-400")}>{row.route ?? <NoValue />}</td>
 
-          <td className={cn(CELL, "text-right whitespace-nowrap", SURFACE_TEXT_MUTED.chassis)}>
+          <td className={cn(CELL, "text-right whitespace-nowrap text-slate-400")}>
             {row.statusCode === null ? (
               <NoValue />
             ) : (
-              <span className={TONE_TEXT.chassis[statusTone(row.statusCode)]}>{row.statusCode}</span>
+              <span className={TONE_TEXT[statusTone(row.statusCode)]}>{row.statusCode}</span>
             )}
           </td>
 
-          <td className={cn(CELL, SURFACE_TEXT.chassis)}>
+          <td className={cn(CELL, "text-slate-100")}>
             {/*
              * `max-w-[72ch]` is structural, not decorative: without a definite width `truncate` can
              * never engage in an auto-layout table, and one 4KB line would then set the width of
@@ -522,7 +510,7 @@ const LogTableRow = memo(
                 data-trace={traceId}
                 className={cn(
                   "underline decoration-dotted underline-offset-2 transition-[filter] duration-150 ease-out hover:brightness-125",
-                  TONE_TEXT.chassis.info,
+                  TONE_TEXT[TONE.info],
                 )}
               >
                 {/* Eight characters is enough to recognise a trace across a screenful and to spot
@@ -535,7 +523,7 @@ const LogTableRow = memo(
           {/* The unit its size calls for, each unit dimmed apart from its number — `15min 13s` has two
               of each (IKN-40). The exact millisecond count is in the bubble, so rounding loses nothing. */}
           <td
-            className={cn(CELL, "text-right whitespace-nowrap", SURFACE_TEXT_MUTED.chassis)}
+            className={cn(CELL, "text-right whitespace-nowrap text-slate-400")}
             data-hint={row.durationMs === null ? undefined : LOGS_TEXT.exactMs(row.durationMs)}
           >
             {row.durationMs === null ? (
@@ -545,7 +533,7 @@ const LogTableRow = memo(
                 <Fragment key={segment.unit}>
                   {index > 0 && " "}
                   {segment.value}
-                  <span className={cn("ml-0.5", SURFACE_TEXT_DIM.chassis)}>{segment.unit}</span>
+                  <span className="ml-0.5 text-slate-500">{segment.unit}</span>
                 </Fragment>
               ))
             )}
@@ -568,7 +556,7 @@ LogTableRow.displayName = "LogTableRow";
 const NoValue = () => (
   <span
     aria-hidden="true"
-    className={SURFACE_TEXT_DIM.chassis}
+    className="text-slate-500"
   >
     –
   </span>
@@ -591,15 +579,15 @@ const GapRow = ({ dropped }: { dropped: number }) => (
       {/* A sentence, so `text-micro` rather than the letterspaced uppercase kicker the header uses:
           `3 LINES DROPPED — THE TAIL COULD NOT KEEP UP` set at 0.16em is a banner, and this is a
           thing to read. The dashed rules are what carry "not a row". */}
-      <div className={cn("flex items-center gap-2 text-micro", TONE_TEXT.chassis.warn)}>
+      <div className={cn("flex items-center gap-2 text-micro", TONE_TEXT[TONE.warn])}>
         <span
           aria-hidden="true"
-          className={cn("h-0 flex-1 border-t border-dashed", SURFACE_BORDER.chassis)}
+          className="h-0 flex-1 border-t border-dashed border-ink-800"
         />
         {LOGS_TEXT.gap(dropped)}
         <span
           aria-hidden="true"
-          className={cn("h-0 flex-1 border-t border-dashed", SURFACE_BORDER.chassis)}
+          className="h-0 flex-1 border-t border-dashed border-ink-800"
         />
       </div>
     </td>
@@ -626,11 +614,11 @@ const DayRow = ({ label }: DayRowProps) => (
       colSpan={COLUMN_COUNT}
       className="px-2 pt-2 pb-1"
     >
-      <div className={cn("flex items-center gap-2 text-micro tabular-nums", SURFACE_TEXT_DIM.chassis)}>
+      <div className="flex items-center gap-2 text-micro tabular-nums text-slate-500">
         <span className="ik-zone-flash ik-zone-lift">{label}</span>
         <span
           aria-hidden="true"
-          className={cn("h-0 flex-1 border-t", SURFACE_BORDER.chassis)}
+          className="h-0 flex-1 border-t border-ink-800"
         />
       </div>
     </td>
@@ -670,12 +658,13 @@ const Footer = ({
       <FooterStrip>
         <span
           role="alert"
-          className={TONE_TEXT.chassis.error}
+          className={TONE_TEXT[TONE.error]}
         >
           {error}
         </span>
         <Button
-          variant="quiet"
+          type="button"
+          variant="outline"
           onClick={onRetry}
           data-testid="stream-retry"
         >
@@ -688,10 +677,10 @@ const Footer = ({
   if (loadingMore) {
     return (
       <FooterStrip>
-        <span className={SURFACE_TEXT_DIM.chassis}>
+        <span className="text-slate-500">
           {/* Same strip, same span, same ink as `endOfResults` below — the mark is the whole of
               what tells a page still arriving from the last page there is (IKN-57). */}
-          <Pending>{LOGS_TEXT.loading}</Pending>
+          <LoadingNote>{LOGS_TEXT.loading}</LoadingNote>
         </span>
       </FooterStrip>
     );
@@ -707,7 +696,7 @@ const Footer = ({
 
   return (
     <FooterStrip>
-      <span className={SURFACE_TEXT_DIM.chassis}>{LOGS_TEXT.endOfResults}</span>
+      <span className="text-slate-500">{LOGS_TEXT.endOfResults}</span>
     </FooterStrip>
   );
 };
@@ -716,7 +705,7 @@ const Footer = ({
 // it says is the state. Read the text; there is no companion for it.
 const FooterStrip = ({ children }: { children: React.ReactNode }) => (
   <div
-    className={cn("flex items-center justify-center gap-3 border-t px-2 py-3 text-row", SURFACE_BORDER.chassis)}
+    className="flex items-center justify-center gap-3 border-t px-2 py-3 text-row border-ink-800"
     data-testid="stream-footer"
   >
     {children}

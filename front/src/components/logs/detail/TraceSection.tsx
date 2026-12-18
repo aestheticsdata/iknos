@@ -1,6 +1,6 @@
 "use client";
 
-import { Pending } from "@components/legacyUi/Pending";
+import { LoadingNote } from "@components/states/LoadingNote";
 import { Button } from "@components/ui/button";
 import { useLogQueryState } from "@lib/logQuery";
 import { useTrace } from "@lib/useTrace";
@@ -37,7 +37,7 @@ export const TraceSection = ({ traceId, onOpenTrace }: TraceSectionProps) => {
         ) : null}
       </header>
       {loading ? (
-        <Pending>{LOGS_TEXT.loading}</Pending>
+        <LoadingNote>{LOGS_TEXT.loading}</LoadingNote>
       ) : error ? (
         <span className="text-xs text-red-400">{error}</span>
       ) : (
