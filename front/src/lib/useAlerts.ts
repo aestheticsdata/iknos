@@ -7,7 +7,7 @@ import { showToast } from "@lib/toast";
 import { TONE } from "@lib/toneInk";
 import { usePolledResource } from "@lib/usePolledResource";
 import { ALERTS_TEXT } from "@text/alerts";
-import { useCallback, useEffect, useMemo } from "react";
+import { useEffect } from "react";
 
 import type { AlertHistory, AlertPage, AlertRow, AlertView, Severity } from "@lib/alertTypes";
 import type { SilenceDuration } from "@lib/interfaces/alertScreenTypes";
@@ -70,10 +70,7 @@ export const useAlerts = (
     if (rows !== undefined) claims.reconcile(rows, view === "open");
   }, [rows, view, claims.reconcile]);
 
-  const visible = useMemo(
-    () => (rows ?? []).filter((row) => !(view === "open" && claims.claimed(row.id))),
-    [rows, view, claims.claimed],
-  );
+  const visible = (rows ?? []).filter((row) => !(view === "open" && claims.claimed(row.id)));
 
   return { ...polled, rows: visible, evalIntervalMs: polled.data?.evalIntervalMs ?? null };
 };
@@ -100,6 +97,13 @@ const LANDED: Record<AlertAction, string> = {
 };
 
 /**
+ * One action's request. Outside the hook because the React Compiler cannot lower a conditional
+ * inside a `try`, and one such expression would leave `useAlertActions` uncompiled.
+ */
+const postAction = (id: number, action: AlertAction, duration?: SilenceDuration) =>
+  mutateWithCsrf(`/alerts/${id}/${action}`, duration === undefined ? {} : { data: { duration } });
+
+/**
  * The three actions, applied optimistically and rolled back if the server disagrees.
  *
  * All three end the same way for the default view — the row leaves it — which is why the claim is a
@@ -108,23 +112,20 @@ const LANDED: Record<AlertAction, string> = {
 export const useAlertActions = () => {
   const claims = useAlertClaims();
 
-  const run = useCallback(
-    async (id: number, action: AlertAction, duration?: SilenceDuration) => {
-      claims.claim(id);
+  const run = async (id: number, action: AlertAction, duration?: SilenceDuration) => {
+    claims.claim(id);
 
-      try {
-        await mutateWithCsrf(`/alerts/${id}/${action}`, duration === undefined ? {} : { data: { duration } });
-        showToast(LANDED[action], TONE.ok);
-        // The claim stands until a payload agrees with it — dropping it here would put the row
-        // back for the rest of the poll interval, having just been acknowledged.
-      } catch (cause) {
-        // The rollback, and there is nothing to undo: the row was only ever hidden by the claim.
-        claims.drop(id);
-        showToast(readApiError(cause, ALERTS_TEXT.actionFailed), TONE.error);
-      }
-    },
-    [claims.claim, claims.drop],
-  );
+    try {
+      await postAction(id, action, duration);
+      showToast(LANDED[action], TONE.ok);
+      // The claim stands until a payload agrees with it — dropping it here would put the row
+      // back for the rest of the poll interval, having just been acknowledged.
+    } catch (cause) {
+      // The rollback, and there is nothing to undo: the row was only ever hidden by the claim.
+      claims.drop(id);
+      showToast(readApiError(cause, ALERTS_TEXT.actionFailed), TONE.error);
+    }
+  };
 
   return run;
 };

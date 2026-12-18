@@ -12,7 +12,7 @@ import { cn } from "@lib/utils";
 import { fullInstant, timeOfDay } from "@lib/zone";
 import { useZone } from "@lib/zoneState";
 import { LOGS_TEXT } from "@text/logs";
-import { Fragment, memo, useEffect, useMemo, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 
 import type { Tone } from "@lib/interfaces/toneTypes";
 import type { LogFeedItem, LogRow } from "@lib/logTypes";
@@ -71,8 +71,8 @@ const CELL = "px-2 py-1 transition-colors duration-150 ease-out group-hover:bg-i
 /**
  * The stable half of the row's props.
  *
- * Bundled into one object so that `React.memo`'s default comparison over the row's props is both
- * correct *and* cheap — see the note on `LogTableRow`.
+ * Bundled into one object so that the compiler's per-prop check on each row is both correct *and*
+ * cheap — see the note on `LogTableRow`.
  */
 type RowActions = {
   select: (key: string) => void;
@@ -112,12 +112,13 @@ export const LogTable = ({
   onRetry: () => void;
 }) => {
   /*
-   * The four callbacks, held behind a ref so the object handed to every row never changes identity.
+   * The four callbacks, held behind a ref so the object handed to every row never changes identity: the
+   * compiler caches the literal below once, since nothing it reads is reactive.
    *
    * This is the one piece of machinery the "10 000 rows stay usable" criterion actually needs from
    * the parent boundary: if the panel re-creates `onSelect` on each render — which it will, the
    * moment one of them closes over a piece of state — then every row's props change, every
-   * `React.memo` misses, and appending a page re-renders the ten thousand rows already on screen.
+   * row's compiled cache misses, and appending a page re-renders the ten thousand rows already on screen.
    * Stabilising them here means the panel is free to write its handlers however it likes.
    *
    * Written in an effect rather than during render because a ref mutated during render is a
@@ -135,15 +136,12 @@ export const LogTable = ({
     latest.current = { onSelect, onOpen, onOpenTrace, onCopyText };
   });
 
-  const actions = useMemo<RowActions>(
-    () => ({
-      select: (key) => latest.current.onSelect(key),
-      open: (key) => latest.current.onOpen(key),
-      openTrace: (traceId) => latest.current.onOpenTrace(traceId),
-      copy: (text) => latest.current.onCopyText(text),
-    }),
-    [],
-  );
+  const actions: RowActions = {
+    select: (key) => latest.current.onSelect(key),
+    open: (key) => latest.current.onOpen(key),
+    openTrace: (traceId) => latest.current.onOpenTrace(traceId),
+    copy: (text) => latest.current.onCopyText(text),
+  };
 
   return (
     /*
@@ -295,12 +293,12 @@ const HeaderCell = ({
  * Its detail used to unfold in place right below it — see `RowDetail` (IKN-60), which now lives in
  * its own file and opens in a modal instead, fed by the panel rather than by this row.
  *
- * **Memoised on the default comparison, on purpose.** Every prop is either a primitive, the
+ * **Memoised by the React Compiler, not by hand.** Every prop is either a primitive, the
  * `LogRow` object as it came out of `JSON.parse` (whose identity survives the parent rebuilding
  * `items`, which is exactly why `row` is passed rather than the `LogFeedItem` wrapper), or the one
- * `actions` object that never changes. A hand-written comparator would be the same three
- * comparisons with a trap attached: it would go on returning `true` for a prop added next year and
- * the bug would present as a row that renders stale.
+ * `actions` object that never changes, so the row's compiled cache hits and its JSX comes back
+ * unchanged for React to skip. No `memo`, and no hand-written comparator to go stale on a prop added
+ * next year.
  *
  * What that buys, honestly: appending a page, moving the selection, or opening a row re-renders the
  * rows that changed and skips the rest, so interaction cost stops scaling with the list. What it
@@ -310,241 +308,233 @@ const HeaderCell = ({
  * rows above and below), which needs a scroll container this file deliberately does not own. That
  * is a measurement nobody has taken yet, and this comment is not claiming it has.
  */
-const LogTableRow = memo(
-  ({
-    row,
-    rowKey,
-    selected,
-    actions,
-    tz,
-  }: {
-    row: LogRow;
-    rowKey: string;
-    selected: boolean;
-    actions: RowActions;
-    /*
-     * Threaded as a prop rather than read from context in each row: two hundred rows would be two
-     * hundred context subscriptions, and a plain string is exactly what `React.memo`'s default
-     * comparison is good at. Changing the zone changes the prop, so every row re-renders — which
-     * is the required behaviour, not a cost to avoid.
-     */
-    tz: string;
-  }) => {
-    const severity = severityOf(row.level);
-    const LevelIcon = LEVEL_INK[severity].Icon;
-    const isError = severity === "error";
-    // Lifted out of `row` so the narrowing survives into the click handler — TypeScript widens a
-    // property back to `string | null` inside a closure, since nothing stops the object changing
-    // between the check and the call.
-    const traceId = row.traceId;
-    const clientIp = row.clientIp;
+type LogTableRowProps = {
+  row: LogRow;
+  rowKey: string;
+  selected: boolean;
+  actions: RowActions;
+  /*
+   * Threaded as a prop rather than read from context in each row: two hundred rows would be two
+   * hundred context subscriptions, and a plain string is exactly what the compiler's per-prop
+   * comparison is good at. Changing the zone changes the prop, so every row re-renders — which
+   * is the required behaviour, not a cost to avoid.
+   */
+  tz: string;
+};
 
-    const openRow = () => {
-      actions.select(rowKey);
-      actions.open(rowKey);
-    };
+const LogTableRow = ({ row, rowKey, selected, actions, tz }: LogTableRowProps) => {
+  const severity = severityOf(row.level);
+  const LevelIcon = LEVEL_INK[severity].Icon;
+  const isError = severity === "error";
+  // Lifted out of `row` so the narrowing survives into the click handler — TypeScript widens a
+  // property back to `string | null` inside a closure, since nothing stops the object changing
+  // between the check and the call.
+  const traceId = row.traceId;
+  const clientIp = row.clientIp;
 
-    return (
-      <>
-        {/* The click handler lives on the row and there is deliberately no key handler beside it:
+  const openRow = () => {
+    actions.select(rowKey);
+    actions.open(rowKey);
+  };
+
+  return (
+    <>
+      {/* The click handler lives on the row and there is deliberately no key handler beside it:
             the keyboard path is the real <button> in the time cell, whose activation already
             arrives here as a click. The <tr> itself is not focusable, so nothing would ever reach
             a handler placed on it directly. */}
-        <tr
-          onClick={openRow}
-          aria-current={selected ? "true" : undefined}
-          /* How the keyboard finds the row it just moved to, so it can be scrolled into view
+      <tr
+        onClick={openRow}
+        aria-current={selected ? "true" : undefined}
+        /* How the keyboard finds the row it just moved to, so it can be scrolled into view
              (IKN-22). An attribute rather than an effect per row: the list is built to stay usable
-             at ten thousand rows, and ten thousand scroll effects is exactly the cost `React.memo`
-             is here to avoid. */
-          data-row-key={rowKey}
-          /* `data-row-key` is the DB id and changes with every load; these two are what a storyboard
+             at ten thousand rows, and ten thousand scroll effects is exactly the cost the compiled
+             row cache is here to avoid. */
+        data-row-key={rowKey}
+        /* `data-row-key` is the DB id and changes with every load; these two are what a storyboard
              can actually name — "an error row of pfa-nest-api" — and neither moves between takes. */
-          data-testid="log-row"
-          data-service={row.service}
-          data-severity={severity}
-          className={cn(
-            // The whole row opens the detail modal, not just the button in the time cell, so the
-            // whole row admits it under the pointer. The base rule covers buttons and cannot reach
-            // a `<tr>` that is clickable without being a control.
-            "group cursor-pointer border-b transition-colors duration-150 ease-out border-ink-800",
-            // The error tint is a *row* fact, so it is painted on the row rather than on the level
-            // cell: what makes an error findable while scrolling past it at speed is the band, not
-            // the four letters in column two.
-            isError && "bg-red-500/5",
-            // `!isError` is load-bearing: both are `bg-*`, so without it the merge keeps the last
-            // and a selected error row silently loses the red band that made it findable. The left
-            // rule below already answers "where am I", so selection gives the tint up, not the
-            // other way round.
-            selected && !isError && "bg-ink-850",
-            !selected && "hover:bg-ink-900",
-          )}
-        >
-          <td className={cn(CELL, "relative whitespace-nowrap text-slate-400")}>
-            {/*
-             * The left rule. Selection wins over severity when a row is both, because the rule
-             * answers "where am I" and the row is still visibly red from its tint and its level.
-             * `bg-brand` rather than `TONE_FILL[TONE.ok]`: colors.css keeps *brand* and *ok* on
-             * separate tokens precisely so a re-theme cannot recolour health, and a selected row is
-             * not a healthy one.
-             */}
-            <span
+        data-testid="log-row"
+        data-service={row.service}
+        data-severity={severity}
+        className={cn(
+          // The whole row opens the detail modal, not just the button in the time cell, so the
+          // whole row admits it under the pointer. The base rule covers buttons and cannot reach
+          // a `<tr>` that is clickable without being a control.
+          "group cursor-pointer border-b transition-colors duration-150 ease-out border-ink-800",
+          // The error tint is a *row* fact, so it is painted on the row rather than on the level
+          // cell: what makes an error findable while scrolling past it at speed is the band, not
+          // the four letters in column two.
+          isError && "bg-red-500/5",
+          // `!isError` is load-bearing: both are `bg-*`, so without it the merge keeps the last
+          // and a selected error row silently loses the red band that made it findable. The left
+          // rule below already answers "where am I", so selection gives the tint up, not the
+          // other way round.
+          selected && !isError && "bg-ink-850",
+          !selected && "hover:bg-ink-900",
+        )}
+      >
+        <td className={cn(CELL, "relative whitespace-nowrap text-slate-400")}>
+          {/*
+           * The left rule. Selection wins over severity when a row is both, because the rule
+           * answers "where am I" and the row is still visibly red from its tint and its level.
+           * `bg-brand` rather than `TONE_FILL[TONE.ok]`: colors.css keeps *brand* and *ok* on
+           * separate tokens precisely so a re-theme cannot recolour health, and a selected row is
+           * not a healthy one.
+           */}
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute inset-y-0 left-0 w-0.5 transition-colors duration-150 ease-out",
+              selected ? "bg-cyan-400" : isError ? "bg-red-500" : "bg-transparent",
+            )}
+          />
+          {/*
+           * The row's keyboard handle, and the whole of its accessible name for what pressing it
+           * does. It carries no handler of its own — the click bubbles to the <tr> above, which
+           * is the one place `openRow` is written.
+           *
+           * No `aria-expanded`/`aria-controls` here since IKN-60: those are a disclosure widget's
+           * semantics, for content that unfolds in place, and this button now opens a dialog
+           * elsewhere in the tree instead. The accessible name still carries what pressing it
+           * does, same as before.
+           *
+           * the bubble (`data-hint`) is where the full instant lives, since the column shows a time of day with no
+           * date on it. The accessible name is that same full instant plus what pressing this
+           * does, which the column alone cannot say; the visible text is a substring of it in
+           * either zone — `14:03:22.481` of `2026-08-21 14:03:22.481 CEST` as much as of the raw
+           * ISO string — so WCAG's label-in-name holds and "activate 14:03:22" still works.
+           */}
+          {/*
+           * `ik-zone-flash` is on the handle that was already here, which is the point of the
+           * whole mechanism — IKN-47. This element exists ten thousand times over on a full
+           * page, so the flash may not cost it a wrapper, a state subscription or an animation
+           * of its own. It reads an inherited number the chassis animates once, and mixes it
+           * against the `<td>`'s ink.
+           */}
+          <button
+            type="button"
+            data-hint={fullInstant(row.ts, tz)}
+            aria-label={`${fullInstant(row.ts, tz)} · ${LOGS_TEXT.openRow}`}
+            data-testid="log-time"
+            className="ik-zone-flash ik-zone-lift text-left"
+          >
+            {timeOfDay(row.ts, tz)}
+          </button>
+        </td>
+
+        <td className={cn(CELL, "whitespace-nowrap")}>
+          <span className={cn("inline-flex items-center gap-1 font-mono uppercase", LEVEL_INK[severity].text)}>
+            <LevelIcon
+              className="size-3"
               aria-hidden="true"
-              className={cn(
-                "absolute inset-y-0 left-0 w-0.5 transition-colors duration-150 ease-out",
-                selected ? "bg-cyan-400" : isError ? "bg-red-500" : "bg-transparent",
-              )}
             />
-            {/*
-             * The row's keyboard handle, and the whole of its accessible name for what pressing it
-             * does. It carries no handler of its own — the click bubbles to the <tr> above, which
-             * is the one place `openRow` is written.
-             *
-             * No `aria-expanded`/`aria-controls` here since IKN-60: those are a disclosure widget's
-             * semantics, for content that unfolds in place, and this button now opens a dialog
-             * elsewhere in the tree instead. The accessible name still carries what pressing it
-             * does, same as before.
-             *
-             * the bubble (`data-hint`) is where the full instant lives, since the column shows a time of day with no
-             * date on it. The accessible name is that same full instant plus what pressing this
-             * does, which the column alone cannot say; the visible text is a substring of it in
-             * either zone — `14:03:22.481` of `2026-08-21 14:03:22.481 CEST` as much as of the raw
-             * ISO string — so WCAG's label-in-name holds and "activate 14:03:22" still works.
-             */}
-            {/*
-             * `ik-zone-flash` is on the handle that was already here, which is the point of the
-             * whole mechanism — IKN-47. This element exists ten thousand times over on a full
-             * page, so the flash may not cost it a wrapper, a state subscription or an animation
-             * of its own. It reads an inherited number the chassis animates once, and mixes it
-             * against the `<td>`'s ink.
-             */}
+            {row.levelName}
+          </span>
+        </td>
+
+        <td className={cn(CELL, "whitespace-nowrap text-slate-100")}>{row.service}</td>
+
+        {/*
+         * Blank, not a dash, when the line has no address — IKN-72. The dash elsewhere in this row
+         * marks a field the line *could* have carried and did not; most lines here are application
+         * lines with no caller at all, so the IP column is empty as its normal state, and a column
+         * of dashes would read as data that failed to arrive. The heading's bubble says so.
+         */}
+        <td className={cn(CELL, "whitespace-nowrap text-slate-400")}>
+          {clientIp !== null && (
             <button
               type="button"
-              data-hint={fullInstant(row.ts, tz)}
-              aria-label={`${fullInstant(row.ts, tz)} · ${LOGS_TEXT.openRow}`}
-              data-testid="log-time"
-              className="ik-zone-flash ik-zone-lift text-left"
+              // Copies and stops there: the row's own click would open the detail modal on top of
+              // the toast. One click, no pane — the ticket's whole ask of this cell.
+              onClick={(event) => {
+                event.stopPropagation();
+                actions.copy(clientIp);
+              }}
+              data-hint={LOGS_TEXT.copyIp}
+              aria-label={`${LOGS_TEXT.copyIp} ${clientIp}`}
+              data-testid="log-ip"
+              className="transition-colors duration-150 ease-out hover:text-slate-100"
             >
-              {timeOfDay(row.ts, tz)}
+              {clientIp}
             </button>
-          </td>
+          )}
+        </td>
 
-          <td className={cn(CELL, "whitespace-nowrap")}>
-            <span className={cn("inline-flex items-center gap-1 font-mono uppercase", LEVEL_INK[severity].text)}>
-              <LevelIcon
-                className="size-3"
-                aria-hidden="true"
-              />
-              {row.levelName}
-            </span>
-          </td>
+        <td className={cn(CELL, "whitespace-nowrap text-slate-400")}>{row.route ?? <NoValue />}</td>
 
-          <td className={cn(CELL, "whitespace-nowrap text-slate-100")}>{row.service}</td>
+        <td className={cn(CELL, "text-right whitespace-nowrap text-slate-400")}>
+          {row.statusCode === null ? (
+            <NoValue />
+          ) : (
+            <span className={TONE_TEXT[statusTone(row.statusCode)]}>{row.statusCode}</span>
+          )}
+        </td>
 
+        <td className={cn(CELL, "text-slate-100")}>
           {/*
-           * Blank, not a dash, when the line has no address — IKN-72. The dash elsewhere in this row
-           * marks a field the line *could* have carried and did not; most lines here are application
-           * lines with no caller at all, so the IP column is empty as its normal state, and a column
-           * of dashes would read as data that failed to arrive. The heading's bubble says so.
+           * `max-w-[72ch]` is structural, not decorative: without a definite width `truncate` can
+           * never engage in an auto-layout table, and one 4KB line would then set the width of
+           * every row under it. The full text is in the bubble and, unclipped, in the detail pane.
            */}
-          <td className={cn(CELL, "whitespace-nowrap text-slate-400")}>
-            {clientIp !== null && (
-              <button
-                type="button"
-                // Copies and stops there: the row's own click would open the detail modal on top of
-                // the toast. One click, no pane — the ticket's whole ask of this cell.
-                onClick={(event) => {
-                  event.stopPropagation();
-                  actions.copy(clientIp);
-                }}
-                data-hint={LOGS_TEXT.copyIp}
-                aria-label={`${LOGS_TEXT.copyIp} ${clientIp}`}
-                data-testid="log-ip"
-                className="transition-colors duration-150 ease-out hover:text-slate-100"
-              >
-                {clientIp}
-              </button>
-            )}
-          </td>
-
-          <td className={cn(CELL, "whitespace-nowrap text-slate-400")}>{row.route ?? <NoValue />}</td>
-
-          <td className={cn(CELL, "text-right whitespace-nowrap text-slate-400")}>
-            {row.statusCode === null ? (
-              <NoValue />
-            ) : (
-              <span className={TONE_TEXT[statusTone(row.statusCode)]}>{row.statusCode}</span>
-            )}
-          </td>
-
-          <td className={cn(CELL, "text-slate-100")}>
-            {/*
-             * `max-w-[72ch]` is structural, not decorative: without a definite width `truncate` can
-             * never engage in an auto-layout table, and one 4KB line would then set the width of
-             * every row under it. The full text is in the bubble and, unclipped, in the detail pane.
-             */}
-            <span
-              data-hint={row.message}
-              className="block max-w-[72ch] truncate"
-            >
-              {row.message}
-            </span>
-          </td>
-
-          <td className={cn(CELL, "whitespace-nowrap")}>
-            {traceId === null ? (
-              <NoValue />
-            ) : (
-              <button
-                type="button"
-                // The trace button sits inside a row whose every click opens this row's own detail
-                // modal, so it has to stop there — otherwise opening a trace would open both at
-                // once, stacking two dialogs on top of each other.
-                onClick={(event) => {
-                  event.stopPropagation();
-                  actions.openTrace(traceId);
-                }}
-                data-hint={traceId}
-                aria-label={`${LOGS_TEXT.openTrace} ${traceId}`}
-                data-testid="log-trace"
-                data-trace={traceId}
-                className={cn(
-                  "underline decoration-dotted underline-offset-2 transition-[filter] duration-150 ease-out hover:brightness-125",
-                  TONE_TEXT[TONE.info],
-                )}
-              >
-                {/* Eight characters is enough to recognise a trace across a screenful and to spot
-                    two rows sharing one; the full id is in the bubble and on the accessible name. */}
-                {traceId.slice(0, 8)}
-              </button>
-            )}
-          </td>
-
-          {/* The unit its size calls for, each unit dimmed apart from its number — `15min 13s` has two
-              of each (IKN-40). The exact millisecond count is in the bubble, so rounding loses nothing. */}
-          <td
-            className={cn(CELL, "text-right whitespace-nowrap text-slate-400")}
-            data-hint={row.durationMs === null ? undefined : LOGS_TEXT.exactMs(row.durationMs)}
+          <span
+            data-hint={row.message}
+            className="block max-w-[72ch] truncate"
           >
-            {row.durationMs === null ? (
-              <NoValue />
-            ) : (
-              durationSegments(row.durationMs).map((segment, index) => (
-                <Fragment key={segment.unit}>
-                  {index > 0 && " "}
-                  {segment.value}
-                  <span className="ml-0.5 text-slate-500">{segment.unit}</span>
-                </Fragment>
-              ))
-            )}
-          </td>
-        </tr>
-      </>
-    );
-  },
-);
+            {row.message}
+          </span>
+        </td>
 
-LogTableRow.displayName = "LogTableRow";
+        <td className={cn(CELL, "whitespace-nowrap")}>
+          {traceId === null ? (
+            <NoValue />
+          ) : (
+            <button
+              type="button"
+              // The trace button sits inside a row whose every click opens this row's own detail
+              // modal, so it has to stop there — otherwise opening a trace would open both at
+              // once, stacking two dialogs on top of each other.
+              onClick={(event) => {
+                event.stopPropagation();
+                actions.openTrace(traceId);
+              }}
+              data-hint={traceId}
+              aria-label={`${LOGS_TEXT.openTrace} ${traceId}`}
+              data-testid="log-trace"
+              data-trace={traceId}
+              className={cn(
+                "underline decoration-dotted underline-offset-2 transition-[filter] duration-150 ease-out hover:brightness-125",
+                TONE_TEXT[TONE.info],
+              )}
+            >
+              {/* Eight characters is enough to recognise a trace across a screenful and to spot
+                    two rows sharing one; the full id is in the bubble and on the accessible name. */}
+              {traceId.slice(0, 8)}
+            </button>
+          )}
+        </td>
+
+        {/* The unit its size calls for, each unit dimmed apart from its number — `15min 13s` has two
+              of each (IKN-40). The exact millisecond count is in the bubble, so rounding loses nothing. */}
+        <td
+          className={cn(CELL, "text-right whitespace-nowrap text-slate-400")}
+          data-hint={row.durationMs === null ? undefined : LOGS_TEXT.exactMs(row.durationMs)}
+        >
+          {row.durationMs === null ? (
+            <NoValue />
+          ) : (
+            durationSegments(row.durationMs).map((segment, index) => (
+              <Fragment key={segment.unit}>
+                {index > 0 && " "}
+                {segment.value}
+                <span className="ml-0.5 text-slate-500">{segment.unit}</span>
+              </Fragment>
+            ))
+          )}
+        </td>
+      </tr>
+    </>
+  );
+};
 
 /**
  * A missing value, drawn and not announced.

@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@lib/api";
-import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, createElement, useContext, useEffect, useRef, useState } from "react";
 
 import type { CollectorStatus, CollectorStorage } from "@lib/collectorTypes";
 
@@ -172,10 +172,10 @@ export const useCollectorStorage = (open: boolean): StorageState => {
     };
   }, [open, attempt]);
 
-  const reload = useCallback(() => {
+  const reload = () => {
     setFailed(false);
     setAttempt((n) => n + 1);
-  }, []);
+  };
 
   // Loading is the absence of both, derived rather than stored — a stored flag is false for the
   // render between opening the panel and the effect running, and the panel would flash its error.

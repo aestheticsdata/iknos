@@ -2,7 +2,7 @@
 
 import { api } from "@lib/api";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * The other half of IKN-44: something that *asks*.
@@ -39,7 +39,7 @@ export const SessionWatcher = () => {
    */
   const lastProbe = useRef(Date.now());
 
-  const probe = useCallback(() => {
+  const probe = () => {
     const now = Date.now();
     if (now - lastProbe.current < PROBE_THROTTLE_MS) return;
     lastProbe.current = now;
@@ -52,7 +52,7 @@ export const SessionWatcher = () => {
      * one that never settles.
      */
     void api("/me").catch(() => {});
-  }, []);
+  };
 
   useEffect(() => {
     const onVisible = () => {

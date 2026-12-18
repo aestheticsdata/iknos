@@ -1,7 +1,7 @@
 "use client";
 
 import { api, readApiError } from "@lib/api";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * One JSON route, fetched and kept current — the shape both service-view hooks needed and neither
@@ -114,12 +114,12 @@ export const usePolledResource = <T>(
     // costs no extra fetch and lives in the closure rather than in the trigger.
   }, [url, pollMs, attempt, failureMessage]);
 
-  const reload = useCallback(() => {
+  const reload = () => {
     // Cleared first, so that `loading` — which is the absence of both a payload and an error —
     // turns back on and the retry button visibly does something.
     setFailure(null);
     setAttempt((n) => n + 1);
-  }, []);
+  };
 
   return { data, loading, error, reload };
 };

@@ -61,9 +61,9 @@ export const TicketCell = ({ pattern, ticketing, context }: TicketCellProps) => 
       context.onCreated();
     } catch (failure) {
       setError(readApiError(failure, TRACES_TEXT.ticketFailed));
-    } finally {
-      setCreating(false);
     }
+    // Not a `finally`, which the React Compiler cannot lower; nothing above exits early.
+    setCreating(false);
   };
 
   return (

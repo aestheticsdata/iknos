@@ -8,7 +8,7 @@ import { showToast } from "@lib/toast";
 import { TONE } from "@lib/toneInk";
 import { usePolledResource } from "@lib/usePolledResource";
 import { ISSUES_TEXT } from "@text/issues";
-import { useCallback, useEffect, useMemo } from "react";
+import { useEffect } from "react";
 
 import type { IssueAction } from "@lib/interfaces/issueActionTypes";
 import type { IssueDetail, IssuePage, IssueSort, IssueStatus, OccurrenceSeries } from "@lib/issueTypes";
@@ -88,10 +88,7 @@ export const useIssues = (
    * "optimistic" means here. The rollback needs no undo: a failure drops the claim and the row is
    * simply back, because it never left the payload.
    */
-  const visible = useMemo(
-    () => (rows ?? []).filter((row) => status === null || claims.statusOf(row) === status),
-    [rows, status, claims.statusOf],
-  );
+  const visible = (rows ?? []).filter((row) => status === null || claims.statusOf(row) === status);
 
   return { ...polled, rows: visible };
 };
@@ -148,28 +145,25 @@ export const useOpenIssueForLog = () => {
   const [, openIssue] = useOpenIssue();
 
   /** Resolves to whether an issue was actually opened — the caller may have a panel to close. */
-  return useCallback(
-    async (id: string, bounds: { from: string; to: string }): Promise<boolean> => {
-      // A live-tail row has no id yet — there is nothing to look up, and saying so is better than
-      // a request that cannot succeed.
-      if (id === "") {
-        showToast(ISSUES_TEXT.noIssueForLine, TONE.neutral);
-        return false;
-      }
+  return async (id: string, bounds: { from: string; to: string }): Promise<boolean> => {
+    // A live-tail row has no id yet — there is nothing to look up, and saying so is better than
+    // a request that cannot succeed.
+    if (id === "") {
+      showToast(ISSUES_TEXT.noIssueForLine, TONE.neutral);
+      return false;
+    }
 
-      const range = `from=${encodeURIComponent(bounds.from)}&to=${encodeURIComponent(bounds.to)}`;
+    const range = `from=${encodeURIComponent(bounds.from)}&to=${encodeURIComponent(bounds.to)}`;
 
-      try {
-        const { data } = await api(`/issues/for-log/${id}?${range}`);
-        openIssue((data as IssueDetail).fingerprint);
-        return true;
-      } catch (cause) {
-        showToast(statusOf(cause) === 404 ? ISSUES_TEXT.noIssueForLine : ISSUES_TEXT.failed, TONE.neutral);
-        return false;
-      }
-    },
-    [openIssue],
-  );
+    try {
+      const { data } = await api(`/issues/for-log/${id}?${range}`);
+      openIssue((data as IssueDetail).fingerprint);
+      return true;
+    } catch (cause) {
+      showToast(statusOf(cause) === 404 ? ISSUES_TEXT.noIssueForLine : ISSUES_TEXT.failed, TONE.neutral);
+      return false;
+    }
+  };
 };
 
 const LANDED: Record<IssueAction, string> = {
@@ -195,23 +189,20 @@ const CLAIMS: Record<IssueAction, IssueStatus> = {
 export const useIssueActions = () => {
   const claims = useIssueClaims();
 
-  const run = useCallback(
-    async (fingerprint: string, action: IssueAction) => {
-      claims.claim(fingerprint, CLAIMS[action]);
+  const run = async (fingerprint: string, action: IssueAction) => {
+    claims.claim(fingerprint, CLAIMS[action]);
 
-      try {
-        await mutateWithCsrf(`/issues/${encodeURIComponent(fingerprint)}/${action}`);
-        showToast(LANDED[action], TONE.ok);
-        // The claim is **not** dropped here. It stands until a payload agrees with it — otherwise
-        // the row returns for the rest of the poll interval, having just been resolved.
-      } catch (cause) {
-        // The rollback, and there is nothing to undo: the row was only ever hidden by the claim.
-        claims.drop(fingerprint);
-        showToast(readApiError(cause, ISSUES_TEXT.actionFailed), TONE.error);
-      }
-    },
-    [claims.claim, claims.drop],
-  );
+    try {
+      await mutateWithCsrf(`/issues/${encodeURIComponent(fingerprint)}/${action}`);
+      showToast(LANDED[action], TONE.ok);
+      // The claim is **not** dropped here. It stands until a payload agrees with it — otherwise
+      // the row returns for the rest of the poll interval, having just been resolved.
+    } catch (cause) {
+      // The rollback, and there is nothing to undo: the row was only ever hidden by the claim.
+      claims.drop(fingerprint);
+      showToast(readApiError(cause, ISSUES_TEXT.actionFailed), TONE.error);
+    }
+  };
 
   return { run, statusOf: claims.statusOf };
 };

@@ -2,7 +2,6 @@
 
 import { ISSUE_SORTS } from "@lib/issueTypes";
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
-import { useCallback } from "react";
 
 import type { IssueSort, IssueStatus } from "@lib/issueTypes";
 
@@ -30,12 +29,12 @@ const sortParser = parseAsStringLiteral(ISSUE_SORTS).withDefault("last");
 
 export const useIssueSegment = (): [IssueStatus, (next: IssueStatus) => void] => {
   const [seg, setSeg] = useQueryState("seg", segParser);
-  return [seg, useCallback((next: IssueStatus) => void setSeg(next), [setSeg])];
+  return [seg, (next: IssueStatus) => void setSeg(next)];
 };
 
 export const useIssueSort = (): [IssueSort, (next: IssueSort) => void] => {
   const [sort, setSort] = useQueryState("sort", sortParser);
-  return [sort, useCallback((next: IssueSort) => void setSort(next), [setSort])];
+  return [sort, (next: IssueSort) => void setSort(next)];
 };
 
 /**
@@ -54,5 +53,5 @@ export const useIssueSort = (): [IssueSort, (next: IssueSort) => void] => {
 export const useOpenIssue = (): [string | null, (fingerprint: string | null) => void] => {
   const [issue, setIssue] = useQueryState("issue", parseAsString.withOptions({ history: "replace" }));
 
-  return [issue, useCallback((next: string | null) => void setIssue(next), [setIssue])];
+  return [issue, (next: string | null) => void setIssue(next)];
 };

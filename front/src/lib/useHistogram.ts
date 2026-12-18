@@ -4,7 +4,7 @@ import { api, readApiError } from "@lib/api";
 import { buildLogQuery, logHistogramUrl } from "@lib/logQuery";
 import { boundsFor } from "@lib/timeRange";
 import { LOGS_TEXT } from "@text/logs";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { LogQueryState } from "@lib/logQuery";
 import type { Histogram } from "@lib/logTypes";
@@ -87,10 +87,9 @@ export const useHistogram = (state: LogQueryState, range: RangeKey, live: boolea
    * `boundsFor` slides both ends, so a relative range keeps its width: `15m` re-anchored is still
    * fifteen minutes, not fifteen minutes growing into twenty.
    */
-  const bounds = useMemo<Bounds>(() => {
-    if (state.pinned) return state.bounds;
-    return boundsFor(range, new Date(Math.max(anchor?.getTime() ?? 0, Date.parse(state.bounds.to))));
-  }, [state.pinned, state.bounds, range, anchor]);
+  const bounds: Bounds = state.pinned
+    ? state.bounds
+    : boundsFor(range, new Date(Math.max(anchor?.getTime() ?? 0, Date.parse(state.bounds.to))));
 
   const url = logHistogramUrl({ ...state, bounds });
 
@@ -103,14 +102,10 @@ export const useHistogram = (state: LogQueryState, range: RangeKey, live: boolea
    * filters: the same question, asked again a minute later, keeps the bars on screen until the new
    * ones land. A pinned window has no such identity to fall back on and keeps the URL.
    */
-  const identity = useMemo(() => {
-    if (state.pinned) return url;
-
-    const params = buildLogQuery({ ...state, bounds });
-    params.delete("from");
-    params.delete("to");
-    return `${range}?${params}`;
-  }, [state, bounds, range, url]);
+  const relative = buildLogQuery({ ...state, bounds });
+  relative.delete("from");
+  relative.delete("to");
+  const identity = state.pinned ? url : `${range}?${relative}`;
 
   const [loaded, setLoaded] = useState<LoadedHistogram | null>(null);
   const [failure, setFailure] = useState<{ identity: string; message: string } | null>(null);
@@ -195,12 +190,12 @@ export const useHistogram = (state: LogQueryState, range: RangeKey, live: boolea
     };
   }, [follow, pollMs]);
 
-  const reload = useCallback(() => {
+  const reload = () => {
     // Cleared first, so that `loading` — which is the absence of both a chart and an error — turns
     // back on and the retry button visibly does something.
     setFailure(null);
     setAttempt((n) => n + 1);
-  }, []);
+  };
 
   return { histogram, loading, error, reload };
 };

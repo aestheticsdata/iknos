@@ -1,7 +1,7 @@
 "use client";
 
 import { actionFor, preventsDefault } from "@lib/keymap";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 import type { ChromeAction, CommandName } from "@lib/keymap";
 
@@ -82,22 +82,22 @@ export const CommandProvider = ({
   const [modals, setModals] = useState(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
-  const openPalette = useCallback(() => setPaletteOpen(true), []);
-  const closePalette = useCallback(() => setPaletteOpen(false), []);
+  const openPalette = () => setPaletteOpen(true);
+  const closePalette = () => setPaletteOpen(false);
 
-  const register = useCallback((name: CommandName, handler: Handler) => {
+  const register = (name: CommandName, handler: Handler) => {
     handlers.current.set(name, handler);
     return () => {
       // Only if it is still ours. Two views mounting in sequence — a navigation — would otherwise
       // have the outgoing one's cleanup delete the incoming one's handler.
       if (handlers.current.get(name) === handler) handlers.current.delete(name);
     };
-  }, []);
+  };
 
-  const openModal = useCallback(() => {
+  const openModal = () => {
     setModals((n) => n + 1);
     return () => setModals((n) => Math.max(0, n - 1));
-  }, []);
+  };
 
   /*
    * The action callback is held in a ref so the listener can be attached once, with no
@@ -105,11 +105,17 @@ export const CommandProvider = ({
    * chassis, which is a keydown listener being replaced under the reader's fingers.
    */
   const chromeAction = useRef(onChromeAction);
-  chromeAction.current = onChromeAction;
+  // Written after commit, not during render: a ref written during render is a mutation the React
+  // Compiler refuses to compile around, and the listener only reads it on a later keystroke.
+  useEffect(() => {
+    chromeAction.current = onChromeAction;
+  });
 
   const modalOpen = modals > 0 || paletteOpen;
   const modalRef = useRef(modalOpen);
-  modalRef.current = modalOpen;
+  useEffect(() => {
+    modalRef.current = modalOpen;
+  });
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -149,14 +155,8 @@ export const CommandProvider = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const bus = useMemo<CommandBus>(
-    () => ({ register, openModal, openPalette, closePalette }),
-    [register, openModal, openPalette, closePalette],
-  );
-  const state = useMemo<ChromeState>(
-    () => ({ mode: modalOpen ? "MODAL" : "NORMAL", paletteOpen }),
-    [modalOpen, paletteOpen],
-  );
+  const bus: CommandBus = { register, openModal, openPalette, closePalette };
+  const state: ChromeState = { mode: modalOpen ? "MODAL" : "NORMAL", paletteOpen };
 
   return (
     <BusContext.Provider value={bus}>
@@ -174,7 +174,9 @@ export const CommandProvider = ({
 export const useCommand = (name: CommandName, handler: Handler): void => {
   const bus = useContext(BusContext);
   const latest = useRef(handler);
-  latest.current = handler;
+  useEffect(() => {
+    latest.current = handler;
+  });
 
   useEffect(() => {
     if (bus === null) return;

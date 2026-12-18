@@ -46,20 +46,24 @@ export const AddToSet = ({ run }: AddToSetProps) => {
   const submit = async () => {
     setBusy(true);
     setError(null);
+    // Chosen outside the `try`, and `busy` cleared after it rather than in a `finally`: the React
+    // Compiler cannot lower either a conditional inside a `try` or a `finally` clause.
+    const target = () =>
+      creating
+        ? createTestSet(run.service, name.trim())
+        : Promise.resolve(available.find((s) => String(s.id) === picked));
     try {
-      const set = creating
-        ? await createTestSet(run.service, name.trim())
-        : available.find((s) => String(s.id) === picked);
-      if (!set) return;
-      await addRunToSet(set.id, run.traceId);
-      setAddedTo(set.name);
-      setOpen(false);
-      sets.reload();
+      const set = await target();
+      if (set) {
+        await addRunToSet(set.id, run.traceId);
+        setAddedTo(set.name);
+        setOpen(false);
+        sets.reload();
+      }
     } catch (failure) {
       setError(readApiError(failure, TRACES_TEXT.addFailed));
-    } finally {
-      setBusy(false);
     }
+    setBusy(false);
   };
 
   return (

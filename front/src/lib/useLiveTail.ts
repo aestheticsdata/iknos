@@ -2,7 +2,7 @@
 
 import { logStreamUrl } from "@lib/logQuery";
 import { reconnectDelay } from "@lib/reconnectDelay";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { LogQueryState } from "@lib/logQuery";
 import type { LogFeedItem, LogRow } from "@lib/logTypes";
@@ -228,12 +228,7 @@ export const useLiveTail = (state: LogQueryState, enabled: boolean): LiveTail =>
     // disabling, changing the query and unmounting each answer correctly without a write.
   }, [url, enabled]);
 
-  const clear = useCallback(
-    // The drop count goes with the lines it describes. It measures the integrity of the buffer
-    // being read, and "412 dropped" standing over an empty list points at nothing.
-    () => setSession({ url, items: NO_ITEMS, dropped: 0 }),
-    [url],
-  );
+  const clear = () => setSession({ url, items: NO_ITEMS, dropped: 0 });
 
   return { items, connected, dropped, clear };
 };
