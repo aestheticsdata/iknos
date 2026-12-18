@@ -290,7 +290,10 @@ const TraceBody = ({ trace, loading, error }: { trace: Trace | null; loading: bo
                       />
                     ) : (
                       <span
-                        className={cn("absolute inset-y-0 rounded-chip", TONE_FILL[lane.tone])}
+                        className={cn(
+                          "absolute inset-y-0 rounded-chip transition-[left,width] duration-500 ease-data motion-safe:animate-draw-x",
+                          TONE_FILL[lane.tone],
+                        )}
                         /*
                          * `minWidth` rather than a floor on the percentage: a 0.4ms call inside a
                          * six-second trace is 0.007% of the lane, which rounds to no pixels and reads as

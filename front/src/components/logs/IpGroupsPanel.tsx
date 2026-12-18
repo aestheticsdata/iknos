@@ -272,7 +272,7 @@ const IpGroupLine = ({ group, share, active, tz, onFilter, onCopy, whois }: IpGr
           className="h-1.5 flex-1"
         >
           <span
-            className="block h-full rounded-full bg-cyan-500/60 transition-[width] duration-150 ease-out"
+            className="block h-full rounded-full bg-cyan-500/60 transition-[width] duration-500 ease-data motion-safe:animate-draw-x"
             style={{ width: `${Math.max(share * 100, 1)}%` }}
           />
         </span>

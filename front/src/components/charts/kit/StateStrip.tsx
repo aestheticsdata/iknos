@@ -1,3 +1,4 @@
+import { MOTION } from "@lib/charts/motion";
 import { cn } from "@lib/utils";
 
 import type { StateStripProps } from "@components/charts/kit/interfaces/kitTypes";
@@ -11,7 +12,7 @@ export const StateStrip = ({ segments, colors, from, to, className }: StateStrip
   const span = Math.max(1, to - from);
 
   return (
-    <div className={cn("relative h-2.5 w-full overflow-hidden rounded-sm bg-slate-800", className)}>
+    <div className={cn("relative h-2.5 w-full overflow-hidden rounded-sm bg-slate-800", MOTION.drawX, className)}>
       {segments.map((segment) => (
         <div
           key={`${segment.start}-${segment.state}`}

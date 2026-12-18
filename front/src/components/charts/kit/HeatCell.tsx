@@ -1,3 +1,4 @@
+import { MOTION } from "@lib/charts/motion";
 import { heatOpacity } from "@lib/charts/plot";
 import { cn } from "@lib/utils";
 
@@ -13,7 +14,7 @@ export const HeatCell = ({ value, min, max, children, className }: HeatCellProps
   ) : (
     <div className={cn("relative overflow-hidden rounded-lg border border-cyan-900/40 p-3", className)}>
       <div
-        className="absolute inset-0 bg-cyan-600"
+        className={cn("absolute inset-0 bg-cyan-600 motion-safe:animate-fade", MOTION.opacity)}
         style={{ opacity: heatOpacity(value, { min, max }) }}
       />
       <div className="relative text-slate-50">{children}</div>

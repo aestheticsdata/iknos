@@ -46,7 +46,7 @@ export const FailureTable = ({ failures, ticketing, context }: FailureTableProps
       render: (pattern) => (
         <span className="block h-1.5 w-40 overflow-hidden rounded-chip bg-ink-850">
           <span
-            className="block h-full bg-chart-neutral transition-[width] duration-300 ease-out"
+            className="block h-full bg-chart-neutral transition-[width] duration-500 ease-data motion-safe:animate-draw-x"
             style={{ width: `${(pattern.failures / worst) * 100}%` }}
           />
         </span>

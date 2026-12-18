@@ -112,7 +112,7 @@ const Row = ({ table, share }: { table: StorageTable; share: number }) => (
       className="h-1 overflow-hidden rounded-full bg-ink-950"
     >
       <span
-        className="block h-full bg-cyan-500 transition-[width] duration-150 ease-out"
+        className="block h-full bg-cyan-500 transition-[width] duration-500 ease-data motion-safe:animate-draw-x"
         // Percentages of a parent width are the one thing Tailwind cannot express as a class here:
         // the value is data, and a class built from it is a class the scanner never emits.
         style={{ width: `${Math.max(share * 100, 1)}%` }}

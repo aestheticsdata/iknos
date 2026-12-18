@@ -34,7 +34,7 @@ export const CountriesDevices = ({ traffic }: CountriesDevicesProps) => {
             {devices.map((row, i) => (
               <span
                 key={row.name}
-                className={`h-full transition-[width] duration-300 ${DEVICE_INK[i % DEVICE_INK.length]}`}
+                className={`h-full transition-[width] duration-500 ease-data motion-safe:animate-draw-x ${DEVICE_INK[i % DEVICE_INK.length]}`}
                 style={{ width: `${(row.visitorDays / total) * 100}%` }}
               />
             ))}

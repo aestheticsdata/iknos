@@ -1,4 +1,5 @@
 import { PIPELINE_TONE } from "@components/ingest/interfaces/ingestScreenTypes";
+import { AnimatedFigure } from "@components/kpi/AnimatedFigure";
 import { cn } from "@lib/utils";
 import { ChevronRight } from "lucide-react";
 
@@ -17,7 +18,7 @@ export const PipelineCard = ({ label, value, detail, rate, tone = PIPELINE_TONE.
     <span
       className={cn("font-display text-xl font-semibold tabular-nums transition-colors duration-200", VALUE_TONE[tone])}
     >
-      {value}
+      <AnimatedFigure text={value} />
     </span>
     <span className="truncate font-mono text-micro text-slate-400">{detail}</span>
     {rate !== null ? (

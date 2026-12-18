@@ -105,7 +105,10 @@ export const StateBand = ({
         <Tooltip key={segment.key}>
           <TooltipTrigger asChild>
             <span
-              className={cn("absolute inset-y-0", TONE_FILL[STATE_TONE[segment.state]])}
+              className={cn(
+                "absolute inset-y-0 transition-[left,width] duration-500 ease-data motion-safe:animate-draw-x",
+                TONE_FILL[STATE_TONE[segment.state]],
+              )}
               style={{ left: `${segment.left}%`, width: `${segment.width}%` }}
               data-testid="state-band-segment"
               data-state={segment.state}

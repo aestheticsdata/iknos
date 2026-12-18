@@ -1,4 +1,5 @@
 import { Sparkline } from "@components/charts/kit/Sparkline";
+import { AnimatedFigure } from "@components/kpi/AnimatedFigure";
 import { formatPct } from "@lib/aiRunFormat";
 import { formatCount } from "@lib/format";
 import { formatMicros } from "@lib/spanTimeline";
@@ -49,7 +50,7 @@ export const RunKpis = ({ kpis, runsPerDay }: RunKpisProps) => {
               fill="none"
               strokeWidth="4"
               strokeDasharray={`${pct} ${RING - pct}`}
-              className="stroke-emerald-500 transition-[stroke-dasharray] duration-500"
+              className="stroke-emerald-500 transition-[stroke-dasharray] duration-500 ease-data motion-safe:animate-ring"
             />
           </svg>
           <div className="flex flex-col">
@@ -77,11 +78,11 @@ export const RunKpis = ({ kpis, runsPerDay }: RunKpisProps) => {
           aria-hidden="true"
         >
           <span
-            className="h-full bg-cyan-500 transition-[width] duration-300"
+            className="h-full bg-cyan-500 transition-[width] duration-500 ease-data motion-safe:animate-draw-x"
             style={{ width: `${(kpis.inputTokens / tokens) * 100}%` }}
           />
           <span
-            className="h-full bg-pink-500 transition-[width] duration-300"
+            className="h-full bg-pink-500 transition-[width] duration-500 ease-data motion-safe:animate-draw-x"
             style={{ width: `${(kpis.outputTokens / tokens) * 100}%` }}
           />
         </div>
@@ -99,7 +100,9 @@ const Card = ({ title, children }: CardProps) => (
 );
 
 const Value = ({ children }: SlotProps) => (
-  <span className="font-display text-2xl font-semibold text-slate-50 tabular-nums">{children}</span>
+  <span className="font-display text-2xl font-semibold text-slate-50 tabular-nums">
+    {typeof children === "string" ? <AnimatedFigure text={children} /> : children}
+  </span>
 );
 
 const Detail = ({ children }: SlotProps) => <span className="truncate text-xs text-slate-500">{children}</span>;

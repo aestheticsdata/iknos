@@ -3,6 +3,7 @@
 import { chartConfigOf } from "@components/charts/kit/chartConfig";
 import { plotGrid, plotLegend, plotTooltip, plotXAxis, plotYAxis } from "@components/charts/kit/plotChrome";
 import { ChartContainer } from "@components/ui/chart";
+import { RECHARTS_BAR_MOTION } from "@lib/charts/motion";
 import { PLOT } from "@lib/charts/plot";
 import { cn } from "@lib/utils";
 import { Bar, BarChart } from "recharts";
@@ -49,7 +50,7 @@ export const BarPlot = ({
           fill={s.color}
           stackId={stacked ? "stack" : undefined}
           radius={!stacked || i === series.length - 1 ? PLOT.barRadius : 0}
-          isAnimationActive={false}
+          {...RECHARTS_BAR_MOTION}
         />
       ))}
     </BarChart>

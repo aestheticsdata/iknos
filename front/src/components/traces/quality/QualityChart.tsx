@@ -92,7 +92,7 @@ export const QualityChart = ({ days, markers }: QualityChartProps) => {
                 d={curvePath(points)}
                 fill="none"
                 strokeWidth={2}
-                className="stroke-chart-views"
+                className="stroke-chart-views motion-safe:animate-draw-x"
                 vectorEffect="non-scaling-stroke"
               />
             ))}
@@ -103,7 +103,7 @@ export const QualityChart = ({ days, markers }: QualityChartProps) => {
                 fill="none"
                 strokeWidth={2}
                 strokeDasharray="6 4"
-                className="stroke-chart-bots"
+                className="stroke-chart-bots motion-safe:animate-draw-x"
                 vectorEffect="non-scaling-stroke"
               />
             ))}

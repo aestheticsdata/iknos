@@ -53,7 +53,7 @@ export const FiringTimeline = () => {
                     return (
                       <span
                         key={`${period.alertId}-${period.from}`}
-                        className="absolute inset-y-0.5 min-w-0.5 rounded-xs"
+                        className="absolute inset-y-0.5 min-w-0.5 rounded-xs transition-[left,width] duration-500 ease-data motion-safe:animate-draw-x"
                         style={{
                           left: `${((start - Date.parse(data.from)) / span) * 100}%`,
                           width: `${((end - start) / span) * 100}%`,

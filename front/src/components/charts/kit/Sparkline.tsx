@@ -1,4 +1,5 @@
 import { areaPath, curvePath } from "@lib/charts/curvePath";
+import { MOTION } from "@lib/charts/motion";
 import { PLOT } from "@lib/charts/plot";
 import { cn } from "@lib/utils";
 import { useId } from "react";
@@ -30,7 +31,7 @@ export const Sparkline = ({ values, color = "var(--color-chart-1)", area = false
     <svg
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       preserveAspectRatio="none"
-      className={cn("h-4 w-10", className)}
+      className={cn("h-4 w-10", MOTION.drawX, className)}
       aria-hidden="true"
     >
       {area ? (

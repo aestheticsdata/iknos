@@ -53,7 +53,7 @@ export const RunCharts = ({ charts }: RunChartsProps) => {
                 {SEGMENTS.map((segment) => (
                   <span
                     key={segment.key}
-                    className={`h-full transition-[width] duration-300 ${segment.className}`}
+                    className={`h-full transition-[width] duration-500 ease-data motion-safe:animate-draw-x ${segment.className}`}
                     style={{ width: `${(row[segment.key] / Math.max(1, total(row))) * 100}%` }}
                   />
                 ))}

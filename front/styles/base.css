@@ -108,6 +108,32 @@
   }
 
   /**
+   * Nothing snaps (IKN-146): every interactive element eases its colours and opacity, so a control
+   * added tomorrow is covered without anyone remembering. In the base layer, so a component's own
+   * `transition-*` utility still wins where it animates something else (a width, a transform).
+   */
+  :is(
+    a,
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    summary,
+    input,
+    select,
+    textarea,
+    label,
+    tr,
+    [data-state]
+  ) {
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /**
    * Chrome paints autofilled fields with an opaque near-white it will not let go of through
    * `background-color` — only through the inset shadow trick. Without this, filling the sign-in
    * form from a password manager turns two dark inputs into two white bars.

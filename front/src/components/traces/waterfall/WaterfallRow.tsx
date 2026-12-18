@@ -119,7 +119,10 @@ export const WaterfallRow = ({ line, timeline, selected, onPick, onHover }: Wate
 
       <span className="relative mx-3 h-full flex-1">
         <span
-          className={cn("absolute top-1/2 h-2.5 -translate-y-1/2 rounded-xs transition-colors duration-150", ink.bar)}
+          className={cn(
+            "absolute top-1/2 h-2.5 -translate-y-1/2 rounded-xs transition-[left,width,background-color] duration-500 ease-data motion-safe:animate-draw-x",
+            ink.bar,
+          )}
           style={{ left: `${box.leftPct}%`, width: `${box.widthPct}%` }}
         />
       </span>
