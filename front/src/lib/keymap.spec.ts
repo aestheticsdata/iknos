@@ -49,6 +49,12 @@ describe("actionFor — the table of §6", () => {
     expect(actionFor(key({ key: "k", ctrlKey: true }), IDLE)).toEqual({ kind: "chrome", action: "palette" });
   });
 
+  it("collapses the sidebar on ⌘B and focuses the service filter on S (IKN-128)", () => {
+    expect(actionFor(key({ key: "b", metaKey: true }), IDLE)).toEqual({ kind: "chrome", action: "sidebar" });
+    expect(actionFor(key({ key: "s" }), IDLE)).toEqual({ kind: "command", name: "services.focus" });
+    expect(actionFor(key({ key: "s" }), { ...IDLE, typing: true })).toBeNull();
+  });
+
   it("tells ⌘⇧L from ⌘L, and checks the shift first", () => {
     // Read in the other order, signing out is unreachable: ⌘⇧L matches ⌘L and goes fullscreen.
     expect(actionFor(key({ key: "l", metaKey: true }), IDLE)).toEqual({ kind: "chrome", action: "fullscreenLogs" });

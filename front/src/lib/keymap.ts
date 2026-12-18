@@ -29,10 +29,13 @@ export type CommandName =
   | "selection.trace"
   | "selection.issue"
   | "selection.copy"
-  | "query.focus";
+  | "query.focus"
+  /** `S` — the sidebar's service filter (IKN-128). */
+  | "services.focus";
 
 /** What the chrome itself does, which needs no registration. */
-export type ChromeAction = "palette" | "fullscreenLogs" | "logout" | "close";
+/** `sidebar` is ⌘B, collapse or expand the sidebar (IKN-128). */
+export type ChromeAction = "palette" | "fullscreenLogs" | "logout" | "close" | "sidebar";
 
 export type KeyAction = { kind: "command"; name: CommandName } | { kind: "chrome"; action: ChromeAction } | null;
 
@@ -78,6 +81,7 @@ export function actionFor(e: KeyLike, ctx: KeyContext): KeyAction {
     if (key === "l" && e.shiftKey) return chrome("logout");
     if (key === "l") return chrome("fullscreenLogs");
     if (key === "k") return chrome("palette");
+    if (key === "b") return chrome("sidebar");
     // The issue of the selected row (IKN-14). Fires from the *list* and nowhere else, which is not
     // a choice: every non-`esc` key is dead while a modal is open, and since IKN-60 the row detail
     // is a modal — so the detail reaches its issue through a button in its own footer instead.
@@ -97,6 +101,7 @@ export function actionFor(e: KeyLike, ctx: KeyContext): KeyAction {
   if (e.key === "j" || e.key === "ArrowDown") return command("selection.next");
   if (e.key === "k" || e.key === "ArrowUp") return command("selection.prev");
   if (e.key === "/") return command("query.focus");
+  if (e.key === "s" && !e.shiftKey) return command("services.focus");
 
   return null;
 }

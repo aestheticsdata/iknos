@@ -1,5 +1,6 @@
 "use client";
 
+import { parseHosts, serializeHosts } from "@lib/hostScope";
 import { useFilterOff } from "@lib/logQuery";
 import { DEFAULT_RANGE, RANGE_KEYS } from "@lib/timeRange";
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
@@ -71,4 +72,17 @@ export const useSignalsOpen = (): [boolean, () => void] => {
   }, [setState]);
 
   return [state !== "off", toggle];
+};
+
+/**
+ * The hosts the screens are scoped to (IKN-128, `ANSWERS.md` §6): `[]` is every host, the merged
+ * view. In the URL like the service, for the same three reasons; parsing and toggling are
+ * `lib/hostScope.ts`'s.
+ */
+export const useSelectedHosts = (): [string[], (next: string[]) => void] => {
+  const [raw, setRaw] = useQueryState("hosts", parseAsString);
+  const select = (next: string[]) => {
+    void setRaw(serializeHosts(next));
+  };
+  return [parseHosts(raw), select];
 };

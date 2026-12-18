@@ -1,6 +1,10 @@
 import { AlertOverlay } from "@components/alerts/AlertOverlay";
 import { IssueOverlay } from "@components/issues/IssueOverlay";
 import { ToastProvider } from "@components/legacyUi/Toast";
+import { ShellBanners } from "@components/shell/ShellBanners";
+import { AppSidebar } from "@components/shell/sidebar/AppSidebar";
+import { ShellTopBar } from "@components/shell/topbar/ShellTopBar";
+import { SidebarProvider } from "@components/ui/sidebar";
 import { AlertClaimsProvider } from "@lib/alertClaims";
 import { IssueClaimsProvider } from "@lib/issueClaims";
 import { readServices } from "@lib/services";
@@ -8,11 +12,13 @@ import { AlertCountsProvider } from "@lib/useAlertCounts";
 import { CollectorProvider } from "@lib/useCollector";
 import { IssueCountsProvider } from "@lib/useIssueCounts";
 import { ZoneProvider } from "@lib/zoneState";
+import { cookies } from "next/headers";
 import { ChassisFrame } from "./ChassisFrame";
 import { ChromeShell } from "./ChromeShell";
-import { ServiceRail } from "./ServiceRail";
 import { StatusBar } from "./StatusBar";
-import { TopBar } from "./TopBar";
+
+/** shadcn's sidebar remembers open or folded in this cookie; read here so the first byte agrees. */
+const SIDEBAR_COOKIE = "sidebar_state";
 
 /**
  * The shell every view is rendered into — §4.
@@ -30,6 +36,7 @@ import { TopBar } from "./TopBar";
  */
 export const AppChassis = async ({ children }: { children: React.ReactNode }) => {
   const services = await readServices();
+  const sidebarOpen = (await cookies()).get(SIDEBAR_COOKIE)?.value !== "false";
 
   return (
     /*
@@ -58,32 +65,40 @@ export const AppChassis = async ({ children }: { children: React.ReactNode }) =>
               {/* The keyboard, the palette and the status channel — IKN-22. Inside the providers above
               because the palette re-scopes the service and reads the same clock as everything
               else; outside the layout because it owns a native dialog. */}
-              <ChromeShell>
-                {/* The optimistic state of the issue mutations, above every list that shows one — the
-                modal below is not a child of any of them. See `issueClaims.tsx`. */}
-                <IssueClaimsProvider>
-                  <AlertClaimsProvider>
-                    <ChassisFrame>
-                      <TopBar />
-                      <div className="flex min-h-0 flex-1">
-                        <ServiceRail services={services} />
-                        <main
-                          className="ik-scroll-work min-w-0 flex-1 overflow-auto bg-work-surface"
-                          data-testid="work-main"
-                        >
-                          {children}
-                        </main>
-                      </div>
-                      <StatusBar />
-                      {/* One issue modal for the application, opened by `?issue=` from wherever — the
-                    rail panel, the issues table, or `⌘I` on a log row (IKN-14). */}
-                      <IssueOverlay />
-                      {/* And one alert modal, opened by `?alert=` from the rail panel or the table. */}
-                      <AlertOverlay />
-                    </ChassisFrame>
-                  </AlertClaimsProvider>
-                </IssueClaimsProvider>
-              </ChromeShell>
+              {/* The sidebar's state above the keyboard (⌘B is the keymap's, IKN-128). `contents`, so the
+                  provider's wrapper sets the sidebar's width variables without taking part in the layout. */}
+              <SidebarProvider
+                defaultOpen={sidebarOpen}
+                className="contents"
+              >
+                <ChromeShell>
+                  {/* The optimistic state of the issue mutations, above every list that shows one — the
+                  modal below is not a child of any of them. See `issueClaims.tsx`. */}
+                  <IssueClaimsProvider>
+                    <AlertClaimsProvider>
+                      <ChassisFrame>
+                        <AppSidebar services={services} />
+                        <div className="flex min-w-0 flex-1 flex-col">
+                          <ShellTopBar />
+                          <ShellBanners />
+                          {/* `font-mono` and the work surface stay until each screen is redrawn (IKN-129…). */}
+                          <main
+                            className="ik-scroll-work min-h-0 min-w-0 flex-1 overflow-auto bg-work-surface font-mono"
+                            data-testid="work-main"
+                          >
+                            {children}
+                          </main>
+                          <StatusBar />
+                        </div>
+                        {/* One issue modal for the application, opened by `?issue=` from wherever (IKN-14). */}
+                        <IssueOverlay />
+                        {/* And one alert modal, opened by `?alert=` from the rail panel or the table. */}
+                        <AlertOverlay />
+                      </ChassisFrame>
+                    </AlertClaimsProvider>
+                  </IssueClaimsProvider>
+                </ChromeShell>
+              </SidebarProvider>
             </IssueCountsProvider>
           </AlertCountsProvider>
         </CollectorProvider>

@@ -121,8 +121,8 @@ export const ZoneToggle = () => {
            * this box needed anyway. The stacking context it opens is free — the block and the labels
            * below already sort themselves by document order inside it, exactly as before.
            */
-          "ik-zone-lift grid h-6 grid-cols-2 select-none overflow-hidden rounded-control",
-          "border border-chassis-border-strong bg-chassis-inset",
+          "ik-zone-lift relative grid h-7 grid-cols-2 select-none overflow-hidden rounded-md",
+          "border border-ink-800 bg-ink-900",
           !known && "invisible",
         )}
       >
@@ -145,7 +145,7 @@ export const ZoneToggle = () => {
         <span
           aria-hidden="true"
           className={cn(
-            "absolute inset-y-0 left-0 w-1/2 bg-chassis-accent",
+            "absolute inset-y-0 left-0 w-1/2 bg-cyan-950",
             "transition-transform duration-150 ease-out",
             zone === "local" ? "translate-x-full" : "translate-x-0",
           )}
@@ -178,8 +178,8 @@ export const ZoneToggle = () => {
                * it is green on green and there is no ring at all. `chassis-deep` is the ink already
                * carrying the label on that ground, and it reads there at 8.22:1.
                */
-              "relative flex min-w-[5ch] items-center justify-center px-1.5",
-              "text-kicker tracking-control focus-visible:-outline-offset-2",
+              "relative flex min-w-[5ch] items-center justify-center px-2",
+              "font-mono text-micro tracking-wider focus-visible:-outline-offset-2",
               /*
                * The block says which zone is in force and the ink says it a second time: the
                * covered label drops to the chassis's own dark so the accent can carry it, the
@@ -192,9 +192,7 @@ export const ZoneToggle = () => {
                * on the bare track mid-flight.
                */
               "transition-colors duration-100 ease-out",
-              zone === half
-                ? "text-chassis-deep focus-visible:outline-chassis-deep"
-                : "text-chassis-text-muted hover:text-chassis-text",
+              zone === half ? "text-cyan-400" : "text-slate-400 hover:text-slate-200",
             )}
           >
             {/*

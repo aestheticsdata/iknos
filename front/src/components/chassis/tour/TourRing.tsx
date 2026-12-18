@@ -10,7 +10,7 @@ export const TourRing = ({ anchor, leaving }: TourRingProps) => (
   <div
     aria-hidden="true"
     className={cn(
-      "pointer-events-none fixed z-48 rounded-control border-2 border-chassis-accent",
+      "pointer-events-none fixed z-48 rounded-lg border-2 border-cyan-400",
       "transition-[left,top,width,height,opacity] duration-200 ease-out starting:opacity-0",
       leaving && "opacity-0",
     )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@components/legacyUi/Button";
+import { Button } from "@components/ui/button";
 import { placeCard } from "@lib/tourPlacement";
 import { advanceTour, endTour, TOUR_STEPS } from "@lib/tourState";
 import { useAnchorBox } from "@lib/useAnchorBox";
@@ -47,8 +47,8 @@ export const TourCard = () => {
         aria-label={TOUR_TEXT.label}
         aria-live="polite"
         className={cn(
-          "fixed z-48 flex h-tour-card-height w-tour-card flex-col rounded-overlay border border-chassis-border-strong",
-          "bg-chassis-raised p-3.5 shadow-menu",
+          "fixed z-48 flex h-tour-card-height w-tour-card flex-col rounded-lg border border-ink-800",
+          "bg-popover p-4 shadow-lg shadow-black/40",
           // `z-48`: above the log table's sticky heading band (`z-45`), which it would otherwise
           // slide under, and below the toast stack (`z-50`) — a message that just arrived wins.
           // Fades in where it opens, glides to the next control, fades out when closed.
@@ -59,36 +59,37 @@ export const TourCard = () => {
         data-testid="tour-card"
         data-step={current.anchor}
       >
-        <header className="flex items-center justify-between font-mono text-kicker tracking-kicker text-chassis-text-muted uppercase">
+        <header className="flex items-center justify-between font-mono text-micro tracking-wider text-slate-400 uppercase">
           <span data-testid="tour-progress">{TOUR_TEXT.progress(step + 1, TOUR_STEPS.length)}</span>
           <button
             type="button"
             onClick={endTour}
-            className="uppercase transition-colors duration-150 ease-out hover:text-chassis-text-bright"
+            className="uppercase transition-colors duration-150 ease-out hover:text-slate-200"
             data-testid="tour-skip"
           >
             {TOUR_TEXT.skip}
           </button>
         </header>
-        <h2 className="mt-2.5 font-sans text-ui font-medium text-chassis-text-bright">{copy.title}</h2>
-        <p className="mt-1.5 font-sans text-dense leading-hint text-chassis-text">{copy.body}</p>
+        <h2 className="mt-2.5 font-display text-sm font-semibold text-slate-50">{copy.title}</h2>
+        <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{copy.body}</p>
         <footer className="mt-auto flex items-center justify-between">
           <span
             aria-hidden="true"
-            className="flex gap-1"
+            className="flex gap-1.5"
           >
             {TOUR_STEPS.map((tourStep, index) => (
               <i
                 key={tourStep.anchor}
                 className={cn(
-                  "h-0.5 w-3 rounded-chip transition-colors duration-200 ease-out",
-                  index === step ? "bg-chassis-accent" : "bg-chassis-border-strong",
+                  "size-1.5 rounded-full transition-colors duration-200 ease-out",
+                  index === step ? "bg-cyan-400" : "bg-slate-700",
                 )}
               />
             ))}
           </span>
           <Button
             onClick={advanceTour}
+            size="sm"
             className="h-7 px-3"
             data-testid="tour-next"
           >
