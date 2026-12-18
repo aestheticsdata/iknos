@@ -1,7 +1,6 @@
 "use client";
 
 import { useSidebar } from "@components/ui/sidebar";
-import { useSelectedService, useSignalsOpen } from "@lib/chassisState";
 import { CommandProvider } from "@lib/commandState";
 import { LOG_QUERY_VIEWS, ROUTES } from "@lib/routes";
 import { useLogout } from "@lib/useLogout";
@@ -26,8 +25,6 @@ export const ChromeShell = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const logout = useLogout();
   const pathname = usePathname();
-  const [selected] = useSelectedService();
-  const [, toggleSignals] = useSignalsOpen();
   const { toggleSidebar } = useSidebar();
 
   const onChromeAction = useCallback(
@@ -44,7 +41,6 @@ export const ChromeShell = ({ children }: { children: React.ReactNode }) => {
          */
         case "fullscreenLogs":
           if (!LOG_QUERY_VIEWS.includes(pathname.replace(/\/+$/, ""))) router.push(ROUTES.logs);
-          else if (selected !== null) toggleSignals();
           break;
         case "logout":
           void logout();
@@ -57,7 +53,7 @@ export const ChromeShell = ({ children }: { children: React.ReactNode }) => {
           break;
       }
     },
-    [router, logout, pathname, selected, toggleSignals, toggleSidebar],
+    [router, logout, pathname, toggleSidebar],
   );
 
   return (

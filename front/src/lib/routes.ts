@@ -56,3 +56,14 @@ export const HOME = ROUTES.logs;
 
 /** One run's page (IKN-92): `/traces/<trace id>`. */
 export const runPath = (traceId: string): string => `${ROUTES.traces}/${traceId}`;
+
+/**
+ * The service page for `name`, carrying the current query (range, host…) but not the previous
+ * page's tab (IKN-142): a sidebar click opens the service's own page.
+ */
+export const servicePagePath = (current: URLSearchParams, name: string): string => {
+  const params = new URLSearchParams(current);
+  params.set("service", name);
+  params.delete("tab");
+  return `${ROUTES.service}?${params.toString()}`;
+};
