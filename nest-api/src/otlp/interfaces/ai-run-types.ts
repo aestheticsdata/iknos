@@ -164,3 +164,6 @@ export type RawEventFact = {
   ruleIndex: unknown;
   decision: string | null;
 };
+
+/** The bounds a run list was read over (IKN-131's runs per day). */
+export type RunBounds = { from: Date; to: Date };

@@ -90,10 +90,10 @@ export const RunTable = ({ list, page, filtered, onPage }: RunTableProps) => {
 
   return (
     <section
-      className="flex min-h-0 flex-none flex-col overflow-hidden rounded-card border border-work-border bg-work-surface"
+      className="flex min-h-0 flex-none flex-col overflow-hidden rounded-xl border border-ink-800 bg-ink-900"
       data-testid="run-table"
     >
-      <h2 className="flex-none border-b border-work-border px-3 py-2 font-sans text-ui font-medium text-work-text">
+      <h2 className="flex-none border-b border-ink-800 px-4 py-3 font-display text-sm font-semibold text-slate-100">
         {TRACES_TEXT.tableTitle}
       </h2>
       <DenseTable
