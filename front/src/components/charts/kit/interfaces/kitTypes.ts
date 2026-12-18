@@ -14,6 +14,10 @@ export type CartesianPlotProps = {
   formatX?: PlotFormat;
   formatY?: PlotFormat;
   className?: string;
+  /** A dashed horizontal line the Y axis always reaches (an alert's threshold, IKN-134). */
+  threshold?: number | null;
+  /** Step curve instead of monotone: for readings held between samples. */
+  step?: boolean;
 };
 
 /** Bars: stacked when `stacked`, side by side otherwise. */

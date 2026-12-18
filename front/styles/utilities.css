@@ -516,3 +516,8 @@
 @utility grid-cols-site-cards {
   grid-template-columns: repeat(auto-fill, minmax(var(--container-card-min), 1fr));
 }
+
+/* The alerts timeline (IKN-134): a fixed service column, then the 7-day track. */
+@utility grid-cols-timeline {
+  grid-template-columns: var(--container-timeline-label) minmax(0, 1fr);
+}
