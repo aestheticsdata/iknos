@@ -91,14 +91,14 @@ export const METRIC_INK: Record<Metric, MetricInk> = {
     bar: "text-chart-spark",
     strong: "text-chart-spark",
     tint: "text-chart-spark",
-    text: "text-chassis-text-muted",
+    text: "text-slate-400",
     swatch: "bg-chart-spark",
   },
   [METRIC.sparkActive]: {
     bar: "text-chart-spark-active",
     strong: "text-chart-spark-active",
     tint: "text-chart-spark-active",
-    text: "text-chassis-text",
+    text: "text-slate-100",
     swatch: "bg-chart-spark-active",
   },
 };

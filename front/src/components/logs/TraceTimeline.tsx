@@ -270,7 +270,7 @@ const TraceBody = ({ trace, loading, error }: { trace: Trace | null; loading: bo
                */}
               <div
                 aria-hidden="true"
-                className="relative h-1.5 rounded-chip bg-chassis-inset"
+                className="relative h-1.5 rounded-chip bg-ink-950"
               >
                 {lane.durationMs === null ? (
                   /*

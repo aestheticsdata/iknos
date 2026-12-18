@@ -94,7 +94,7 @@ export const AlertModal = ({
       }
     >
       {detail.loading ? (
-        <p className="text-row text-chassis-text-dim">
+        <p className="text-row text-slate-500">
           <Pending>{ALERTS_TEXT.loading}</Pending>
         </p>
       ) : detail.error !== null || alert === null ? (
@@ -126,8 +126,8 @@ const Body = ({
     <div className="flex flex-col gap-3">
       {/* The expression, given the room the panel could not give it. */}
       <div>
-        <p className="text-kicker tracking-kicker text-chassis-text-dim uppercase">{ALERTS_TEXT.ruleLabel}</p>
-        <p className="mt-0.5 text-ui break-all text-chassis-text-bright">{alert.expr}</p>
+        <p className="text-kicker tracking-kicker text-slate-500 uppercase">{ALERTS_TEXT.ruleLabel}</p>
+        <p className="mt-0.5 text-ui break-all text-slate-50">{alert.expr}</p>
       </div>
 
       <dl className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
@@ -136,7 +136,7 @@ const Body = ({
           tile="state"
         >
           <span className={TONE_TEXT.chassis[tone]}>{ALERTS_TEXT.states[alert.state]}</span>{" "}
-          <span className="text-chassis-text-dim">{formatDuration(openFor(alert, now))}</span>
+          <span className="text-slate-500">{formatDuration(openFor(alert, now))}</span>
         </Tile>
         <Tile
           label={ALERTS_TEXT.tileService}
@@ -159,9 +159,9 @@ const Body = ({
       </dl>
 
       <div>
-        <p className="mb-1 text-kicker tracking-kicker text-chassis-text-dim uppercase">{ALERTS_TEXT.historyTitle}</p>
+        <p className="mb-1 text-kicker tracking-kicker text-slate-500 uppercase">{ALERTS_TEXT.historyTitle}</p>
         {band === null ? (
-          <p className="text-micro text-chassis-text-dim">
+          <p className="text-micro text-slate-500">
             <Pending>{ALERTS_TEXT.loading}</Pending>
           </p>
         ) : (
@@ -190,7 +190,7 @@ const Body = ({
             to: new Date(Date.parse(alert.resolvedAt ?? alert.lastSeenAt) + 5 * 60_000).toISOString(),
           },
         })}
-        className="text-row text-chassis-text-muted underline underline-offset-2 transition-colors duration-150 ease-out hover:text-chassis-text-bright"
+        className="text-row text-slate-400 underline underline-offset-2 transition-colors duration-150 ease-out hover:text-slate-50"
         data-testid="alert-open-logs"
       >
         {ALERTS_TEXT.openLogs}
@@ -205,11 +205,11 @@ const Body = ({
  */
 const Tile = ({ label, tile, children }: { label: string; tile?: string; children: React.ReactNode }) => (
   <div
-    className="min-w-0 rounded-chip border border-chassis-border bg-chassis-inset px-2 py-1.5"
+    className="min-w-0 rounded-chip border border-ink-800 bg-ink-950 px-2 py-1.5"
     data-testid="alert-tile"
     data-tile={tile}
   >
-    <dt className="text-kicker tracking-kicker text-chassis-text-dim uppercase">{label}</dt>
-    <dd className="truncate text-row text-chassis-text-bright">{children}</dd>
+    <dt className="text-kicker tracking-kicker text-slate-500 uppercase">{label}</dt>
+    <dd className="truncate text-row text-slate-50">{children}</dd>
   </div>
 );

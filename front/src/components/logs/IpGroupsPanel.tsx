@@ -50,7 +50,7 @@ type IpGroupsPanelProps = {
 const COLUMN_COUNT = 4;
 
 /** The cell padding the stream uses, so the two tables read as one surface. */
-const CELL = "px-2 py-1 transition-colors duration-150 ease-out group-hover:bg-chassis-raised/40";
+const CELL = "px-2 py-1 transition-colors duration-150 ease-out group-hover:bg-ink-850/40";
 
 export const IpGroupsPanel = ({
   open,
@@ -78,7 +78,7 @@ export const IpGroupsPanel = ({
     <div className="min-h-0 overflow-hidden">
       {/* Capped at a third of a laptop screen: the stream under it is still the view. */}
       <section
-        className={cn("ik-scroll max-h-56 overflow-y-auto border-b bg-chassis-inset", SURFACE_BORDER.chassis)}
+        className={cn("ik-scroll max-h-56 overflow-y-auto border-b bg-ink-950", SURFACE_BORDER.chassis)}
         aria-label={LOGS_TEXT.ipGroupsLabel}
       >
         <IpGroupsBody
@@ -220,7 +220,7 @@ const IpGroupLine = ({ group, share, active, tz, onFilter, onCopy, whois }: IpGr
     className={cn(
       "group cursor-pointer border-b transition-colors duration-150 ease-out",
       SURFACE_BORDER.chassis,
-      active && "bg-chassis-raised",
+      active && "bg-ink-850",
     )}
   >
     <td className={cn(CELL, "whitespace-nowrap")}>
@@ -252,7 +252,7 @@ const IpGroupLine = ({ group, share, active, tz, onFilter, onCopy, whois }: IpGr
             aria-label={`${LOGS_TEXT.copyIp} — ${group.ip}`}
             data-testid="ip-group-copy"
             className={cn(
-              "text-kicker transition-colors duration-150 ease-out hover:text-chassis-text",
+              "text-kicker transition-colors duration-150 ease-out hover:text-slate-100",
               SURFACE_TEXT_DIM.chassis,
             )}
           >
@@ -277,7 +277,7 @@ const IpGroupLine = ({ group, share, active, tz, onFilter, onCopy, whois }: IpGr
           className="h-1.5 flex-1"
         >
           <span
-            className="block h-full rounded-full bg-chassis-accent/60 transition-[width] duration-150 ease-out"
+            className="block h-full rounded-full bg-cyan-500/60 transition-[width] duration-150 ease-out"
             style={{ width: `${Math.max(share * 100, 1)}%` }}
           />
         </span>
@@ -306,7 +306,7 @@ const HeaderCell = ({ numeric, className, children }: HeaderCellProps) => (
     className={cn(
       // `z-45` and `ik-zone-dim-box` for `LogTable`'s reason: the lifted timestamps in the rows sit
       // at `z-40` and would otherwise scroll through the heading.
-      "sticky top-0 z-[45] ik-zone-dim-box border-b bg-chassis-surface px-2 py-1 text-left text-kicker tracking-kicker whitespace-nowrap uppercase",
+      "sticky top-0 z-[45] ik-zone-dim-box border-b bg-ink-900 px-2 py-1 text-left text-kicker tracking-kicker whitespace-nowrap uppercase",
       SURFACE_BORDER.chassis,
       SURFACE_TEXT_DIM.chassis,
       numeric && "text-right",

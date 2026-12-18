@@ -19,7 +19,7 @@ import type { SpanRow } from "@lib/interfaces/traceSpanTypes";
  */
 export const ContentTab = ({ span, spans, tz }: ContentTabProps) => {
   if (spanKindOf(span) !== SPAN_KIND.model) {
-    return <p className="py-5.5 text-dense text-work-text-dim">{TRACES_TEXT.contentNotModel}</p>;
+    return <p className="py-5.5 text-dense text-slate-500">{TRACES_TEXT.contentNotModel}</p>;
   }
 
   if (span.contentState === CONTENT_STATE.expired) {
@@ -50,7 +50,7 @@ export const ContentTab = ({ span, spans, tz }: ContentTabProps) => {
         {span.contentUntilUs !== null && (
           <Badge tone="warn">{TRACES_TEXT.contentExpires(runStartLabel(span.contentUntilUs, tz))}</Badge>
         )}
-        <span className="text-micro text-work-text-dim">{TRACES_TEXT.contentRetention(span.contentDays)}</span>
+        <span className="text-micro text-slate-500">{TRACES_TEXT.contentRetention(span.contentDays)}</span>
       </div>
       {system.length > 0 && (
         <MessageBlock
@@ -75,12 +75,12 @@ export const ContentTab = ({ span, spans, tz }: ContentTabProps) => {
 
 const Missing = ({ title, lead, body }: MissingProps) => (
   <div
-    className="my-2.5 flex flex-col items-start gap-2 rounded-control border border-dashed border-work-border-strong px-4.5 py-5.5"
+    className="my-2.5 flex flex-col items-start gap-2 rounded-control border border-dashed border-ink-700 px-4.5 py-5.5"
     data-testid="content-missing"
   >
     <Badge tone="neutral">{title}</Badge>
-    {lead !== undefined && <p className="text-ui font-semibold text-work-text">{lead}</p>}
-    <p className="text-dense text-work-text-muted">{body}</p>
+    {lead !== undefined && <p className="text-ui font-semibold text-slate-100">{lead}</p>}
+    <p className="text-dense text-slate-400">{body}</p>
   </div>
 );
 

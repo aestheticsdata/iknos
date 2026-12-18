@@ -18,73 +18,73 @@ export type Surface = "chassis" | "work";
 export type Tone = "ok" | "warn" | "error" | "info" | "neutral";
 
 export const SURFACE_BG: Record<Surface, string> = {
-  chassis: "bg-chassis-surface",
-  work: "bg-work-surface",
+  chassis: "bg-ink-900",
+  work: "bg-ink-900",
 };
 
 export const SURFACE_INSET_BG: Record<Surface, string> = {
-  chassis: "bg-chassis-inset",
-  work: "bg-work-inset",
+  chassis: "bg-ink-950",
+  work: "bg-ink-950",
 };
 
 export const SURFACE_BORDER: Record<Surface, string> = {
-  chassis: "border-chassis-border",
-  work: "border-work-border",
+  chassis: "border-ink-800",
+  work: "border-ink-800",
 };
 
 export const SURFACE_BORDER_STRONG: Record<Surface, string> = {
-  chassis: "border-chassis-border-strong",
-  work: "border-work-border-strong",
+  chassis: "border-ink-700",
+  work: "border-ink-700",
 };
 
 export const SURFACE_TEXT: Record<Surface, string> = {
-  chassis: "text-chassis-text",
-  work: "text-work-text",
+  chassis: "text-slate-100",
+  work: "text-slate-100",
 };
 
 export const SURFACE_TEXT_MUTED: Record<Surface, string> = {
-  chassis: "text-chassis-text-muted",
-  work: "text-work-text-muted",
+  chassis: "text-slate-400",
+  work: "text-slate-400",
 };
 
 export const SURFACE_TEXT_DIM: Record<Surface, string> = {
-  chassis: "text-chassis-text-dim",
-  work: "text-work-text-dim",
+  chassis: "text-slate-500",
+  work: "text-slate-500",
 };
 
 /** Tone → text colour, per surface. Both halves clear AA as text; `pnpm run contrast` enforces it. */
 export const TONE_TEXT: Record<Surface, Record<Tone, string>> = {
   chassis: {
-    ok: "text-chassis-accent",
-    warn: "text-chassis-warn",
-    error: "text-chassis-error",
-    info: "text-chassis-info",
-    neutral: "text-chassis-text-muted",
+    ok: "text-cyan-400",
+    warn: "text-amber-300",
+    error: "text-red-300",
+    info: "text-sky-300",
+    neutral: "text-slate-400",
   },
   work: {
-    ok: "text-work-accent",
-    warn: "text-work-warn",
-    error: "text-work-error",
-    info: "text-work-info",
-    neutral: "text-work-text-muted",
+    ok: "text-cyan-400",
+    warn: "text-amber-300",
+    error: "text-red-300",
+    info: "text-sky-300",
+    neutral: "text-slate-400",
   },
 };
 
 /** Tone → fill, for dots and the badge's left rule. Fills are not text and are not held to 4.5:1. */
 export const TONE_FILL: Record<Surface, Record<Tone, string>> = {
   chassis: {
-    ok: "bg-chassis-accent",
-    warn: "bg-chassis-warn",
-    error: "bg-chassis-error",
-    info: "bg-chassis-info",
-    neutral: "bg-chassis-text-dim",
+    ok: "bg-cyan-500",
+    warn: "bg-amber-500",
+    error: "bg-red-500",
+    info: "bg-sky-500",
+    neutral: "bg-slate-500",
   },
   work: {
-    ok: "bg-work-accent",
-    warn: "bg-work-warn",
-    error: "bg-work-error",
-    info: "bg-work-info",
-    neutral: "bg-work-text-dim",
+    ok: "bg-cyan-500",
+    warn: "bg-amber-500",
+    error: "bg-red-500",
+    info: "bg-sky-500",
+    neutral: "bg-slate-500",
   },
 };
 
@@ -97,13 +97,13 @@ export const TONE_FILL: Record<Surface, Record<Tone, string>> = {
  */
 export const SURFACE_SCROLL: Record<Surface, string> = {
   chassis: "ik-scroll",
-  work: "ik-scroll-work",
+  work: "ik-scroll",
 };
 
 /** The same bar for a box that only moves sideways — it keeps vertical scroll chaining on. */
 export const SURFACE_SCROLL_X: Record<Surface, string> = {
   chassis: "ik-scroll-x",
-  work: "ik-scroll-work-x",
+  work: "ik-scroll-x",
 };
 
 /**
@@ -116,6 +116,6 @@ export const SURFACE_SCROLL_X: Record<Surface, string> = {
  * one place in Iknos that inverts the two.
  */
 export const SURFACE_HEAD_BAND: Record<Surface, string> = {
-  chassis: "[--ik-head-bg:var(--color-chassis-inset)] [--ik-head-line:var(--color-chassis-border)]",
-  work: "[--ik-head-bg:var(--color-work-inset)] [--ik-head-line:var(--color-work-border)]",
+  chassis: "[--ik-head-bg:var(--color-ink-950)] [--ik-head-line:var(--color-ink-800)]",
+  work: "[--ik-head-bg:var(--color-ink-950)] [--ik-head-line:var(--color-ink-800)]",
 };

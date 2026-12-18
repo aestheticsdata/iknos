@@ -21,9 +21,9 @@ export const Button = ({
       // `color` belongs in the list: the quiet variant recolours its ink on hover and both
       // variants dim it when disabled, so without it the border travels and the letters jump.
       "transition-[filter,background-color,color] hover:brightness-110",
-      variant === "solid" && "bg-chassis-accent text-chassis-deep",
-      variant === "quiet" && "border border-chassis-border-strong text-chassis-text-muted hover:text-chassis-text",
-      "disabled:cursor-not-allowed disabled:bg-chassis-border-strong disabled:text-chassis-text-muted disabled:hover:brightness-100",
+      variant === "solid" && "bg-cyan-500 text-ink-950",
+      variant === "quiet" && "border border-ink-700 text-slate-400 hover:text-slate-100",
+      "disabled:cursor-not-allowed disabled:bg-ink-700 disabled:text-slate-400 disabled:hover:brightness-100",
       className,
     )}
     type="button"

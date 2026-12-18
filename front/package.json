@@ -6,7 +6,7 @@
     "dev": "next dev -p 3006",
     "build": "next build",
     "start": "next start -p 3006",
-    "lint": "biome check ./src ./styles ./scripts ./e2e",
+    "lint": "biome check ./src ./styles ./scripts ./e2e && node scripts/legacyTokens.mjs",
     "lint:fix": "biome check --write ./src ./styles ./scripts ./e2e",
     "typecheck": "tsc --noEmit",
     "contrast": "node scripts/contrast.mjs",

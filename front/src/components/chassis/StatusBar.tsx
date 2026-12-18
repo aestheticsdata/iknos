@@ -19,7 +19,7 @@ import Link from "next/link";
  * a claim nobody has checked.
  *
  * It is also the bar's **only interactive cell**, and the first there has ever been. It reads the
- * same number as the rail's badge from the same chassis-wide poll, which is what makes IKN-15's
+ * same number as the rail's badge from the same app-wide poll, which is what makes IKN-15's
  * "one source, two displays" structural rather than two hooks that happen to agree.
  *
  * The three that describe the view are published by it rather than hoisted up here (see

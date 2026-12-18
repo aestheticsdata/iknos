@@ -50,7 +50,7 @@
    * the engine goes. */
   @supports not selector(::-webkit-scrollbar) {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-chassis-scrollbar) transparent;
+    scrollbar-color: var(--color-scrollbar) transparent;
   }
 
   /* 9px of rail carrying a 3px thumb, with 3px of clearance on each side. The rail is deliberately
@@ -66,37 +66,18 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background-color: var(--color-chassis-scrollbar);
+    background-color: var(--color-scrollbar);
     background-clip: padding-box;
     border: 3px solid transparent;
     border-radius: 9999px;
   }
 
   &:hover::-webkit-scrollbar-thumb {
-    background-color: var(--color-chassis-scrollbar-hover);
+    background-color: var(--color-scrollbar-hover);
   }
 
   &::-webkit-scrollbar-corner {
     background: transparent;
-  }
-}
-
-/** `ik-scroll-work` — the same bar on the light ramp. Only the ink changes; the geometry is shared,
- *  which is why this applies the chassis one and then overrides the three colour declarations
- *  rather than restating it. */
-@utility ik-scroll-work {
-  @apply ik-scroll;
-
-  @supports not selector(::-webkit-scrollbar) {
-    scrollbar-color: var(--color-work-scrollbar) transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background-color: var(--color-work-scrollbar);
-  }
-
-  &:hover::-webkit-scrollbar-thumb {
-    background-color: var(--color-work-scrollbar-hover);
   }
 }
 
@@ -160,7 +141,7 @@
 }
 
 /**
- * `ik-scroll-x` / `ik-scroll-work-x` — the same bar on a box that only ever moves sideways.
+ * `ik-scroll-x` — the same bar on a box that only ever moves sideways.
  *
  * `overscroll-behavior: none` is right for something that scrolls vertically: the wheel stops at
  * the panel's edge instead of dragging the page behind it. On a horizontal-only scroller it is a
@@ -175,11 +156,6 @@
  */
 @utility ik-scroll-x {
   @apply ik-scroll;
-  overscroll-behavior: none auto;
-}
-
-@utility ik-scroll-work-x {
-  @apply ik-scroll-work;
   overscroll-behavior: none auto;
 }
 
@@ -199,8 +175,8 @@
  * thousand, and the table does not virtualise.
  *
  * **Mixing from `currentcolor`, not from a colour passed in.** The seven places a timestamp is
- * rendered rest on three different inks — `chassis-text-muted` for the rows and the chassis clock,
- * `chassis-text-dim` for the column heading and the histogram axis, `chassis-info` for the
+ * rendered rest on three different inks — `slate-400` for the rows and the chassis clock,
+ * `slate-500` for the column heading and the histogram axis, `sky-300` for the
  * anomaly marker — so a single animated colour could not be the resting value of all three. Inside
  * the `color` property `currentcolor` resolves to the *inherited* colour, which means this class
  * belongs on a child of whatever sets the ink and needs to know nothing about which ink that is.
@@ -232,15 +208,15 @@
  * `color` property `currentcolor` means the inherited value, so it is the resting ink written as
  * a no-op.
  *
- * The high ink is the chassis ramp's. Every timestamp in Iknos is chassis-inked today, including
- * the log stream, which is a dark window on a `work-*` page. A timestamp on the light ramp would
+ * The high ink is the chassis ramp's. Every timestamp in Iknos is ink-ramp inked today, including
+ * the log stream, which is a dark window on the page. A timestamp on the light ramp would
  * need a second class; there is none to write yet.
  */
 @utility ik-zone-flash {
   color: currentcolor;
 
   @supports (color: color-mix(in oklab, currentcolor 0%, currentcolor)) {
-    color: color-mix(in oklab, var(--color-chassis-text-bright) calc(var(--ik-flash, 0) * 100%), currentcolor);
+    color: color-mix(in oklab, var(--color-slate-50) calc(var(--ik-flash, 0) * 100%), currentcolor);
   }
 }
 
@@ -311,7 +287,7 @@
     /* Never in the way: the scrim is over the whole screen for 180ms, and a click that landed on
        it instead of on the row under it would make the gesture cost the reader an action. */
     pointer-events: none;
-    background-color: var(--color-chassis-deep);
+    background-color: var(--color-ink-950);
     opacity: calc(var(--ik-dim, 0) * 0.6);
   }
 }
@@ -335,7 +311,7 @@
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background-color: var(--color-chassis-deep);
+    background-color: var(--color-ink-950);
     opacity: calc(var(--ik-dim, 0) * 0.6);
   }
 }

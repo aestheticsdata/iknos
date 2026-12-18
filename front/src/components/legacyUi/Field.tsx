@@ -49,15 +49,15 @@ export const Field = ({
           "h-7 rounded-control border px-2 text-ui outline-none transition-[border-color] duration-150 ease-out",
           SURFACE_INSET_BG[surface],
           SURFACE_TEXT[surface],
-          error ? "border-work-error" : SURFACE_BORDER_STRONG[surface],
-          surface === "chassis" ? "focus:border-chassis-border-focus" : "focus:border-work-text-muted",
+          error ? "border-red-500" : SURFACE_BORDER_STRONG[surface],
+          surface === "chassis" ? "focus:border-cyan-500" : "focus:border-slate-400",
         )}
         {...props}
       />
       {note && (
         <p
           id={noteId}
-          className={cn("text-micro", error ? "text-work-error" : SURFACE_TEXT_DIM[surface])}
+          className={cn("text-micro", error ? "text-red-300" : SURFACE_TEXT_DIM[surface])}
         >
           {note}
         </p>

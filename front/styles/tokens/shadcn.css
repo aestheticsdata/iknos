@@ -6,7 +6,7 @@
  * have no close Tailwind equivalent (`gray-900` is bluer and lighter).
  *
  * The shadcn/ui variables below are what `components/ui/` reads. They sit next to the old
- * `chassis-*` / `work-*` ramps until every screen has moved (IKN-138 deletes those). The names do
+ * old ramps until every screen had moved (IKN-138 deleted them). The names do
  * not collide: no legacy class is spelled `bg-card`, `text-muted-foreground` or `border-border`.
  *
  * `shadcn.css` because `components.json` points the shadcn CLI at it.

@@ -63,7 +63,7 @@ export const RunDetailView = ({ traceId }: RunDetailViewProps) => {
           <PolledState polled={detail} />
         </section>
       ) : summary === null ? (
-        <p className="rounded-xl border border-ink-800 bg-ink-900 px-3 py-4 text-row text-work-text-muted">
+        <p className="rounded-xl border border-ink-800 bg-ink-900 px-3 py-4 text-row text-slate-400">
           {TRACES_TEXT.notFound}
         </p>
       ) : (

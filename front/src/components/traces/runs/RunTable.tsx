@@ -62,7 +62,7 @@ export const RunTable = ({ list, page, filtered, onPage }: RunTableProps) => {
           href={runPath(run.traceId)}
           onClick={(event) => event.stopPropagation()}
           title={TRACES_TEXT.openHint(runName(run.traceId))}
-          className="font-medium text-work-text underline-offset-2 transition-colors duration-150 ease-out hover:text-work-accent hover:underline"
+          className="font-medium text-slate-100 underline-offset-2 transition-colors duration-150 ease-out hover:text-cyan-400 hover:underline"
           data-testid="run-open"
         >
           {runName(run.traceId)}
@@ -72,7 +72,7 @@ export const RunTable = ({ list, page, filtered, onPage }: RunTableProps) => {
     {
       key: "started",
       header: TRACES_TEXT.colStarted,
-      render: (run) => <span className="whitespace-nowrap text-work-text-muted">{runStartLabel(run.startUs, tz)}</span>,
+      render: (run) => <span className="whitespace-nowrap text-slate-400">{runStartLabel(run.startUs, tz)}</span>,
     },
     { key: "service", header: TRACES_TEXT.colService, render: (run) => run.service },
     {
@@ -104,7 +104,7 @@ export const RunTable = ({ list, page, filtered, onPage }: RunTableProps) => {
       key: "prompt",
       header: TRACES_TEXT.colPromptModel,
       render: (run) => (
-        <span className="whitespace-nowrap text-work-text-muted">
+        <span className="whitespace-nowrap text-slate-400">
           {[run.prompts.join(" "), run.model === null ? null : shortModel(run.model)].filter(Boolean).join(" · ") ||
             TRACES_TEXT.none}
         </span>
@@ -144,12 +144,12 @@ export const RunTable = ({ list, page, filtered, onPage }: RunTableProps) => {
         rows={list.runs}
         rowKey={(run) => run.traceId}
         rowAttrs={(run) => ({ "data-testid": "run-row", "data-trace-id": run.traceId })}
-        rowClassName={() => "cursor-pointer transition-colors duration-150 ease-out hover:bg-work-inset"}
+        rowClassName={() => "cursor-pointer transition-colors duration-150 ease-out hover:bg-ink-950"}
         onRowClick={(run) => router.push(runPath(run.traceId))}
         empty={filtered ? TRACES_TEXT.noMatch : TRACES_TEXT.noRuns}
         testId="runs-scroll"
       />
-      <footer className="flex flex-none flex-wrap items-center gap-2.5 border-t border-work-border px-3 py-2 text-row text-work-text-dim">
+      <footer className="flex flex-none flex-wrap items-center gap-2.5 border-t border-ink-800 px-3 py-2 text-row text-slate-500">
         <span>{TRACES_TEXT.pageOf(first, last, list.total)}</span>
         <span className="flex-1" />
         <PageButton
@@ -172,7 +172,7 @@ const PageButton = ({ label, disabled, onClick }: PageButtonProps) => (
     type="button"
     disabled={disabled}
     onClick={onClick}
-    className="h-6.5 rounded-control border border-work-border-strong px-3 text-dense text-work-text transition-[background-color,opacity] duration-150 ease-out hover:bg-work-inset disabled:opacity-50"
+    className="h-6.5 rounded-control border border-ink-700 px-3 text-dense text-slate-100 transition-[background-color,opacity] duration-150 ease-out hover:bg-ink-950 disabled:opacity-50"
   >
     {label}
   </button>

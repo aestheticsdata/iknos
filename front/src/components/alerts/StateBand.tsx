@@ -54,7 +54,7 @@ export const StateBand = ({
   const span = Math.max(1, end - start);
 
   if (transitions.length === 0) {
-    return <p className="text-micro text-chassis-text-dim">{ALERTS_TEXT.historyEmpty}</p>;
+    return <p className="text-micro text-slate-500">{ALERTS_TEXT.historyEmpty}</p>;
   }
 
   // Each transition owns the stretch from where it happened to the next one, or to the window's
@@ -86,7 +86,7 @@ export const StateBand = ({
         role="img"
         aria-label={ALERTS_TEXT.historyTitle}
         onMouseLeave={clear}
-        className="relative h-3 w-full overflow-hidden rounded-chip bg-chassis-inset"
+        className="relative h-3 w-full overflow-hidden rounded-chip bg-ink-950"
         data-testid="state-band"
       >
         {/* `data-index` as well as the state: a flapping alert draws the same state several times

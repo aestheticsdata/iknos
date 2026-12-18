@@ -83,8 +83,8 @@ export const AppChassis = async ({ children }: { children: React.ReactNode }) =>
                           <ShellBanners />
                           {/* `font-mono` and the work surface stay until each screen is redrawn (IKN-129…). */}
                           <main
-                            className="ik-scroll-work min-h-0 min-w-0 flex-1 overflow-auto bg-work-surface font-mono"
-                            data-testid="work-main"
+                            className="ik-scroll min-h-0 min-w-0 flex-1 overflow-auto bg-ink-900 font-mono"
+                            data-testid="app-main"
                           >
                             {children}
                           </main>

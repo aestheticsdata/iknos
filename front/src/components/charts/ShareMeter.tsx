@@ -59,7 +59,7 @@ export const ShareMeter = ({
 /** Empty segments are a step off the ground the meter stands on. */
 const EMPTY: Record<ChartSurface, string> = {
   [CHART_SURFACE.work]: "text-chart-grid",
-  [CHART_SURFACE.chassis]: "text-chassis-border-strong",
+  [CHART_SURFACE.chassis]: "text-slate-600",
 };
 
 type ShareMeterProps = {

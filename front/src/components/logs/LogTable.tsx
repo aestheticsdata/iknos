@@ -34,9 +34,9 @@ import type { LogFeedItem, LogRow } from "@lib/logTypes";
  * makes the live tail testable, since a component that fetches its own rows can only be exercised
  * against a server.
  *
- * **The dark window.** Everything here is `chassis-*` on a `work-*` page — design doc U3, "the log
- * stream is the one place you are genuinely in a terminal". The body is `chassis-inset`, the
- * darkest step in the ramp, and the header sits a step lighter on `chassis-surface` so it reads as
+ * **The dark window.** Everything here is theme D ink — design doc U3, "the log
+ * stream is the one place you are genuinely in a terminal". The body is `ink-950`, the
+ * darkest step in the ramp, and the header sits a step lighter on `ink-900` so it reads as
  * chrome above the stream rather than as its first line. That inverts `DenseTable`'s relationship
  * between the two, which is one of the reasons this is not a `DenseTable`.
  */
@@ -74,7 +74,7 @@ const statusTone = (status: number): Tone => (status >= 500 ? "error" : status >
  * replace the tint rather than sit over it, and `brightness` — the house hover elsewhere — is worth
  * nothing on a surface this close to black.
  */
-const CELL = "px-2 py-1 transition-colors duration-150 ease-out group-hover:bg-chassis-raised/40";
+const CELL = "px-2 py-1 transition-colors duration-150 ease-out group-hover:bg-ink-850/40";
 
 /**
  * The stable half of the row's props.
@@ -165,7 +165,7 @@ export const LogTable = ({
      *
      * **`isolate` was here and had to go — IKN-49.** It kept the sticky header's `z-10` inside this
      * panel rather than letting it out to compete with the chassis. What broke it is that the zone
-     * dim's scrim is a chassis-level element, and every timestamp has to rise *above* that scrim to
+     * dim's scrim is a app-level element, and every timestamp has to rise *above* that scrim to
      * be left out of the dim — including the ten thousand time handles in the rows below. From
      * inside an isolated panel none of them can: an isolated subtree paints as one unit, so a
      * `z-index` on a row is spent against its siblings and never against the chassis.
@@ -472,7 +472,7 @@ const LogTableRow = memo(
                 data-hint={LOGS_TEXT.copyIp}
                 aria-label={`${LOGS_TEXT.copyIp} ${clientIp}`}
                 data-testid="log-ip"
-                className="transition-colors duration-150 ease-out hover:text-chassis-text"
+                className="transition-colors duration-150 ease-out hover:text-slate-100"
               >
                 {clientIp}
               </button>

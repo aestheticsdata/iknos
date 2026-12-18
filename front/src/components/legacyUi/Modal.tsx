@@ -153,25 +153,25 @@ export const Modal = ({
         if (closeOnBackdropClick && isBackdropClick(event, ref.current)) ref.current?.close();
       }}
       className={cn(
-        "ik-modal m-auto rounded-overlay border border-chassis-border-strong",
+        "ik-modal m-auto rounded-overlay border border-ink-700",
         size === MODAL_SIZE.wide && "w-modal-wide",
         size === MODAL_SIZE.roomy && "w-modal-roomy",
         size === MODAL_SIZE.narrow && "w-modal",
-        "bg-chassis-surface p-0 font-mono text-chassis-text shadow-overlay backdrop:bg-chassis-inset/70",
+        "bg-ink-900 p-0 font-mono text-slate-100 shadow-overlay backdrop:bg-ink-950/70",
       )}
       data-testid={testId}
     >
-      <header className="flex items-baseline gap-2 border-b border-chassis-border px-3 py-2">
-        {view.tag && <span className="text-kicker tracking-kicker text-chassis-text-dim uppercase">{view.tag}</span>}
-        <h2 className="font-sans text-ui font-medium text-chassis-text-bright">{view.title}</h2>
-        <span className="ml-auto text-kicker tracking-kicker text-chassis-text-dim">esc</span>
+      <header className="flex items-baseline gap-2 border-b border-ink-800 px-3 py-2">
+        {view.tag && <span className="text-kicker tracking-kicker text-slate-500 uppercase">{view.tag}</span>}
+        <h2 className="font-sans text-ui font-medium text-slate-50">{view.title}</h2>
+        <span className="ml-auto text-kicker tracking-kicker text-slate-500">esc</span>
       </header>
 
       <div className="px-3 py-3 text-ui">{view.children}</div>
 
       {(view.hint || view.actions) && (
-        <footer className="flex items-center gap-3 border-t border-chassis-border px-3 py-2">
-          {view.hint && <span className="text-micro text-chassis-text-dim">{view.hint}</span>}
+        <footer className="flex items-center gap-3 border-t border-ink-800 px-3 py-2">
+          {view.hint && <span className="text-micro text-slate-500">{view.hint}</span>}
           {view.actions && <div className="ml-auto flex items-center gap-2">{view.actions}</div>}
         </footer>
       )}

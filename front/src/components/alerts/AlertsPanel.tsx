@@ -76,7 +76,7 @@ export const AlertsPanel = ({ service }: { service: string }) => {
             <Link
               href={search ? `${ROUTES.alerts}?${search}` : ROUTES.alerts}
               className={cn(
-                "bg-work-inset px-2.75 py-1.75 text-micro transition-colors duration-150 ease-out hover:text-work-text",
+                "bg-ink-950 px-2.75 py-1.75 text-micro transition-colors duration-150 ease-out hover:text-slate-100",
                 SURFACE_TEXT_MUTED.work,
               )}
               data-testid="alerts-more-link"
@@ -144,7 +144,7 @@ const Empty = ({
         <button
           type="button"
           onClick={onRetry}
-          className="underline underline-offset-2 transition-colors duration-150 ease-out hover:text-work-text"
+          className="underline underline-offset-2 transition-colors duration-150 ease-out hover:text-slate-100"
           data-testid="alerts-panel-retry"
         >
           {ALERTS_TEXT.retry}

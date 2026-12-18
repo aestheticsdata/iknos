@@ -40,7 +40,7 @@ export const BucketBars = ({
         <span
           className={cn(
             "flex h-3 flex-none justify-end text-chart-label leading-none tabular-nums",
-            surface === CHART_SURFACE.chassis ? "text-chassis-text-muted" : "text-chart-ref",
+            surface === CHART_SURFACE.chassis ? "text-slate-400" : "text-chart-ref",
           )}
         >
           {peak}

@@ -19,7 +19,7 @@ export const SiteLinks = ({ sites }: SiteLinksProps) => {
           key={site}
           type="button"
           onClick={() => select(site)}
-          className="rounded-card border border-work-border bg-work-surface px-2 py-1 text-row text-work-text transition-colors duration-150 ease-out hover:border-work-text-dim"
+          className="rounded-card border border-ink-800 bg-ink-900 px-2 py-1 text-row text-slate-100 transition-colors duration-150 ease-out hover:border-slate-500"
         >
           {site}
         </button>

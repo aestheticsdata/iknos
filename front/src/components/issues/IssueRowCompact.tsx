@@ -49,10 +49,10 @@ export const IssueRowCompact = ({
       onClick={onOpen}
       className={cn(
         "flex w-full flex-col gap-1 border-b px-2.75 py-2 text-left transition-colors duration-150 ease-out last:border-0",
-        "border-work-border hover:bg-work-inset",
+        "border-ink-800 hover:bg-ink-950",
         // The hot ground is the mockup's, and it is the *same* threshold the dot uses — a row
         // painted hot under a warn dot would be saying two things about one issue.
-        hot && "bg-work-error-bg",
+        hot && "bg-red-500/10",
       )}
       data-testid="issue-row-compact"
       data-fingerprint={row.fingerprint}
@@ -74,7 +74,7 @@ export const IssueRowCompact = ({
           mode="hover"
           content={row.fingerprint}
         >
-          <span className="flex-none rounded-chip border border-work-border-strong bg-work-inset px-1.25 text-row text-work-text-muted">
+          <span className="flex-none rounded-chip border border-ink-700 bg-ink-950 px-1.25 text-row text-slate-400">
             {shortFingerprint(row.fingerprint)}
           </span>
         </Tooltip>

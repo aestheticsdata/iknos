@@ -26,7 +26,7 @@ import type { LogFilterKey, LogQueryState } from "@lib/logQuery";
  * feeds three endpoints and none of them belong to a bar.
  *
  * It is the top edge of the **dark** log window inset into the light work surface (§U3: the log
- * stream is the one place you are genuinely in a terminal), so everything here is `chassis-*` and
+ * stream is the one place you are genuinely in a terminal), so everything here is theme D ink and
  * every primitive is handed `surface="chassis"`.
  */
 
@@ -137,13 +137,13 @@ export const QueryBar = ({
 
   return (
     <div
-      className="flex flex-col gap-1.5 border-b border-chassis-border bg-chassis-surface px-2.5 py-1.5"
+      className="flex flex-col gap-1.5 border-b border-ink-800 bg-ink-900 px-2.5 py-1.5"
       data-testid="query-bar"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <span
           id={labelId}
-          className="text-kicker tracking-kicker text-chassis-text-dim uppercase"
+          className="text-kicker tracking-kicker text-slate-500 uppercase"
         >
           {LOGS_TEXT.filtersLabel}
         </span>
@@ -242,7 +242,7 @@ export const QueryBar = ({
           {tookMs !== null && (
             <span
               data-testid="query-took"
-              className="text-kicker tracking-control text-chassis-text-dim"
+              className="text-kicker tracking-control text-slate-500"
             >
               q {formatDuration(tookMs)}
             </span>
@@ -261,7 +261,7 @@ export const QueryBar = ({
               data-testid="ip-groups-toggle"
               className={cn(
                 "h-6 px-2 transition-[color,border-color,filter,background-color] duration-150 ease-out",
-                ipGroupsOpen && "border-chassis-accent text-chassis-accent hover:text-chassis-accent",
+                ipGroupsOpen && "border-cyan-500 text-cyan-400 hover:text-cyan-400",
               )}
             >
               {LOGS_TEXT.ipGroups}
@@ -353,12 +353,12 @@ const FilterChip = ({
 }) => (
   <span
     className={cn(
-      "inline-flex items-center gap-1 rounded-chip border border-chassis-border-strong bg-chassis-inset px-1.5 py-0.5 text-row transition-opacity duration-150 ease-out",
+      "inline-flex items-center gap-1 rounded-chip border border-ink-700 bg-ink-950 px-1.5 py-0.5 text-row transition-opacity duration-150 ease-out",
       !active && "opacity-60",
     )}
   >
-    <span className="text-chassis-text-dim">{name}:</span>
-    <span className="text-chassis-text">{value}</span>
+    <span className="text-slate-500">{name}:</span>
+    <span className="text-slate-100">{value}</span>
     {/*
      * The names carry `name:value`, not just the verb. Six chips otherwise produce twelve buttons
      * with two names between them, and `aria-label` suppresses the very text beside it that would
@@ -376,7 +376,7 @@ const FilterChip = ({
         aria-pressed={active}
         aria-label={`${name}:${value}`}
         data-testid="filter-toggle"
-        className="ml-0.5 px-0.5 leading-none text-chassis-text-dim transition-colors duration-150 ease-out hover:text-chassis-text"
+        className="ml-0.5 px-0.5 leading-none text-slate-500 transition-colors duration-150 ease-out hover:text-slate-100"
       >
         {active ? "×" : "+"}
       </button>
@@ -391,7 +391,7 @@ const FilterChip = ({
         onClick={onRemove}
         aria-label={`${LOGS_TEXT.removeFilter} — ${name}:${value}`}
         data-testid="filter-remove"
-        className="px-0.5 text-kicker leading-none text-chassis-text-dim transition-colors duration-150 ease-out hover:text-chassis-text"
+        className="px-0.5 text-kicker leading-none text-slate-500 transition-colors duration-150 ease-out hover:text-slate-100"
       >
         rm
       </button>
@@ -458,7 +458,7 @@ const Drawer = ({
         onCancel();
       }}
       data-testid="filter-drawer"
-      className="flex flex-wrap items-end gap-2 rounded-control border border-chassis-border bg-chassis-inset px-2 py-1.5"
+      className="flex flex-wrap items-end gap-2 rounded-control border border-ink-800 bg-ink-950 px-2 py-1.5"
     >
       {/* `Select` and `Field` spread onto the control itself, so these name the `<select>` and the
           `<input>` — the things a script picks from and types into. */}
@@ -585,7 +585,7 @@ const TimeJumpDrawer = ({
         onCancel();
       }}
       data-testid="jump-drawer"
-      className="flex flex-wrap items-end gap-2 rounded-control border border-chassis-border bg-chassis-inset px-2 py-1.5"
+      className="flex flex-wrap items-end gap-2 rounded-control border border-ink-800 bg-ink-950 px-2 py-1.5"
     >
       <Field
         ref={inputRef}
@@ -657,13 +657,13 @@ const LiveToggle = ({ live, onToggle }: { live: boolean; onToggle: () => void })
          utility — a bare `transition-colors` here would silently delete the hover brightness. */
       className={cn(
         "h-6 gap-1.5 px-2 transition-[color,border-color,filter,background-color] duration-150 ease-out",
-        live && "border-chassis-accent text-chassis-accent hover:text-chassis-accent",
+        live && "border-cyan-500 text-cyan-400 hover:text-cyan-400",
       )}
     >
       {live ? (
         <span
           aria-hidden
-          className="size-1.5 shrink-0 animate-pulse-live rounded-full bg-chassis-accent"
+          className="size-1.5 shrink-0 animate-pulse-live rounded-full bg-cyan-500"
         />
       ) : (
         <span aria-hidden>❙❙</span>

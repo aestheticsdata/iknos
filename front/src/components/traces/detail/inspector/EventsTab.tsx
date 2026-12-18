@@ -42,15 +42,15 @@ export const EventsTab = ({ events, timeline }: EventsTabProps) => (
     {events.map((event) => (
       <li
         key={`${event.kind}-${event.spanId}`}
-        className="grid grid-cols-[4.5rem_8rem_minmax(0,1fr)] items-start gap-2.5 border-t border-work-border py-2"
+        className="grid grid-cols-[4.5rem_8rem_minmax(0,1fr)] items-start gap-2.5 border-t border-ink-800 py-2"
       >
-        <span className="pt-0.5 text-micro tabular-nums text-work-text-dim">
+        <span className="pt-0.5 text-micro tabular-nums text-slate-500">
           {TRACES_TEXT.offset(formatMicros(event.atUs - timeline.startUs))}
         </span>
         <span>
           <Badge tone={EVENT_TONE[event.kind]}>{TRACES_TEXT.event[event.kind]}</Badge>
         </span>
-        <span className="text-dense text-work-text-muted">{detailOf(event)}</span>
+        <span className="text-dense text-slate-400">{detailOf(event)}</span>
       </li>
     ))}
   </ol>
