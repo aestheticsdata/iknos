@@ -1,6 +1,7 @@
 /** The query strings as they arrive. Strings, because the global pipe runs without `transform`. */
 export type OperationQueryInput = {
   service?: string;
+  host?: string;
   method?: string;
   route?: string;
   from?: string;
@@ -9,6 +10,7 @@ export type OperationQueryInput = {
 
 export type SeenQueryInput = {
   service?: string;
+  host?: string;
   method?: string;
   path?: string;
   status?: string;
@@ -48,3 +50,9 @@ export type AccessLineRow = {
 
 /** What the bucket query returns per interval that had lines. */
 export type BucketCounts = { bucket: number; requests: number; errors5xx: number };
+
+/** A registry row as the host lookup reads it. */
+export type SiteRow = { name: string; logGlob: string | null; hosts: string | null };
+
+/** How a request names its site: by registry name, or by the domain it is served under. */
+export type SiteNaming = Pick<OperationQueryInput, "service" | "host">;

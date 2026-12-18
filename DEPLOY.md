@@ -464,6 +464,8 @@ The second answers a JSON object whose `timed` grows from zero once step 1 is li
 5xx and p95 per 2-minute interval and its last five 5xx; `GET /api/itinera/seen?service=&method=&path=&status=&after=`
 answers the access line one console request left, or `{ line: null }`. Both read the nginx access lines,
 like `/api/sli`. `route` is a template (`/api/logs/:id`), matched like the log view's route filter.
+The site is named by `service=` or by `host=`, the domain Itinera's production base URL has: the row whose
+`hosts` lists it, else the row whose own log is `<first label>.access.log` (`iknos.1991computer.com` → `iknos-front`).
 
 Itinera runs on ks-5-canada too and calls `http://127.0.0.1:6900`, so the token never crosses the
 network. One value, generated on the box, goes in `/var/www/iknos/ecosystem.config.js` as

@@ -38,10 +38,11 @@ describe("ItineraController", () => {
   const operation = vi.fn();
   const seen = vi.fn();
   const findFirst = vi.fn();
+  const findMany = vi.fn();
 
   const build = () =>
     new ItineraController(
-      { service: { findFirst } } as unknown as PrismaService,
+      { service: { findFirst, findMany } } as unknown as PrismaService,
       { operation, seen } as unknown as ItineraService,
     );
 
@@ -50,6 +51,9 @@ describe("ItineraController", () => {
     operation.mockReset().mockResolvedValue({ requests: 0 });
     seen.mockReset().mockResolvedValue({ line: null });
     findFirst.mockReset().mockResolvedValue({ logGlob: null, hosts: "iknos.example.net" });
+    findMany
+      .mockReset()
+      .mockResolvedValue([{ name: "iknos-front", logGlob: "/var/log/nginx/iknos.access.log", hosts: null }]);
   });
 
   afterEach(() => {
@@ -92,5 +96,14 @@ describe("ItineraController", () => {
     );
     await build().seen(SEEN, asRequest(`Bearer ${TOKEN}`));
     expect(seen).toHaveBeenCalledWith(expect.objectContaining({ path: "/api/ingest", status: 202 }));
+  });
+
+  it("finds the site by the domain Itinera's production URL has, and says when none serves it", async () => {
+    const { service: _, ...byHost } = OPERATION;
+    await build().operation({ ...byHost, host: "iknos.1991computer.com" }, asRequest(`Bearer ${TOKEN}`));
+    expect(operation).toHaveBeenCalledWith(expect.objectContaining({ service: "iknos-front" }));
+    await expect(
+      build().operation({ ...byHost, host: "nobody.example" }, asRequest(`Bearer ${TOKEN}`)),
+    ).rejects.toThrow(NotFoundException);
   });
 });

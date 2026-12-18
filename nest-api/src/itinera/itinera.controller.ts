@@ -3,6 +3,7 @@ import { timingSafeCompare } from "@common/timing-safe";
 import { parseEnv } from "@config/env.validation";
 import { PrismaService } from "@db/prisma.service";
 import {
+  BadRequestException,
   Controller,
   Get,
   NotFoundException,
@@ -13,16 +14,18 @@ import {
   UnprocessableEntityException,
 } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { isSite } from "@traffic/sites";
+import { isSite, SITE_WHERE } from "@traffic/sites";
 import { IsOptional, IsString, MaxLength } from "class-validator";
 import { ItineraService } from "./itinera.service";
-import { toOperationQuery, toSeenQuery } from "./itinera-rules";
+import { siteForHost, toOperationQuery, toSeenQuery } from "./itinera-rules";
 
 import type { OperationStats, SeenAnswer } from "@contracts/itinera";
 import type { Request } from "express";
+import type { SiteNaming } from "./interfaces/itinera-types";
 
 export class OperationQueryDto {
   @IsOptional() @IsString() @MaxLength(64) service?: string;
+  @IsOptional() @IsString() @MaxLength(253) host?: string;
   @IsOptional() @IsString() @MaxLength(16) method?: string;
   @IsOptional() @IsString() @MaxLength(255) route?: string;
   @IsOptional() @IsString() from?: string;
@@ -31,6 +34,7 @@ export class OperationQueryDto {
 
 export class SeenQueryDto {
   @IsOptional() @IsString() @MaxLength(64) service?: string;
+  @IsOptional() @IsString() @MaxLength(253) host?: string;
   @IsOptional() @IsString() @MaxLength(16) method?: string;
   @IsOptional() @IsString() @MaxLength(255) path?: string;
   @IsOptional() @IsString() @MaxLength(3) status?: string;
@@ -65,8 +69,7 @@ export class ItineraController {
   @Get("operation")
   async operation(@Query() dto: OperationQueryDto, @Req() req: Request): Promise<OperationStats> {
     this.authorise(req);
-    const query = toOperationQuery(dto);
-    await this.requireSite(query.service);
+    const query = toOperationQuery({ ...dto, service: await this.siteOf(dto) });
     return this.itinera.operation(query);
   }
 
@@ -75,8 +78,7 @@ export class ItineraController {
   @Get("seen")
   async seen(@Query() dto: SeenQueryDto, @Req() req: Request): Promise<SeenAnswer> {
     this.authorise(req);
-    const query = toSeenQuery(dto);
-    await this.requireSite(query.service);
+    const query = toSeenQuery({ ...dto, service: await this.siteOf(dto) });
     return this.itinera.seen(query);
   }
 
@@ -86,12 +88,30 @@ export class ItineraController {
     if (!timingSafeCompare(this.token, presented)) throw new UnauthorizedException();
   }
 
-  private async requireSite(name: string): Promise<void> {
+  /**
+   * The site the request names: by `service`, or by `host`, the domain a production base URL has,
+   * which is how Itinera asks. A host is the site's when its row lists it in `hosts`, or when the
+   * row's own access log is `<first label>.access.log` — the two ways DEPLOY.md files a site's lines.
+   */
+  private async siteOf(dto: SiteNaming): Promise<string> {
+    if (dto.host) {
+      const rows = await this.prisma.service.findMany({
+        where: { enabled: true, ...SITE_WHERE },
+        select: { name: true, logGlob: true, hosts: true },
+        orderBy: { name: "asc" },
+      });
+      const site = siteForHost(rows, dto.host);
+      if (site === null) throw new NotFoundException(`no site serves '${dto.host}'`);
+      return site;
+    }
+    const name = dto.service;
+    if (!name) throw new BadRequestException("'service' or 'host' is required");
     const service = await this.prisma.service.findFirst({
       where: { name, enabled: true },
       select: { logGlob: true, hosts: true },
     });
     if (!service) throw new NotFoundException(`unknown service '${name}'`);
     if (!isSite(service)) throw new UnprocessableEntityException(`'${name}' has no nginx access log`);
+    return name;
   }
 }
