@@ -9,6 +9,7 @@ import { usePolledResource } from "@lib/usePolledResource";
 import { ISSUES_TEXT } from "@text/issues";
 import { useCallback, useEffect, useMemo } from "react";
 
+import type { IssueAction } from "@lib/interfaces/issueActionTypes";
 import type { IssueDetail, IssuePage, IssueSort, IssueStatus, OccurrenceSeries } from "@lib/issueTypes";
 
 /**
@@ -170,8 +171,6 @@ export const useOpenIssueForLog = () => {
     [openIssue, toast],
   );
 };
-
-export type IssueAction = "resolve" | "ignore" | "reopen";
 
 const LANDED: Record<IssueAction, string> = {
   resolve: ISSUES_TEXT.resolved,

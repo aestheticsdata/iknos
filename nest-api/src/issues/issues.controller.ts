@@ -22,7 +22,7 @@ import { IssuesService, SPARK_BUCKETS, SPARK_WINDOW_MS } from "./issues.service"
 import { fingerprintForLog, LOOKAROUND_MS } from "./log-link";
 
 import type { IssueDetail } from "@contracts/issue-detail";
-import type { IssueCounts, IssuePage } from "@contracts/issue-page";
+import type { IssueCounts, IssuePage, IssueStats } from "@contracts/issue-page";
 import type { OccurrenceSeries } from "@contracts/occurrence-series";
 
 /**
@@ -53,6 +53,12 @@ export class IssuesController {
   @Get("counts")
   async counts(@Query() p: IssueQueryDto): Promise<IssueCounts> {
     return this.issues.counts(parseFilters(p));
+  }
+
+  /** The screen's three stats (IKN-133); a literal segment, so declared above `:fingerprint` too. */
+  @Get("stats")
+  async stats(@Query() p: IssueQueryDto): Promise<IssueStats> {
+    return this.issues.stats(parseFilters(p));
   }
 
   /**

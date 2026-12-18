@@ -50,7 +50,7 @@ export type {
 export type { Bucket, Histogram } from "./histogram";
 export type { IpGroup, IpGroups } from "./ip-groups";
 export type { IssueDetail } from "./issue-detail";
-export type { IssueCounts, IssuePage } from "./issue-page";
+export type { IssueCounts, IssuePage, IssueStats, WidespreadIssue } from "./issue-page";
 export type { IssueRow, IssueStatus } from "./issue-row";
 export type { LogDetail } from "./log-detail";
 export type { LogPage } from "./log-page";

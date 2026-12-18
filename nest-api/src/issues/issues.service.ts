@@ -5,10 +5,12 @@ import { Injectable } from "@nestjs/common";
 import { ERROR_LEVEL } from "./error-fields";
 import { SORTS, whereClause } from "./issue-query";
 import { ISSUE_COLUMNS, ISSUE_DETAIL_COLUMNS } from "./issue-row";
+import { mostWidespread } from "./widespread";
 
-import type { IssueCounts } from "@contracts/issue-page";
+import type { IssueCounts, IssueStats } from "@contracts/issue-page";
 import type { IssueStatus } from "@contracts/issue-row";
 import type { GroupableRow } from "./coalesce";
+import type { WidespreadCandidate } from "./interfaces/issueTypes";
 import type { IssueFilters, IssueSort } from "./issue-query";
 import type { RawIssueDetail, RawIssueRow } from "./issue-row";
 
@@ -128,6 +130,36 @@ export class IssuesService {
       unresolved: found.get("unresolved") ?? 0,
       resolved: found.get("resolved") ?? 0,
       ignored: found.get("ignored") ?? 0,
+    };
+  }
+
+  /**
+   * The issues screen's stats (IKN-133), over unresolved issues in the same service scope as the
+   * counts: new in 24 h, events over 7 d from `issue_event` (each sample carries its count), and
+   * the most widespread error.
+   */
+  async stats(filters: IssueFilters): Promise<IssueStats> {
+    const now = Date.now();
+    const scope = whereClause({ service: filters.service });
+    const since24h = new Date(now - 86_400_000);
+    const since7d = new Date(now - 7 * 86_400_000);
+
+    const [fresh, events, candidates] = await Promise.all([
+      this.prisma.$queryRaw<{ n: bigint | number }[]>`
+        SELECT CAST(COUNT(*) AS SIGNED) AS n FROM issue
+         WHERE ${scope} AND status = 'unresolved' AND first_seen >= ${since24h}`,
+      this.prisma.$queryRaw<{ n: bigint | number | null }[]>`
+        SELECT CAST(SUM(count) AS SIGNED) AS n FROM issue_event
+         WHERE ts >= ${since7d}${filters.service ? Prisma.sql` AND service = ${filters.service}` : Prisma.empty}`,
+      this.prisma.$queryRaw<WidespreadCandidate[]>`
+        SELECT fingerprint, service, type, message, event_count AS eventCount FROM issue
+         WHERE ${scope} AND status = 'unresolved'`,
+    ]);
+
+    return {
+      newLast24h: Number(fresh[0]?.n ?? 0),
+      events7d: Number(events[0]?.n ?? 0),
+      widespread: mostWidespread(candidates),
     };
   }
 

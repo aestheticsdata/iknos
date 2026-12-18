@@ -4,7 +4,6 @@ import { BucketBars } from "@components/charts/BucketBars";
 import { sparkTip } from "@components/issues/sparkTip";
 import { DenseTable } from "@components/legacyUi/DenseTable";
 import { Dot } from "@components/legacyUi/Dot";
-import { TONE_TEXT } from "@components/legacyUi/surface";
 import { Tooltip } from "@components/legacyUi/Tooltip";
 import { METRIC } from "@lib/charts/metricTokens";
 import { formatCount } from "@lib/format";
@@ -70,7 +69,7 @@ export const IssuesTable = ({
             mode="hover"
             content={row.fingerprint}
           >
-            <span className="rounded-chip border border-work-border-strong bg-work-inset px-1.25 text-work-text-muted">
+            <span className="rounded border border-ink-800 bg-ink-850 px-1.25 font-mono text-slate-400">
               {shortFingerprint(row.fingerprint)}
             </span>
           </Tooltip>
@@ -84,19 +83,21 @@ export const IssuesTable = ({
         <button
           type="button"
           onClick={() => onOpen(row.fingerprint)}
-          className="flex w-full min-w-0 flex-col text-left transition-colors duration-150 ease-out hover:text-work-accent"
+          className="flex w-full min-w-0 flex-col gap-0.5 text-left transition-colors duration-150 ease-out hover:text-cyan-300"
           data-testid="issue-open"
           data-fingerprint={row.fingerprint}
         >
           <span className="flex items-center gap-1.5">
-            <span className={cn("truncate", isHot(row, now) && TONE_TEXT.work.error)}>{issueTitle(row)}</span>
+            <span className={cn("truncate font-medium text-slate-100", isHot(row, now) && "text-red-400")}>
+              {issueTitle(row)}
+            </span>
             {row.regression && (
-              <span className={cn("flex-none text-kicker tracking-kicker uppercase", TONE_TEXT.work.error)}>
+              <span className="flex-none rounded border border-amber-500/40 px-1 text-kicker tracking-kicker text-amber-300 uppercase">
                 {ISSUES_TEXT.regression}
               </span>
             )}
           </span>
-          <span className="truncate text-micro text-work-text-muted">{issueLine(row)}</span>
+          <span className="line-clamp-2 text-micro text-slate-400">{issueLine(row)}</span>
         </button>
       ),
     },

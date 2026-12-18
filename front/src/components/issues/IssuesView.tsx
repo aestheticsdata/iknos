@@ -1,14 +1,21 @@
 "use client";
 
-import { Pending } from "@components/legacyUi/Pending";
-import { SURFACE_SCROLL } from "@components/legacyUi/surface";
+import { IssueDetailPanel } from "@components/issues/detail/IssueDetailPanel";
+import { ISSUE_PANEL_INLINE_PX } from "@components/issues/IssueOverlay";
+import { IssueStatsRow } from "@components/issues/IssueStatsRow";
+import { ErrorState } from "@components/states/ErrorState";
+import { TableSkeleton } from "@components/states/TableSkeleton";
+import { Button } from "@components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@components/ui/dropdown-menu";
 import { useSelectedService } from "@lib/chassisState";
 import { SEGMENTS, useIssueSegment, useIssueSort, useOpenIssue } from "@lib/issueState";
 import { ISSUE_SORTS } from "@lib/issueTypes";
 import { useIssueCounts } from "@lib/useIssueCounts";
 import { useIssues } from "@lib/useIssues";
 import { cn } from "@lib/utils";
+import { useMinWidth } from "@src/hooks/useMinWidth";
 import { ISSUES_TEXT } from "@text/issues";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { IssuesTable } from "./IssuesTable";
 
@@ -35,7 +42,8 @@ export const IssuesView = () => {
   const [service] = useSelectedService();
   const [segment, setSegment] = useIssueSegment();
   const [sort, setSort] = useIssueSort();
-  const [, setOpen] = useOpenIssue();
+  const [open, setOpen] = useOpenIssue();
+  const wide = useMinWidth(ISSUE_PANEL_INLINE_PX);
   const [limit, setLimit] = useState(PAGE);
 
   const issues = useIssues(service, segment, { sort, limit });
@@ -52,104 +60,114 @@ export const IssuesView = () => {
 
   return (
     <div
-      className="flex h-full min-h-0 flex-col bg-work-ground px-3 py-2.75"
+      className="flex h-full min-h-0 bg-ink-950"
       data-testid="issues-view"
     >
-      <header className="mb-2.75 flex flex-none flex-wrap items-center gap-3 rounded-card border border-work-border bg-work-surface px-3.25 py-2">
-        <h1 className="font-sans text-ui font-medium text-work-text">{ISSUES_TEXT.title}</h1>
-        <span className="text-kicker tracking-kicker text-work-text-dim uppercase">{ISSUES_TEXT.tag}</span>
-
-        {/* The counts beside the labels come from the counts route, never from the page: a segment
-            count read off the current page would be the length of the page. */}
-        {/* `data-segment`, not the label: the label carries that live count, so `unresolved 6` names
-            a button that reads `unresolved 5` the moment one is resolved. */}
-        <fieldset
-          aria-label={ISSUES_TEXT.segmentLabel}
-          className="ml-auto flex items-center gap-1"
-        >
-          {SEGMENTS.map((one) => (
-            <Segment
-              key={one}
-              active={segment === one}
-              onPick={() => {
-                setSegment(one);
-                // A new segment is a new list; carrying the old one's page size into it would open
-                // it already scrolled past its own top.
-                setLimit(PAGE);
-              }}
-              data-testid="issues-segment"
-              data-segment={one}
+      <div className="ik-scroll flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+        <header className="flex flex-none flex-wrap items-center gap-3">
+          <h1 className="font-display text-2xl font-semibold text-slate-50">{ISSUES_TEXT.title}</h1>
+          {/* The counts come from the counts route, never the page. `data-segment`, not the label:
+              the label carries a live count. */}
+          <fieldset
+            aria-label={ISSUES_TEXT.segmentLabel}
+            className="flex items-center gap-1 rounded-lg border border-ink-800 bg-ink-900 p-0.5"
+          >
+            {SEGMENTS.map((one) => (
+              <Segment
+                key={one}
+                active={segment === one}
+                onPick={() => {
+                  setSegment(one);
+                  // A new segment is a new list, from its own top.
+                  setLimit(PAGE);
+                }}
+                data-testid="issues-segment"
+                data-segment={one}
+              >
+                {ISSUES_TEXT.segments[one]}
+                {counts !== null && <span className="ml-1.5 font-mono text-slate-500 tabular-nums">{counts[one]}</span>}
+              </Segment>
+            ))}
+          </fieldset>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="ml-auto border-ink-800 text-xs text-slate-300"
+                data-testid="issues-sort-menu"
+              >
+                {ISSUES_TEXT.sortMenu(ISSUES_TEXT.sorts[sort])}
+                <ChevronDown aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="border-ink-800"
             >
-              {ISSUES_TEXT.segments[one]}
-              {counts !== null && <span className="ml-1 tabular-nums text-work-text-dim">{counts[one]}</span>}
-            </Segment>
-          ))}
-        </fieldset>
-
-        <fieldset
-          aria-label={ISSUES_TEXT.sortLabel}
-          className="flex items-center gap-1"
-        >
-          {ISSUE_SORTS.map((one) => (
-            <Segment
-              key={one}
-              active={sort === one}
-              onPick={() => setSort(one)}
-              data-testid="issues-sort"
-              data-sort={one}
-            >
-              {ISSUES_TEXT.sorts[one]}
-            </Segment>
-          ))}
-        </fieldset>
-      </header>
-
-      <section
-        className={cn(
-          "flex min-h-0 flex-1 flex-col overflow-y-auto rounded-card border border-work-border bg-work-surface",
-          SURFACE_SCROLL.work,
-        )}
-      >
-        {issues.error !== null && rows.length === 0 ? (
-          <p className="px-3 py-4 text-row text-work-text-muted">
-            {issues.error}{" "}
-            <button
-              type="button"
-              onClick={issues.reload}
-              className="underline underline-offset-2 transition-colors duration-150 ease-out hover:text-work-text"
-              data-testid="issues-retry"
-            >
-              {ISSUES_TEXT.retry}
-            </button>
-          </p>
-        ) : issues.loading ? (
-          <p className="px-3 py-4 text-row text-work-text-muted">
-            <Pending>{ISSUES_TEXT.loading}</Pending>
-          </p>
-        ) : (
-          <>
-            <IssuesTable
-              rows={rows}
-              spark={page?.spark ?? null}
-              onOpen={setOpen}
-            />
-            {capped ? (
-              <p className="px-3 py-2 text-micro text-work-text-dim">{ISSUES_TEXT.capped(rows.length)}</p>
-            ) : (
-              hasMore && (
-                <button
-                  type="button"
-                  onClick={() => setLimit((current) => Math.min(current + PAGE, CEILING))}
-                  className="bg-work-inset px-3 py-2 text-left text-micro text-work-text-muted transition-colors duration-150 ease-out hover:text-work-text"
-                  data-testid="issues-load-more"
+              {ISSUE_SORTS.map((one) => (
+                <DropdownMenuItem
+                  key={one}
+                  onSelect={() => setSort(one)}
+                  data-testid="issues-sort"
+                  data-sort={one}
                 >
-                  {ISSUES_TEXT.loadMore}
-                </button>
-              )
-            )}
-          </>
-        )}
-      </section>
+                  {ISSUES_TEXT.sorts[one]}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </header>
+
+        <IssueStatsRow />
+
+        <section className="flex min-h-0 flex-none flex-col overflow-hidden rounded-xl border border-ink-800 bg-ink-900">
+          {issues.error !== null && rows.length === 0 ? (
+            <ErrorState
+              title={issues.error}
+              onRetry={issues.reload}
+              retryLabel={ISSUES_TEXT.retry}
+              copyLabel={ISSUES_TEXT.retry}
+              className="p-6"
+            />
+          ) : issues.loading ? (
+            <TableSkeleton />
+          ) : (
+            <>
+              <IssuesTable
+                rows={rows}
+                spark={page?.spark ?? null}
+                onOpen={setOpen}
+              />
+              {capped ? (
+                <p className="px-4 py-2 text-xs text-slate-500">{ISSUES_TEXT.capped(rows.length)}</p>
+              ) : (
+                hasMore && (
+                  <button
+                    type="button"
+                    onClick={() => setLimit((current) => Math.min(current + PAGE, CEILING))}
+                    className="border-t border-ink-800 px-4 py-2.5 text-left text-xs text-slate-400 transition-colors duration-150 ease-out hover:text-slate-100"
+                    data-testid="issues-load-more"
+                  >
+                    {ISSUES_TEXT.loadMore}
+                  </button>
+                )
+              )}
+            </>
+          )}
+        </section>
+      </div>
+
+      {/* Beside the table from 1024 px; under it the chassis sheet takes over (IssueOverlay). */}
+      {open !== null && wide && (
+        <aside className="hidden w-panel-wide flex-none border-l border-ink-800 bg-ink-900 lg:block">
+          <IssueDetailPanel
+            key={open}
+            fingerprint={open}
+            onClose={() => setOpen(null)}
+          />
+        </aside>
+      )}
     </div>
   );
 };
@@ -171,10 +189,8 @@ const Segment = ({
     onClick={onPick}
     aria-pressed={active}
     className={cn(
-      "rounded-chip border px-1.5 py-0.5 text-row transition-colors duration-150 ease-out",
-      active
-        ? "border-work-border-strong bg-work-inset text-work-text"
-        : "border-transparent text-work-text-muted hover:text-work-text",
+      "rounded-md px-2.5 py-1 text-xs transition-colors duration-150 ease-out",
+      active ? "bg-ink-800 text-slate-50" : "text-slate-400 hover:text-slate-100",
     )}
     {...rest}
   >
