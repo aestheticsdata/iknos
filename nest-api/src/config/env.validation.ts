@@ -166,6 +166,18 @@ class EnvironmentVariables {
   IKNOS_SLI_TOKEN?: string;
 
   /**
+   * The bearer token Itinera presents on `/api/itinera/*` (IKN-124), to read an operation's figures
+   * and the line a console request left. Optional: absent, both routes answer 503. A secret, held
+   * only by Itinera's ecosystem file on the same machine.
+   */
+  @IsOptional()
+  @IsString()
+  @MinLength(24, {
+    message: "IKNOS_ITINERA_TOKEN must be at least 24 characters — generate one with `openssl rand -base64 24`",
+  })
+  IKNOS_ITINERA_TOKEN?: string;
+
+  /**
    * The name the host badge shows, and the scope a host-wide alert opens under (IKN-65).
    *
    * **Optional, and `os.hostname()` when unset** — so a laptop with nothing configured says its own
@@ -299,6 +311,8 @@ export type Config = {
   ingestOrigins: string[];
   /** IKN-88. `null` when unset — `GET /api/sli` then answers 503. */
   sliToken: string | null;
+  /** IKN-124. `null` when unset — `/api/itinera/*` then answers 503. */
+  itineraToken: string | null;
   /** IKN-65. `IKNOS_HOST_LABEL`, else the machine's own hostname — never empty. */
   hostLabel: string;
   /** IKN-122. `central` unless `IKNOS_ROLE` says otherwise. */
@@ -369,6 +383,7 @@ export function parseEnv(source: Record<string, unknown>): Config {
       .map((origin) => origin.trim())
       .filter((origin) => origin !== ""),
     sliToken: parsed.IKNOS_SLI_TOKEN ?? null,
+    itineraToken: parsed.IKNOS_ITINERA_TOKEN ?? null,
     // `||`, not `??`: a label set to blank is a mistake in a config file, not a request for no name.
     hostLabel: parsed.IKNOS_HOST_LABEL?.trim() || hostname(),
     role: parsed.IKNOS_ROLE ?? ROLE.central,
