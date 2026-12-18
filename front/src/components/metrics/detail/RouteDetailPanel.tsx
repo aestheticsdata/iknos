@@ -1,123 +1,117 @@
 "use client";
 
-import { Pending } from "@components/legacyUi/Pending";
-import { SURFACE_SCROLL } from "@components/legacyUi/surface";
-import { Tooltip } from "@components/legacyUi/Tooltip";
+import { KpiCard } from "@components/kpi/KpiCard";
+import { PanelSkeleton } from "@components/states/PanelSkeleton";
+import { Button } from "@components/ui/button";
 import { logsHref } from "@lib/logsHref";
-import { linksToLogs } from "@lib/metricsFormat";
-import { cn } from "@lib/utils";
+import { formatLatency, linksToLogs } from "@lib/metricsFormat";
+import { MISSING } from "@lib/missing";
+import { formatPercent } from "@lib/serviceFormat";
 import { METRICS_TEXT } from "@text/metrics";
+import { X } from "lucide-react";
 import Link from "next/link";
-import { DetailCard } from "./DetailCard";
 import { LatencyDistribution } from "./LatencyDistribution";
 import { PercentileChart, PercentileLegend } from "./PercentileChart";
-import { RouteSummaryCard } from "./RouteSummaryCard";
 import { StatusCodes } from "./StatusCodes";
 
-import type { RouteDetail, RouteKey } from "@lib/metricsTypes";
-import type { RangeKey } from "@lib/timeRange";
-import type { Polled } from "@lib/usePolledResource";
+import type { RouteDetailPanelProps } from "@components/metrics/interfaces/metricsScreenTypes";
 
 /**
- * One route in detail (IKN-23 §2) — the percentiles over the range on the left, and the column of
- * three on the right: distribution, status codes, summary.
- *
- * **The geometry is fixed in every state.** Loading, failed and loaded all render the same two
- * columns at the same widths, so selecting a row or changing the range never moves the table
- * above — the Done list's "no layout jump", taken literally.
+ * One route in detail (IKN-135, `09-metrics-routes.png`), beside the table: p50 / p95 / errors
+ * tiles, the latency distribution, the three percentiles over the range, the status split, and
+ * the route's own log lines.
  */
-export const RouteDetailPanel = ({ service, route, range, detail }: RouteDetailPanelProps) => {
+export const RouteDetailPanel = ({ service, route, range, detail, onClose }: RouteDetailPanelProps) => {
   const data = detail.data;
   const title = `${route.method} ${route.route}`;
 
-  const status = detail.error ? (
-    <>
-      {detail.error}{" "}
-      <button
-        type="button"
-        onClick={detail.reload}
-        className="underline underline-offset-2 transition-colors duration-150 ease-out hover:text-work-text"
-        data-testid="route-detail-retry"
-      >
-        {METRICS_TEXT.retry}
-      </button>
-    </>
-  ) : (
-    <Pending>{METRICS_TEXT.loading}</Pending>
-  );
-
   return (
     <div
-      className="flex min-h-0 flex-1 gap-2.75"
+      className="flex h-full min-h-0 flex-col"
       data-testid="route-detail"
       data-route={title}
     >
-      <section className="flex min-w-0 flex-1 flex-col rounded-card border border-work-border bg-work-surface">
-        <header className="flex flex-none items-center gap-2.5 border-b border-work-border px-3 py-2">
-          <h3 className="min-w-0 flex-1 truncate text-ui font-medium text-work-text">{title}</h3>
-          <span className="flex-none text-micro text-work-text-dim">
-            {METRICS_TEXT.percentiles} · {METRICS_TEXT.rangeLabel(range)}
-          </span>
-          <PercentileLegend sloMs={data?.p95ThresholdMs ?? null} />
-          {data !== null && linksToLogs(data.summary) && (
-            <Tooltip
-              mode="hover"
-              content={METRICS_TEXT.toLogsHint}
-              className="flex-none"
-            >
-              <Link
-                href={logsHref({ range, values: { service, route: route.route } })}
-                className="flex-none text-micro text-work-text-muted transition-colors duration-150 ease-out hover:text-work-accent"
-                data-testid="route-logs-link"
-              >
-                {METRICS_TEXT.toLogs}
-              </Link>
-            </Tooltip>
-          )}
-        </header>
-        <div className="flex min-h-0 flex-1 flex-col px-3 py-2.5">
-          {data !== null ? (
-            <PercentileChart detail={data} />
-          ) : (
-            <p className="flex flex-1 items-center justify-center text-row text-work-text-muted">{status}</p>
-          )}
+      <header className="flex flex-none items-start gap-2 border-b border-ink-800 p-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="font-mono text-xs text-slate-400">{service}</span>
+          <h2 className="font-mono text-sm break-all text-slate-50">{title}</h2>
         </div>
-      </section>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-8 text-slate-400"
+          onClick={onClose}
+          aria-label={METRICS_TEXT.closeDetail}
+        >
+          <X aria-hidden="true" />
+        </Button>
+      </header>
 
-      {/* `min-h-0` and its own scroll: on a short viewport the three cards are taller than what the
-          table leaves, and without these the column overflowed into the work pane, which then
-          scrolled the whole page a few pixels for nothing. */}
-      <div className={cn("flex min-h-0 w-74 flex-none flex-col gap-2.75 overflow-y-auto", SURFACE_SCROLL.work)}>
-        {data !== null ? (
+      <div className="ik-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+        {data === null ? (
+          detail.error ? (
+            <p className="text-xs text-slate-500">
+              {detail.error}{" "}
+              <button
+                type="button"
+                onClick={detail.reload}
+                className="underline underline-offset-2 transition-colors duration-150 hover:text-slate-100"
+                data-testid="route-detail-retry"
+              >
+                {METRICS_TEXT.retry}
+              </button>
+            </p>
+          ) : (
+            <PanelSkeleton />
+          )
+        ) : (
           <>
+            <div className="grid grid-cols-3 gap-2">
+              <KpiCard
+                label={METRICS_TEXT.colP50}
+                value={formatLatency(data.summary.p50)}
+              />
+              <KpiCard
+                label={METRICS_TEXT.colP95}
+                value={formatLatency(data.summary.p95)}
+              />
+              <KpiCard
+                label={METRICS_TEXT.errorRate}
+                value={data.summary.errorRate === null ? MISSING : `${formatPercent(data.summary.errorRate)}%`}
+              />
+            </div>
+
             <LatencyDistribution
               buckets={data.distribution}
               thresholdMs={data.p95ThresholdMs}
             />
+
+            <section className="flex min-h-56 flex-col gap-2">
+              <header className="flex items-center gap-2 text-xs text-slate-400">
+                <span className="flex-1">
+                  {METRICS_TEXT.percentiles} · {METRICS_TEXT.rangeLabel(range)}
+                </span>
+                <PercentileLegend sloMs={data.p95ThresholdMs} />
+              </header>
+              <div className="flex min-h-48 flex-1 flex-col">
+                <PercentileChart detail={data} />
+              </div>
+            </section>
+
             <StatusCodes split={data.status} />
-            <RouteSummaryCard
-              summary={data.summary}
-              thresholdMs={data.p95ThresholdMs}
-              scrapeIntervalMs={data.scrapeIntervalMs}
-            />
+
+            {linksToLogs(data.summary) && (
+              <Link
+                href={logsHref({ range, values: { service, route: route.route } })}
+                className="self-start text-xs text-cyan-400 underline-offset-2 transition-colors duration-150 hover:underline"
+                data-testid="route-logs-link"
+              >
+                {METRICS_TEXT.toLogs}
+              </Link>
+            )}
           </>
-        ) : (
-          <DetailCard
-            kicker={METRICS_TEXT.summary}
-            testId="route-summary"
-            className="min-h-0 flex-1"
-          >
-            <p className="text-row text-work-text-muted">{status}</p>
-          </DetailCard>
         )}
       </div>
     </div>
   );
-};
-
-type RouteDetailPanelProps = {
-  service: string;
-  route: RouteKey;
-  range: RangeKey;
-  detail: Polled<RouteDetail>;
 };

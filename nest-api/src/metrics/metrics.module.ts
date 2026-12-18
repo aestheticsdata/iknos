@@ -2,6 +2,7 @@ import { parseEnv } from "@config/env.validation";
 import { hostLabelProvider } from "@config/host-label";
 import { PrismaService } from "@db/prisma.service";
 import { Module } from "@nestjs/common";
+import { FleetRoutesController } from "./fleet-routes.controller";
 import { HostController } from "./host.controller";
 import { HostService } from "./host.service";
 import { RouteMetricsService } from "./route-metrics.service";
@@ -25,7 +26,7 @@ import { SignalsService } from "./signals.service";
  * `PrismaModule` is global, so the providers simply inject `PrismaService`.
  */
 @Module({
-  controllers: [ServiceViewController, HostController],
+  controllers: [ServiceViewController, HostController, FleetRoutesController],
   providers: [
     RuntimeService,
     HostService,
