@@ -50,11 +50,11 @@ export const AuthField = ({ label, hint, action, error, children, ...rest }: Aut
           {/* A real `<label>`: announced with the input, and a click on it focuses the input. */}
           <label
             htmlFor={id}
-            className="flex-1 text-kicker tracking-kicker text-chassis-text-dim"
+            className="flex-1 text-kicker tracking-kicker text-slate-500"
           >
             {label}
           </label>
-          {hint ? <span className="text-kicker text-chassis-text-dim">{hint}</span> : null}
+          {hint ? <span className="text-kicker text-slate-500">{hint}</span> : null}
           {action}
         </div>
         {children}
@@ -62,7 +62,7 @@ export const AuthField = ({ label, hint, action, error, children, ...rest }: Aut
             so a text locator has nothing stable to hold. Scope it by the wrapper's `data-field`. */}
         <span
           id={errorId}
-          className="min-h-[13px] text-micro text-chassis-error"
+          className="min-h-[13px] text-micro text-red-400"
           data-testid="auth-field-error"
         >
           {error ?? ""}
@@ -87,10 +87,10 @@ export const AuthInput = ({ className, ...props }: React.ComponentPropsWithRef<"
       id={field?.id}
       aria-describedby={field?.errorId}
       className={cn(
-        "h-8 rounded-control border border-chassis-border-strong bg-chassis-inset px-2.5",
-        "text-ui text-chassis-text placeholder:text-chassis-border-focus",
-        "transition-[border-color] duration-150 ease-out hover:border-chassis-border-focus focus:border-chassis-border-focus focus:outline-none",
-        "aria-[invalid=true]:border-chassis-error",
+        "h-8 rounded-md border border-ink-700 bg-ink-950 px-2.5",
+        "text-ui text-slate-100 placeholder:text-cyan-400",
+        "transition-[border-color] duration-150 ease-out hover:border-cyan-400 focus:border-cyan-400 focus:outline-none",
+        "aria-[invalid=true]:border-red-400",
         "disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}

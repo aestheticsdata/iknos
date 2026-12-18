@@ -1,4 +1,5 @@
 import { AuthChassis } from "@components/auth/AuthChassis";
+import { AUTH_PAGE } from "@components/auth/interfaces/authTypes";
 import { RegisterForm } from "@components/auth/RegisterForm";
 import { readBootstrap } from "@lib/bootstrap";
 
@@ -16,7 +17,7 @@ const RegisterPage = async () => {
   const { sealed } = await readBootstrap();
 
   return (
-    <AuthChassis page="register">
+    <AuthChassis page={AUTH_PAGE.register}>
       <RegisterForm sealed={sealed} />
     </AuthChassis>
   );

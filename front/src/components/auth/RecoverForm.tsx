@@ -5,8 +5,8 @@ import { AuthField, AuthInput } from "@components/auth/AuthField";
 import { RevealToggle } from "@components/auth/RevealToggle";
 import { recoverSchema } from "@components/auth/schemas";
 import { useAuthForm } from "@components/auth/useAuthForm";
-import { Button } from "@components/legacyUi/Button";
 import { Pending } from "@components/legacyUi/Pending";
+import { Button } from "@components/ui/button";
 import { postJson, readApiError, statusOf } from "@lib/api";
 import { SECRET_RULES } from "@lib/fieldLimits";
 import { ROUTES } from "@lib/routes";
@@ -137,7 +137,7 @@ export const RecoverForm = () => {
         </div>
       </div>
 
-      <p className="mb-4 text-micro/hint text-chassis-text-dim">{t.hint}</p>
+      <p className="mb-4 text-micro/hint text-slate-500">{t.hint}</p>
 
       <div className="flex items-center gap-3.5">
         <Button
@@ -146,9 +146,9 @@ export const RecoverForm = () => {
         >
           {busy ? <Pending>{t.submitting}</Pending> : t.submit}
         </Button>
-        <span className="text-row text-chassis-text-dim">{AUTH_TEXT.login.or}</span>
+        <span className="text-row text-slate-500">{AUTH_TEXT.login.or}</span>
         <Link
-          className="text-label tracking-control text-chassis-accent transition-colors duration-150 ease-out hover:text-chassis-text"
+          className="text-label tracking-control text-cyan-400 transition-colors duration-150 ease-out hover:text-slate-100"
           href={ROUTES.login}
         >
           {t.signIn}
