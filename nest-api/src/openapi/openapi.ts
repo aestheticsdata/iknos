@@ -7,9 +7,13 @@ import type { INestApplication } from "@nestjs/common";
 
 /**
  * No global prefix: every API route carries `api/` itself, and nginx sends `/api/` to this process.
- * `base` is only the mount point Nest needs: with the UI off (IKN-123), nothing is served there.
+ * `base` is only the mount point Nest needs: with the UI off (IKN-123), Swagger serves nothing there,
+ * and `redirect` (the same path, absolute) answers with a 302 to Itinera's reference page (IKN-125).
  */
-export const OPENAPI_PATH = { base: "api/docs", json: "api/docs-json" } as const;
+export const OPENAPI_PATH = { base: "api/docs", json: "api/docs-json", redirect: "/api/docs" } as const;
+
+/** Iknos's page in Itinera, the reference and console for this document (ITI-11). */
+export const ITINERA_REFERENCE_URL = "https://itinera.1991computer.com/reference/iknos";
 
 /**
  * The OpenAPI document (IKN-120), generated from the controllers by the Swagger CLI plugin
@@ -40,7 +44,8 @@ export function buildOpenApiDocument(app: INestApplication) {
 
 /**
  * The JSON at `/api/docs-json`, served by Express outside the session guard. No Swagger UI (IKN-123):
- * Itinera (itinera.1991computer.com) reads this document and is the reference and console for it.
+ * Itinera (itinera.1991computer.com) reads this document and is the reference and console for it,
+ * so `/api/docs` is a 302 to Iknos's page there (IKN-125), registered on Express, outside the guard.
  */
 export function mountOpenApi(app: INestApplication): void {
   SwaggerModule.setup(OPENAPI_PATH.base, app, () => buildOpenApiDocument(app), {
@@ -48,4 +53,5 @@ export function mountOpenApi(app: INestApplication): void {
     raw: ["json"],
     jsonDocumentUrl: OPENAPI_PATH.json,
   });
+  app.getHttpAdapter().get(OPENAPI_PATH.redirect, (_req, res) => res.redirect(302, ITINERA_REFERENCE_URL));
 }
