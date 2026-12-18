@@ -7,6 +7,7 @@ import {
   FlaskConical,
   GitBranch,
   Hourglass,
+  Server,
   Star,
   TriangleAlert,
   Waypoints,
@@ -35,6 +36,7 @@ export const SHELL_VIEWS = [
   { key: "sets", label: CHASSIS_TEXT.viewSets, href: ROUTES.tracesSets, Icon: FlaskConical, badge: VIEW_BADGE.none },
   { key: "issues", label: CHASSIS_TEXT.viewIssues, href: ROUTES.issues, Icon: TriangleAlert, badge: VIEW_BADGE.issues },
   { key: "alerts", label: CHASSIS_TEXT.viewAlerts, href: ROUTES.alerts, Icon: Bell, badge: VIEW_BADGE.alerts },
+  { key: "hosts", label: CHASSIS_TEXT.viewHosts, href: ROUTES.hosts, Icon: Server, badge: VIEW_BADGE.none },
 ] as const;
 
 /** The view an address belongs to: the longest href it starts with (`/traces/quality` is not `/traces`). */

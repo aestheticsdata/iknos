@@ -25,7 +25,6 @@ const PENDING_COPY: Array<[string, string]> = [
   ["ISSUES_TEXT.loading", ISSUES_TEXT.loading],
   ["ALERTS_TEXT.loading", ALERTS_TEXT.loading],
   ["CHASSIS_TEXT.loggingOut", CHASSIS_TEXT.loggingOut],
-  ["CHASSIS_TEXT.storageLoading", CHASSIS_TEXT.storageLoading],
   ["CHASSIS_TEXT.paletteSearching", CHASSIS_TEXT.paletteSearching],
   ["LOGS_TEXT.loading", LOGS_TEXT.loading],
   ["LOGS_TEXT.disconnected", LOGS_TEXT.disconnected],
@@ -43,7 +42,7 @@ describe("a pending string carries no dots of its own", () => {
     // Cheap tripwire on the list above rather than on the rule: a pending state added without a
     // line here would be tested by nothing at all — which is exactly what happened to
     // `ISSUES_TEXT.loading`, added in IKN-14 and never registered until IKN-15 went looking.
-    expect(PENDING_COPY).toHaveLength(11);
+    expect(PENDING_COPY).toHaveLength(10);
   });
 });
 

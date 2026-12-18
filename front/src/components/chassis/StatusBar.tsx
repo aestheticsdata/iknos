@@ -1,6 +1,5 @@
 "use client";
 
-import { HostBadges } from "@components/chassis/host/HostBadges";
 import { useSelectedService, useTimeRange } from "@lib/chassisState";
 import { useChromeMode } from "@lib/commandState";
 import { formatDuration } from "@lib/duration";
@@ -118,9 +117,6 @@ export const StatusBar = () => {
         data-cell="keys"
       >
         {CHASSIS_TEXT.keyLegend}
-      </span>
-      <span className="ml-auto flex xl:ml-0">
-        <HostBadges />
       </span>
     </footer>
   );

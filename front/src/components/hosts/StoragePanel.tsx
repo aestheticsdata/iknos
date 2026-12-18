@@ -5,7 +5,8 @@ import { timeLabel } from "@lib/zone";
 import { useZone } from "@lib/zoneState";
 import { CHASSIS_TEXT } from "@text/chassis";
 
-import type { CollectorStorage, StorageTable } from "@lib/collectorTypes";
+import type { StoragePanelProps } from "@components/hosts/interfaces/hostsScreenTypes";
+import type { StorageTable } from "@lib/collectorTypes";
 
 /**
  * *Storage & retention* — one row per table, and a footer that says when the disk gets swept
@@ -18,7 +19,7 @@ import type { CollectorStorage, StorageTable } from "@lib/collectorTypes";
  *
  * Rendered on the chassis surface because it lives in an overlay, not on the work surface.
  */
-export const StoragePanel = ({ storage }: { storage: CollectorStorage }) => {
+export const StoragePanel = ({ storage }: StoragePanelProps) => {
   /*
    * The same clock as the log panel and the top bar's own — IKN-38's rule, and this panel is
    * exactly where breaking it would show. `computedAt` is an ISO instant in UTC; slicing the
@@ -51,7 +52,7 @@ export const StoragePanel = ({ storage }: { storage: CollectorStorage }) => {
         ))}
       </ul>
 
-      <footer className="flex flex-wrap gap-x-2 gap-y-1 border-t border-chassis-border pt-2 text-micro text-chassis-text-dim">
+      <footer className="flex flex-wrap gap-x-2 gap-y-1 border-t border-ink-800 pt-2 text-micro text-slate-500">
         {storage.disk && (
           <span>
             {CHASSIS_TEXT.storageDisk(
@@ -88,7 +89,7 @@ export const StoragePanel = ({ storage }: { storage: CollectorStorage }) => {
 const Sep = () => (
   <span
     aria-hidden
-    className="text-chassis-border-strong"
+    className="text-slate-600"
   >
     ·
   </span>
@@ -96,11 +97,11 @@ const Sep = () => (
 
 const Row = ({ table, share }: { table: StorageTable; share: number }) => (
   <li
-    className="col-span-full grid grid-cols-subgrid items-center text-row text-chassis-text-muted"
+    className="col-span-full grid grid-cols-subgrid items-center text-xs text-slate-400"
     data-testid="storage-row"
     data-table={table.name}
   >
-    <span className="text-chassis-text">{table.name}</span>
+    <span className="text-slate-100">{table.name}</span>
     {/*
      * `aria-hidden`, because the bar is a second rendering of the number sitting next to it. A
      * screen reader announcing "72 percent" and then "4.2 GB" reports one fact twice, in two units,
@@ -108,17 +109,17 @@ const Row = ({ table, share }: { table: StorageTable; share: number }) => (
      */}
     <span
       aria-hidden
-      className="h-1 overflow-hidden rounded-full bg-chassis-inset"
+      className="h-1 overflow-hidden rounded-full bg-ink-950"
     >
       <span
-        className="block h-full bg-chassis-accent transition-[width] duration-150 ease-out"
+        className="block h-full bg-cyan-500 transition-[width] duration-150 ease-out"
         // Percentages of a parent width are the one thing Tailwind cannot express as a class here:
         // the value is data, and a class built from it is a class the scanner never emits.
         style={{ width: `${Math.max(share * 100, 1)}%` }}
       />
     </span>
     <span className="text-right tabular-nums">{formatBytes(table.bytes)}</span>
-    <span className="text-right tabular-nums text-chassis-text-dim">
+    <span className="text-right tabular-nums text-slate-500">
       {table.retentionDays === null ? CHASSIS_TEXT.storageForever : `${table.retentionDays}d`}
     </span>
   </li>

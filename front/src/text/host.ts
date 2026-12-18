@@ -5,11 +5,15 @@
  * twelve: the title and the screen-reader label say in words what the border says in amber.
  */
 export const HOST_TEXT = {
-  tag: "host",
-  /* The badge before the first poll answers — the word for what it is, not a guessed name (IKN-65). */
-  pendingLabel: "host",
-  title: "Machine",
-  open: "CPU, memory and disk",
+  /* Hosts screen (IKN-141). */
+  screenTitle: "Hosts",
+  noHosts: "No host has reported a reading yet.",
+  cardCpu: "CPU",
+  cardMemory: "Memory",
+  cardLoad: "Load 1 / 5 / 15",
+  cardDisk: "Disk",
+  diskUsed: (used: string, total: string) => `${used} of ${total}`,
+  storageTitle: "Iknos storage",
   disk: "disk",
   memory: "memory",
   cpu: "cpu",
@@ -37,7 +41,6 @@ export const HOST_TEXT = {
   noReading: "No sample in the last ten minutes — the host sampler is not writing.",
   sampledAt: (time: string) => `sampled ${time}`,
   everyThirty: "every 30s",
-  /* The badge's title — the level in words, and the figure that caused it. */
   levelWord: {
     ok: "within limits",
     warning: "past the warning line",
@@ -45,6 +48,4 @@ export const HOST_TEXT = {
     none: "no watched gauge readable",
     unknown: "no recent sample",
   },
-  badgeHint: (host: string, word: string, detail: string) => `${host} · ${word}${detail} — open the machine panel`,
-  badgeDisk: (pct: string) => ` · disk ${pct}%`,
 } as const;
