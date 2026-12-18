@@ -1,6 +1,7 @@
 "use client";
 
 import { Sparkline } from "@components/charts/kit/Sparkline";
+import { AnimatedFigure } from "@components/kpi/AnimatedFigure";
 import { useSelectedService } from "@lib/chassisState";
 import { formatCount } from "@lib/format";
 import { TREND } from "@lib/interfaces/variationTypes";
@@ -43,7 +44,7 @@ export const SiteCard = ({ site }: SiteCardProps) => {
         <>
           <div className="flex items-baseline gap-2">
             <span className="font-display text-xl font-semibold text-slate-50 tabular-nums">
-              {formatCount(site.visitorDays)}
+              <AnimatedFigure text={formatCount(site.visitorDays)} />
             </span>
             <span className="text-xs text-slate-500">{TRAFFIC_TEXT.visitors}</span>
             {changeText !== null ? (
@@ -66,7 +67,7 @@ export const SiteCard = ({ site }: SiteCardProps) => {
               aria-hidden="true"
             >
               <span
-                className="h-full bg-cyan-500 transition-[width] duration-300"
+                className="h-full bg-cyan-500 transition-[width] duration-500 ease-data motion-safe:animate-draw-x"
                 style={{ width: `${humans * 100}%` }}
               />
             </div>

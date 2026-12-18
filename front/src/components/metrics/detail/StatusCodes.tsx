@@ -34,7 +34,10 @@ export const StatusCodes = ({ split }: StatusCodesProps) => {
             {parts.map((part) => (
               <span
                 key={part.key}
-                className={cn("h-full transition-[width] duration-150 ease-out", TONE_FILL[STATUS_TONE[part.key]])}
+                className={cn(
+                  "h-full transition-[width] duration-500 ease-data motion-safe:animate-draw-x",
+                  TONE_FILL[STATUS_TONE[part.key]],
+                )}
                 style={{ width: `${part.share * 100}%` }}
               />
             ))}

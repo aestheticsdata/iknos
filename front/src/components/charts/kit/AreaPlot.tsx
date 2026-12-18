@@ -3,6 +3,7 @@
 import { chartConfigOf } from "@components/charts/kit/chartConfig";
 import { plotGrid, plotLegend, plotTooltip, plotXAxis, plotYAxis } from "@components/charts/kit/plotChrome";
 import { ChartContainer } from "@components/ui/chart";
+import { MOTION } from "@lib/charts/motion";
 import { PLOT } from "@lib/charts/plot";
 import { cn } from "@lib/utils";
 import { useId } from "react";
@@ -83,6 +84,7 @@ export const AreaPlot = ({
             strokeWidth={PLOT.strokeWidth}
             fill={`url(#${gradientId})`}
             isAnimationActive={false}
+            className={MOTION.drawX}
           />
         </AreaChart>
       </ChartContainer>
@@ -120,6 +122,7 @@ export const AreaPlot = ({
             strokeWidth={PLOT.strokeWidth}
             dot={false}
             isAnimationActive={false}
+            className={MOTION.drawX}
           />
         ))}
       </LineChart>

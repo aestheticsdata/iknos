@@ -53,7 +53,10 @@ export const TraceSection = ({ traceId, onOpenTrace }: TraceSectionProps) => {
                 <span className="truncate text-slate-400">{row.route ?? row.service}</span>
                 <span className="relative h-2 rounded-xs bg-ink-850">
                   <span
-                    className={cn("absolute inset-y-0 rounded-xs", row.level >= 50 ? "bg-red-500" : "bg-cyan-600")}
+                    className={cn(
+                      "absolute inset-y-0 rounded-xs transition-[left,width] duration-500 ease-data motion-safe:animate-draw-x",
+                      row.level >= 50 ? "bg-red-500" : "bg-cyan-600",
+                    )}
                     style={{ left: `${Math.min(left, 98.5)}%`, width: `${Math.min(width, 100 - left)}%` }}
                   />
                 </span>

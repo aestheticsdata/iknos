@@ -17,7 +17,7 @@ export const DiskBar = ({ gauge, thresholds }: DiskBarProps) => (
       {gauge.pct !== null && (
         <span
           className={cn(
-            "absolute inset-y-0 left-0 rounded-full transition-[width] duration-300",
+            "absolute inset-y-0 left-0 rounded-full transition-[width,background-color] duration-500 ease-data motion-safe:animate-draw-x",
             DISK_FILL[diskInk(gauge.pct, thresholds)],
           )}
           style={{ width: `${Math.min(100, gauge.pct)}%` }}

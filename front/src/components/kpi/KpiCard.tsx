@@ -1,3 +1,4 @@
+import { AnimatedFigure } from "@components/kpi/AnimatedFigure";
 import { TREND } from "@lib/interfaces/variationTypes";
 import { cn } from "@lib/utils";
 import { formatVariation } from "@lib/variation";
@@ -26,7 +27,9 @@ export const KpiCard = ({ label, value, detail, variation, variationLabel }: Kpi
     >
       <span className="text-xs text-slate-400">{label}</span>
       <div className="flex items-baseline gap-2">
-        <span className="font-display text-2xl font-semibold text-slate-50 tabular-nums">{value}</span>
+        <span className="font-display text-2xl font-semibold text-slate-50 tabular-nums">
+          <AnimatedFigure text={value} />
+        </span>
         {trend && change !== null ? (
           <span
             className={cn("flex items-center gap-0.5 font-mono text-xs tabular-nums", trend.text)}

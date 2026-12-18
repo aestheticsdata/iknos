@@ -44,7 +44,10 @@ export const TimeSplit = ({ span }: TimeSplitProps) => {
         {segments.map((segment) => (
           <span
             key={segment.part}
-            className={cn("h-full transition-[width] duration-300", PART_INK[segment.part])}
+            className={cn(
+              "h-full transition-[width] duration-500 ease-data motion-safe:animate-draw-x",
+              PART_INK[segment.part],
+            )}
             style={{ width: `${(segment.ms / total) * 100}%` }}
           />
         ))}

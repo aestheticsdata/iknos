@@ -2,6 +2,7 @@
 
 import { plotGrid } from "@components/charts/kit/plotChrome";
 import { ChartContainer, ChartTooltip } from "@components/ui/chart";
+import { MOTION } from "@lib/charts/motion";
 import { logTicks, PLOT } from "@lib/charts/plot";
 import { cn } from "@lib/utils";
 import { Cell, Scatter, ScatterChart, XAxis, YAxis } from "recharts";
@@ -61,6 +62,7 @@ export const ScatterPlot = ({ points, logY = false, formatX, formatY, className 
         <Scatter
           data={points}
           isAnimationActive={false}
+          className={MOTION.dots}
         >
           {points.map((p) => (
             <Cell

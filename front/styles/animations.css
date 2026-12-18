@@ -131,6 +131,24 @@
   --animate-fade: ikFade 0.14s ease-out;
 
   /*
+   * Dataviz on first load (IKN-146, after PFA's): a curve draws from left to right, a bar grows
+   * from its baseline. Mount only — a poll changes the data, not the element, so nothing replays
+   * every 30 s; a change in place is a transition on the bar's size instead (`--ease-data`).
+   * Always behind `motion-safe:`, so reduced motion shows the final chart at once.
+   */
+  --animate-draw-x: ikDrawX 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+  --animate-grow-x: ikGrowX 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-grow-y: ikGrowY 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  /* A ring gauge filling from zero (circumference 100, `RunKpis`'s checks gauge) — PFA's donut. */
+  --animate-ring: ikRing 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Scatter points appearing. */
+  --animate-dots: ikFade 0.6s ease-out;
+  /* A screen arriving after a navigation. */
+  --animate-screen: ikIn 0.22s cubic-bezier(0.2, 0.7, 0.3, 1);
+  /* A bar or a meter moving to a new value. */
+  --ease-data: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /*
    * Every timestamp on screen, the instant the reader changes which clock they are on — IKN-47.
    *
    * **Two names for one gesture.** Pressing the toggle a second time has to replay the flash, and a
@@ -174,6 +192,33 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  @keyframes ikDrawX {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes ikRing {
+    from {
+      stroke-dasharray: 0 100;
+    }
+  }
+
+  @keyframes ikGrowX {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes ikGrowY {
+    from {
+      transform: scaleY(0);
     }
   }
 

@@ -50,7 +50,7 @@ const HBarRow = ({ item, max, formatValue = String }: HBarRowProps) => (
     </div>
     <div className="h-1 rounded-full bg-ink-850">
       <div
-        className="h-full rounded-full transition-[width] duration-300"
+        className="h-full rounded-full transition-[width] duration-500 ease-data motion-safe:animate-draw-x"
         style={{ width: `${(item.value / max) * 100}%`, backgroundColor: item.color ?? "var(--color-chart-1)" }}
       />
     </div>
