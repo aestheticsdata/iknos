@@ -35,6 +35,9 @@ export type TrafficTotals = {
   previews: number;
 };
 
+/** The four counts a variation is computed on (IKN-130): this period's, or the one before it. */
+export type PeriodTotals = Pick<TrafficTotals, "visitorDays" | "pageViews" | "requests" | "humanRequests">;
+
 /**
  * One bucket of the series. The counts are `null` when the bucket lies before the retention cut
  * (`available: false`): those requests are gone, which is not the same claim as "none came".
@@ -90,6 +93,8 @@ export type SiteTraffic = {
   /** The site's own host, inferred from the referrers of its assets. `null` when none carried one. */
   ownHost: string | null;
   totals: TrafficTotals;
+  /** The same counts over the period of the same length just before this one (IKN-130). */
+  previous: PeriodTotals;
   series: TrafficPoint[];
   topPages: PageRow[];
   /** How many pages had views beyond the ones in `topPages`. */
@@ -102,6 +107,15 @@ export type SiteTraffic = {
   devices: ShareRow[];
   /** Twenty-four human page-view counts, midnight first, in the reader's time zone. */
   hourOfDay: number[];
+  /**
+   * Visitor-days per country (IKN-130), read from the whois cache only: an address nobody has
+   * looked up counts as `UNKNOWN_COUNTRY`. Nothing here calls the provider.
+   */
+  countries: ShareRow[];
+  /** Visitor-days with a single page view, out of all visitor-days; null with no visits. */
+  bounceRate: number | null;
+  /** Mean first-to-last page view of a visitor-day, ms; single-view days are left out. */
+  avgVisitMs: number | null;
   bots: BotRow[];
   scanners: ScannerCount;
   status: StatusRow[];
@@ -120,10 +134,24 @@ export type SiteSummary = {
   topSource: string | null;
   /** Visitor-days per bucket, `null` before the retention cut. */
   series: (number | null)[];
+  /** Visitor-days over the period just before this one, for the card's variation (IKN-130). */
+  previousVisitorDays: number;
 };
+
+/** One bucket of the all-sites chart (IKN-130): every site's counts summed. */
+export type OverviewPoint = { t: string; visitorDays: number | null; pageViews: number | null };
 
 export type TrafficOverview = {
   sites: SiteSummary[];
   bucket: TrafficBucket;
+  /** Every site summed, this period and the one before it (IKN-130's KPIs). */
+  totals: PeriodTotals;
+  previous: PeriodTotals;
+  series: OverviewPoint[];
+  /** Outside sources across every site, visitor-days, busiest first. */
+  topSources: ShareRow[];
   meta: Meta;
 };
+
+/** What `countries` calls a visitor-day whose address the whois cache cannot place. */
+export const UNKNOWN_COUNTRY = "Unknown";

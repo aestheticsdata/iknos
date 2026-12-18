@@ -1,15 +1,18 @@
 "use client";
 
-import { SURFACE_SCROLL } from "@components/legacyUi/surface";
 import { useTrafficOverview } from "@lib/useTraffic";
-import { cn } from "@lib/utils";
 import { TRAFFIC_TEXT } from "@text/traffic";
 import { LoadState } from "../LoadState";
+import { OverviewChart } from "./OverviewChart";
+import { OverviewKpis } from "./OverviewKpis";
 import { SiteCard } from "./SiteCard";
 
-import type { RangeKey } from "@lib/timeRange";
+import type { TrafficOverviewProps } from "@components/traffic/interfaces/trafficViewTypes";
 
-/** Every site, busiest first (spec §6.1). A card selects its site in the rail. */
+/**
+ * Every site, in theme D (IKN-130, `02-traffic.png`): the all-sites KPIs, the chart card with its
+ * Visitors / Page views / Sources switch, then one card per site, busiest first.
+ */
 export const TrafficOverview = ({ range }: TrafficOverviewProps) => {
   const overview = useTrafficOverview(true, range);
 
@@ -22,34 +25,36 @@ export const TrafficOverview = ({ range }: TrafficOverviewProps) => {
     );
   }
 
+  const data = overview.data;
+
   return (
     <div
-      className={cn("h-full overflow-y-auto bg-work-ground px-3 py-2.75", SURFACE_SCROLL.work)}
+      className="ik-scroll flex h-full flex-col gap-4 overflow-y-auto bg-ink-950 p-4"
       data-testid="traffic-overview"
     >
-      <header className="mb-2.75 flex items-baseline gap-3">
-        <h1 className="font-sans text-ui font-medium text-work-text">
-          {TRAFFIC_TEXT.title} · {TRAFFIC_TEXT.allSites}
-        </h1>
-        <span className="text-kicker tracking-kicker text-work-text-dim uppercase">
-          {TRAFFIC_TEXT.rangeLabel(range)}
-        </span>
+      <header className="flex items-baseline gap-3">
+        <h1 className="font-display text-2xl font-semibold text-slate-50">{TRAFFIC_TEXT.screenTitle}</h1>
+        <span className="font-mono text-xs text-slate-500">{TRAFFIC_TEXT.rangeLabel(range)}</span>
       </header>
-      {overview.data.sites.length === 0 ? (
-        <p className="text-row text-work-text-muted">{TRAFFIC_TEXT.noSites}</p>
-      ) : (
-        <ul className="grid grid-cols-3 gap-2.75 max-rail:grid-cols-1">
-          {overview.data.sites.map((site) => (
-            <li key={site.service}>
-              <SiteCard site={site} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <OverviewKpis
+        totals={data.totals}
+        previous={data.previous}
+      />
+      <OverviewChart overview={data} />
+      <section className="flex flex-col gap-3">
+        <h2 className="font-display text-sm font-semibold text-slate-100">{TRAFFIC_TEXT.sitesTitle}</h2>
+        {data.sites.length === 0 ? (
+          <p className="text-xs text-slate-500">{TRAFFIC_TEXT.noSites}</p>
+        ) : (
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-site-cards">
+            {data.sites.map((site) => (
+              <li key={site.service}>
+                <SiteCard site={site} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
-};
-
-type TrafficOverviewProps = {
-  range: RangeKey;
 };

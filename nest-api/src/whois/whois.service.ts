@@ -14,6 +14,9 @@ export const WHOIS_TTL_SECONDS = 30 * 24 * 60 * 60;
 /** A provider slower than this is answered as `unavailable` — the view must never sit on it. */
 export const WHOIS_TIMEOUT_MS = 4000;
 
+/** Cache reads in flight at once when a traffic page asks for many addresses. */
+const CACHE_READ_BATCH = 200;
+
 /** A whois body is under a kilobyte; anything past this is not one. */
 const MAX_BODY_CHARS = 16 * 1024;
 
@@ -56,6 +59,24 @@ export class WhoisService {
     const lookup = this.ask(ip).finally(() => this.inFlight.delete(ip));
     this.inFlight.set(ip, lookup);
     return lookup;
+  }
+
+  /**
+   * Countries for many addresses at once, **from the cache only** (IKN-130's traffic countries).
+   * An address nobody has looked up is simply absent: the provider is free only under a rate
+   * limit, and a traffic page must not spend it on every visitor.
+   */
+  async cachedCountries(ips: Iterable<string>): Promise<Map<string, string>> {
+    const unique = [...new Set(ips)].filter((ip) => !isPrivateIp(ip));
+    const countries = new Map<string, string>();
+    for (let start = 0; start < unique.length; start += CACHE_READ_BATCH) {
+      const batch = unique.slice(start, start + CACHE_READ_BATCH);
+      const answers = await Promise.all(batch.map((ip) => this.cached(ip)));
+      answers.forEach((answer, i) => {
+        if (answer?.country) countries.set(batch[i], answer.country);
+      });
+    }
+    return countries;
   }
 
   private async ask(ip: string): Promise<IpWhois> {

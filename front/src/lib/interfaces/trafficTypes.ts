@@ -17,6 +17,9 @@ export const STATUS_CLASS = { s2xx: "2xx", s3xx: "3xx", s4xx: "4xx", s5xx: "5xx"
 export type StatusClass = (typeof STATUS_CLASS)[keyof typeof STATUS_CLASS];
 
 /** Mirrors `contracts/traffic.ts`. */
+export const UNKNOWN_COUNTRY = "Unknown";
+
+/** Mirrors `contracts/traffic.ts`. */
 export type TrafficTotals = {
   visitorDays: number;
   pageViews: number;
@@ -28,6 +31,9 @@ export type TrafficTotals = {
   /** Link-preview fetches — someone pasted a link to the site somewhere. */
   previews: number;
 };
+
+/** Mirrors `contracts/traffic.ts` (IKN-130): the counts a variation is computed on. */
+export type PeriodTotals = Pick<TrafficTotals, "visitorDays" | "pageViews" | "requests" | "humanRequests">;
 
 /** Mirrors `contracts/traffic.ts`. `null` counts lie before the retention cut. */
 export type TrafficPoint = {
@@ -72,6 +78,7 @@ export type SiteTraffic = {
   retentionDays: number;
   ownHost: string | null;
   totals: TrafficTotals;
+  previous: PeriodTotals;
   series: TrafficPoint[];
   topPages: PageRow[];
   morePages: number;
@@ -82,6 +89,10 @@ export type SiteTraffic = {
   systems: ShareRow[];
   devices: ShareRow[];
   hourOfDay: number[];
+  /** Visitor-days per country, from the whois cache; `UNKNOWN_COUNTRY` for the rest (IKN-130). */
+  countries: ShareRow[];
+  bounceRate: number | null;
+  avgVisitMs: number | null;
   bots: BotRow[];
   scanners: ScannerCount;
   status: StatusRow[];
@@ -99,11 +110,19 @@ export type SiteSummary = {
   humanShare: number | null;
   topSource: string | null;
   series: (number | null)[];
+  previousVisitorDays: number;
 };
+
+/** Mirrors `contracts/traffic.ts` (IKN-130). */
+export type OverviewPoint = { t: string; visitorDays: number | null; pageViews: number | null };
 
 /** Mirrors `contracts/traffic.ts`. */
 export type TrafficOverview = {
   sites: SiteSummary[];
   bucket: TrafficBucket;
+  totals: PeriodTotals;
+  previous: PeriodTotals;
+  series: OverviewPoint[];
+  topSources: ShareRow[];
   meta: Meta;
 };

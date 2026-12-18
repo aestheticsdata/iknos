@@ -1,21 +1,20 @@
 "use client";
 
-import { SURFACE_SCROLL } from "@components/legacyUi/surface";
 import { useSiteTraffic } from "@lib/useTraffic";
-import { cn } from "@lib/utils";
 import { TRAFFIC_TEXT } from "@text/traffic";
 import { LoadState } from "../LoadState";
 import { AudiencePanel } from "./AudiencePanel";
 import { BrokenLinks } from "./BrokenLinks";
 import { CampaignsTable } from "./CampaignsTable";
-import { HeadlineTiles } from "./HeadlineTiles";
+import { CountriesDevices } from "./CountriesDevices";
 import { HourOfDay } from "./HourOfDay";
 import { PagesTable } from "./PagesTable";
 import { SetupPanel } from "./SetupPanel";
+import { SiteChart } from "./SiteChart";
 import { SiteHeader } from "./SiteHeader";
+import { SiteKpis } from "./SiteKpis";
 import { SourcesTable } from "./SourcesTable";
 import { StatusPanel } from "./StatusPanel";
-import { TrafficChart } from "./TrafficChart";
 
 import type { SiteScope } from "../interfaces/trafficViewTypes";
 
@@ -42,53 +41,50 @@ export const SiteTrafficView = ({ service, range }: SiteScope) => {
   if (data.totals.requests === 0) {
     return (
       <div
-        className="flex h-full flex-col gap-2.75 bg-work-ground px-3 py-2.75"
+        className="flex h-full flex-col gap-4 bg-ink-950 p-4"
         data-testid="traffic-site"
       >
         <SiteHeader
           scope={scope}
           traffic={data}
         />
-        <p className="text-row text-work-text-muted">{TRAFFIC_TEXT.noRequests}</p>
+        <p className="text-xs text-slate-500">{TRAFFIC_TEXT.noRequests}</p>
       </div>
     );
   }
 
   return (
     <div
-      className={cn("flex h-full flex-col gap-2.75 overflow-y-auto bg-work-ground px-3 py-2.75", SURFACE_SCROLL.work)}
+      className="ik-scroll flex h-full flex-col gap-4 overflow-y-auto bg-ink-950 p-4"
       data-testid="traffic-site"
     >
       <SiteHeader
         scope={scope}
         traffic={data}
       />
-      <HeadlineTiles
-        totals={data.totals}
-        range={range}
-      />
-      <TrafficChart
-        traffic={data}
-        range={range}
-      />
-      <div className="grid flex-none grid-cols-2 items-start gap-2.75 max-rail:grid-cols-1">
+      <SiteKpis traffic={data} />
+      <SiteChart traffic={data} />
+      {/* The drawn grid (`10-traffic-site.png`), then the panels the mock leaves out, same cards. */}
+      <div className="grid flex-none grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <PagesTable
           title={TRAFFIC_TEXT.topPages}
           scope={scope}
           rows={data.topPages}
           more={data.morePages}
         />
+        <SourcesTable
+          scope={scope}
+          rows={data.sources}
+        />
+        <CountriesDevices traffic={data} />
+      </div>
+      <div className="grid flex-none grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <PagesTable
           title={TRAFFIC_TEXT.entryPages}
           scope={scope}
           rows={data.entryPages}
           more={0}
         />
-        <SourcesTable
-          scope={scope}
-          rows={data.sources}
-        />
-        <SetupPanel traffic={data} />
         {data.campaigns.length > 0 && <CampaignsTable rows={data.campaigns} />}
         <HourOfDay hours={data.hourOfDay} />
         <AudiencePanel traffic={data} />
@@ -97,6 +93,7 @@ export const SiteTrafficView = ({ service, range }: SiteScope) => {
           scope={scope}
           rows={data.brokenLinks}
         />
+        <SetupPanel traffic={data} />
       </div>
     </div>
   );

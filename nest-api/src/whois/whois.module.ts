@@ -21,6 +21,7 @@ import type { WhoisCache } from "./interfaces/whois-types";
       inject: [RedisService],
     },
   ],
+  exports: [WhoisService],
 })
 export class WhoisModule {}
 

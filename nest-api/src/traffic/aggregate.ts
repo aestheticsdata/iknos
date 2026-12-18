@@ -1,4 +1,4 @@
-import { BUCKET, STATUS_CLASS } from "@contracts/traffic";
+import { BUCKET, STATUS_CLASS, UNKNOWN_COUNTRY } from "@contracts/traffic";
 import { bucketFor, bucketGrid, localHour, localKey } from "./buckets";
 import { AUDIENCE, botName, isProbePath, KIND, requestKind } from "./classify";
 import { campaignOf, DIRECT_SOURCE, refererHost, sourceName } from "./referrer";
@@ -9,6 +9,7 @@ import type {
   AccessRow,
   Audience,
   BotIdentity,
+  CountryOf,
   Kind,
   SiteTrafficBody,
   TrafficWindow,
@@ -45,14 +46,28 @@ type Request = {
   bot: BotIdentity | null;
 };
 
-/** What is remembered about a visitor-day, all of it decided by its first page view. */
-type Visit = { entry: string; source: string; host: string | null; campaign: string | null };
+/**
+ * What is remembered about a visitor-day: its entry, source and campaign are decided by its first
+ * page view; `views`, `first` and `last` grow with each one (bounce and visit length, IKN-130).
+ */
+type Visit = {
+  entry: string;
+  source: string;
+  host: string | null;
+  campaign: string | null;
+  views: number;
+  first: number;
+  last: number;
+};
 
 type Counter = Map<string, number>;
 
 /** Everything the pass accumulates. One object, so each step takes it and one request. */
 type Tally = {
   ownHost: string | null;
+  /** Address → country, from the whois cache; read here, never put in the output. */
+  geo: CountryOf;
+  countries: Counter;
   visits: Map<string, Visit>;
   pageViews: Counter;
   pageVisitors: Map<string, Set<string>>;
@@ -161,8 +176,10 @@ const inferOwnHost = (requests: Request[]): string | null => {
   return ranked(hosts)[0]?.[0] ?? null;
 };
 
-const newTally = (ownHost: string | null): Tally => ({
+const newTally = (ownHost: string | null, geo: CountryOf): Tally => ({
   ownHost,
+  geo,
+  countries: new Map(),
   visits: new Map(),
   pageViews: new Map(),
   pageVisitors: new Map(),
@@ -260,7 +277,10 @@ const openVisit = (tally: Tally, request: Request, key: string): Visit => {
     ? `${campaign.source}\u0000${campaign.medium ?? ""}\u0000${campaign.campaign ?? ""}`
     : null;
 
-  const visit: Visit = { entry: route, source, host, campaign: campaignKey };
+  const at = +request.row.ts;
+  const visit: Visit = { entry: route, source, host, campaign: campaignKey, views: 0, first: at, last: at };
+  const ip = request.row.clientIp;
+  bump(tally.countries, (ip !== null ? tally.geo.get(ip) : undefined) ?? UNKNOWN_COUNTRY);
   tally.visits.set(key, visit);
   tally.totals.visitorDays += 1;
   seriesAt(tally, request.bucketKey).visitorDays += 1;
@@ -289,6 +309,8 @@ const countPageView = (tally: Tally, request: Request, window: TrafficWindow) =>
   const key = `${request.day}\u0000${request.row.clientIp ?? ""}\u0000${request.ua}`;
   const visit = tally.visits.get(key) ?? openVisit(tally, request, key);
 
+  visit.views += 1;
+  visit.last = +request.row.ts;
   tally.totals.pageViews += 1;
   seriesAt(tally, request.bucketKey).pageViews += 1;
   tally.hourOfDay[localHour(request.row.ts, window.tz)] += 1;
@@ -315,6 +337,26 @@ const botRows = (tally: Tally): BotRow[] =>
     .sort((a, b) => Number(b.preview) - Number(a.preview) || b.requests - a.requests || a.name.localeCompare(b.name));
 
 const STATUS_ORDER: readonly StatusClass[] = Object.values(STATUS_CLASS);
+
+/** Bounce and visit length over the visitor-days (IKN-130). Every visit here is human. */
+const engagement = (visits: Iterable<Visit>) => {
+  let total = 0;
+  let bounced = 0;
+  let spans = 0;
+  let spanMs = 0;
+  for (const visit of visits) {
+    total += 1;
+    if (visit.views <= 1) bounced += 1;
+    else {
+      spans += 1;
+      spanMs += visit.last - visit.first;
+    }
+  }
+  return {
+    bounceRate: total > 0 ? bounced / total : null,
+    avgVisitMs: spans > 0 ? Math.round(spanMs / spans) : null,
+  };
+};
 
 const finish = (tally: Tally, window: TrafficWindow): SiteTrafficBody => {
   const bucket: TrafficBucket = bucketFor(window.from, window.to);
@@ -363,6 +405,8 @@ const finish = (tally: Tally, window: TrafficWindow): SiteTrafficBody => {
     systems: shares(tally.systems),
     devices: shares(tally.devices),
     hourOfDay: tally.hourOfDay,
+    countries: shares(tally.countries),
+    ...engagement(tally.visits.values()),
     bots: botRows(tally),
     scanners: { requests: tally.totals.scannerRequests, addresses: tally.scannerAddresses.size },
     status: STATUS_ORDER.map((cls) => ({ class: cls, ...(tally.status.get(cls) ?? { human: 0, automated: 0 }) })),
@@ -379,10 +423,13 @@ const finish = (tally: Tally, window: TrafficWindow): SiteTrafficBody => {
   };
 };
 
-/** Rows must arrive in `ts` order — the first page view of a visitor-day is the one that decides it. */
-export const aggregate = (rows: AccessRow[], window: TrafficWindow): SiteTrafficBody => {
+/**
+ * Rows must arrive in `ts` order — the first page view of a visitor-day is the one that decides it.
+ * `geo` places addresses for the countries table; an empty map counts every visit as unknown.
+ */
+export const aggregate = (rows: AccessRow[], window: TrafficWindow, geo: CountryOf = new Map()): SiteTrafficBody => {
   const requests = readRequests(rows, window);
-  const tally = newTally(inferOwnHost(requests));
+  const tally = newTally(inferOwnHost(requests), geo);
 
   for (const request of requests) {
     countRequest(tally, request);
@@ -394,7 +441,7 @@ export const aggregate = (rows: AccessRow[], window: TrafficWindow): SiteTraffic
 };
 
 /** One overview card out of a site's full payload (spec §6.1). */
-export const summarize = (traffic: SiteTrafficBody): Omit<SiteSummary, "service"> => {
+export const summarize = (traffic: SiteTrafficBody): Omit<SiteSummary, "service" | "previousVisitorDays"> => {
   const outside = traffic.sources.find((source) => source.name !== DIRECT_SOURCE);
   const { totals } = traffic;
 

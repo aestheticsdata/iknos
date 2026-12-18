@@ -1,93 +1,84 @@
 "use client";
 
-import { BucketBars } from "@components/charts/BucketBars";
-import { ShareMeter } from "@components/charts/ShareMeter";
-import { seriesSummary } from "@lib/charts/chartFormat";
-import { METRIC } from "@lib/charts/metricTokens";
+import { Sparkline } from "@components/charts/kit/Sparkline";
 import { useSelectedService } from "@lib/chassisState";
 import { formatCount } from "@lib/format";
+import { TREND } from "@lib/interfaces/variationTypes";
 import { formatShare } from "@lib/trafficFormat";
+import { cn } from "@lib/utils";
+import { formatVariation, variation } from "@lib/variation";
 import { TRAFFIC_TEXT } from "@text/traffic";
 
-import type { SiteSummary } from "@lib/interfaces/trafficTypes";
+import type { SiteCardProps } from "@components/traffic/interfaces/trafficViewTypes";
 
-/** One site at a glance: visitors, page views, the share that was people, and where they came from. */
+const TREND_TEXT = {
+  [TREND.up]: "text-emerald-400",
+  [TREND.down]: "text-red-400",
+  [TREND.flat]: "text-slate-500",
+};
+
+/**
+ * One site at a glance (IKN-130): visitors and their change, an area sparkline over the period,
+ * the humans / bots split as one bar, and the top source. The card selects its site.
+ */
 export const SiteCard = ({ site }: SiteCardProps) => {
   const [, select] = useSelectedService();
+  const change = variation(site.visitorDays, site.previousVisitorDays);
+  const changeText = formatVariation(change);
+  const humans = site.humanShare ?? 0;
 
   return (
     <button
       type="button"
       onClick={() => select(site.service)}
       aria-label={TRAFFIC_TEXT.openSite(site.service)}
-      className="flex w-full flex-col gap-2 rounded-card border border-work-border bg-work-surface px-3 py-2.25 text-left transition-[border-color] duration-150 ease-out hover:border-work-text-dim"
+      className="flex h-full w-full flex-col gap-3 rounded-xl border border-ink-800 bg-ink-900 p-4 text-left transition-colors duration-150 ease-out hover:border-slate-600"
       data-testid="traffic-site-card"
       data-site={site.service}
     >
-      <span className="font-sans text-ui font-medium text-work-text">{site.service}</span>
+      <span className="truncate font-mono text-xs text-slate-300">{site.service}</span>
       {site.requests === 0 ? (
-        <span className="text-row text-work-text-dim">{TRAFFIC_TEXT.noRequests}</span>
+        <span className="text-xs text-slate-500">{TRAFFIC_TEXT.noRequests}</span>
       ) : (
         <>
-          <div className="flex items-baseline gap-4">
-            <Figure
-              value={formatCount(site.visitorDays)}
-              label={TRAFFIC_TEXT.visitors}
-            />
-            <Figure
-              value={formatCount(site.pageViews)}
-              label={TRAFFIC_TEXT.pageViews}
-            />
-          </div>
-          {/* A count per bucket, so bars (IKN-86); the last bucket is the one in progress. */}
-          <BucketBars
-            series={{
-              values: site.series,
-              metric: METRIC.visitors,
-              partialIndex: site.series.length > 0 ? site.series.length - 1 : null,
-            }}
-            height={24}
-            label={seriesSummary({
-              series: TRAFFIC_TEXT.sparkLabel(site.service),
-              span: TRAFFIC_TEXT.visitors,
-              total: formatCount(site.visitorDays),
-              values: site.series,
-              bucketName: () => null,
-            })}
-          />
-          <div className="flex items-center gap-2 text-row text-work-text-muted">
-            <span className="w-12 flex-none">{TRAFFIC_TEXT.humanShare}</span>
-            <span className="flex flex-1 justify-end">
-              <ShareMeter
-                share={site.humanShare ?? 0}
-                metric={METRIC.visitors}
-              />
+          <div className="flex items-baseline gap-2">
+            <span className="font-display text-xl font-semibold text-slate-50 tabular-nums">
+              {formatCount(site.visitorDays)}
             </span>
-            <span className="w-8 flex-none text-right tabular-nums">{formatShare(site.humanShare)}</span>
+            <span className="text-xs text-slate-500">{TRAFFIC_TEXT.visitors}</span>
+            {changeText !== null ? (
+              <span
+                className={cn("ml-auto font-mono text-xs tabular-nums", TREND_TEXT[change.trend])}
+                title={TRAFFIC_TEXT.vsPrevious}
+              >
+                {changeText}
+              </span>
+            ) : null}
+          </div>
+          <Sparkline
+            values={site.series}
+            area
+            className="h-10"
+          />
+          <div className="flex flex-col gap-1">
+            <div
+              className="flex h-1.5 overflow-hidden rounded-full bg-amber-500/60"
+              aria-hidden="true"
+            >
+              <span
+                className="h-full bg-cyan-500 transition-[width] duration-300"
+                style={{ width: `${humans * 100}%` }}
+              />
+            </div>
+            <span className="text-xs text-slate-500">{TRAFFIC_TEXT.humansBar(formatShare(site.humanShare))}</span>
           </div>
           {site.topSource !== null && (
-            <span className="text-row text-work-text-muted">
-              {TRAFFIC_TEXT.topSource}: <span className="text-work-text">{site.topSource}</span>
+            <span className="truncate text-xs text-slate-500">
+              {TRAFFIC_TEXT.topSource} · <span className="text-slate-300">{site.topSource}</span>
             </span>
           )}
         </>
       )}
     </button>
   );
-};
-
-const Figure = ({ value, label }: FigureProps) => (
-  <span className="flex items-baseline gap-1.5">
-    <span className="text-signal font-medium text-work-text tabular-nums">{value}</span>
-    <span className="text-label text-work-text-muted">{label}</span>
-  </span>
-);
-
-type SiteCardProps = {
-  site: SiteSummary;
-};
-
-type FigureProps = {
-  value: string;
-  label: string;
 };
