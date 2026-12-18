@@ -1,6 +1,8 @@
 import { parseEnv } from "@config/env.validation";
 import { PrismaService } from "@db/prisma.service";
 import { Module } from "@nestjs/common";
+import { WhoisModule } from "@src/whois/whois.module";
+import { WhoisService } from "@src/whois/whois.service";
 import { TrafficController } from "./traffic.controller";
 import { TrafficService } from "./traffic.service";
 
@@ -12,12 +14,14 @@ import { TrafficService } from "./traffic.service";
  * carries it so the view can say why the oldest days of a long range are empty.
  */
 @Module({
+  imports: [WhoisModule],
   controllers: [TrafficController],
   providers: [
     {
       provide: TrafficService,
-      useFactory: (prisma: PrismaService) => new TrafficService(prisma, parseEnv({ ...process.env }).retentionDays),
-      inject: [PrismaService],
+      useFactory: (prisma: PrismaService, whois: WhoisService) =>
+        new TrafficService({ prisma, whois, retentionDays: parseEnv({ ...process.env }).retentionDays }),
+      inject: [PrismaService, WhoisService],
     },
   ],
 })

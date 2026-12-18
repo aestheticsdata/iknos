@@ -46,6 +46,16 @@ function rig({ answer, cache, timeoutMs }: RigOptions = {}): Rig {
 }
 
 describe("WhoisService", () => {
+  it("reads traffic countries from the cache alone, never from the provider", async () => {
+    const { service, calls } = rig();
+    await service.lookup("203.0.113.9");
+
+    const countries = await service.cachedCountries(["203.0.113.9", "203.0.113.9", "198.51.100.4", "10.0.0.1"]);
+
+    expect(countries).toEqual(new Map([["203.0.113.9", "Germany"]]));
+    expect(calls).toHaveLength(1);
+  });
+
   it("asks the provider once, then serves the same address from cache", async () => {
     const { service, calls, ttls } = rig();
 

@@ -75,3 +75,13 @@ export type SparklineProps = {
   area?: boolean;
   className?: string;
 };
+
+/** One choice of a chart card's series switch. */
+export type SeriesOption = { value: string; label: string };
+
+export type SeriesToggleProps = {
+  value: string;
+  options: SeriesOption[];
+  onChange: (value: string) => void;
+  label: string;
+};

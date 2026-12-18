@@ -1,4 +1,6 @@
-import type { SiteTraffic, TrafficBucket } from "@contracts/traffic";
+import type { PeriodTotals, SiteTraffic, TrafficBucket } from "@contracts/traffic";
+import type { PrismaService } from "@db/prisma.service";
+import type { WhoisService } from "@src/whois/whois.service";
 import type { AUDIENCE, KIND } from "../classify";
 import type { DEVICE } from "../ua";
 
@@ -32,6 +34,9 @@ export type TrafficWindow = {
 };
 
 /** The window minus what the service knows by itself — the retention comes from the environment. */
+/** Address → country name, as the whois cache placed it (IKN-130). */
+export type CountryOf = ReadonlyMap<string, string>;
+
 export type TrafficQuery = Omit<TrafficWindow, "retentionDays">;
 
 /** How a timestamp is turned into a bucket key. */
@@ -41,7 +46,10 @@ export type KeyCtx = { tz: string; bucket: TrafficBucket };
 export type Slot = { t: string; key: string; partial: boolean; available: boolean };
 
 /** What the pure pass produces; the service adds the rest. */
-export type SiteTrafficBody = Omit<SiteTraffic, "service" | "partial" | "retentionDays" | "meta">;
+export type SiteTrafficBody = Omit<SiteTraffic, "service" | "partial" | "retentionDays" | "previous" | "meta">;
+
+/** One site's pass and its previous period's counts, as the overview sums them (IKN-130). */
+export type SitePeriods = { traffic: SiteTrafficBody; previous: PeriodTotals };
 
 export type Audience = (typeof AUDIENCE)[keyof typeof AUDIENCE];
 export type Kind = (typeof KIND)[keyof typeof KIND];
@@ -58,3 +66,10 @@ export type UaFacts = { browser: string; os: string; device: Device };
 
 /** A landing page's `utm_` tags, or `ref=` standing in for the source. */
 export type Campaign = { source: string; medium: string | null; campaign: string | null };
+
+/** What `TrafficService` is built from: its two services and the log retention, in days. */
+export type TrafficDeps = {
+  prisma: PrismaService;
+  whois: WhoisService;
+  retentionDays: number;
+};

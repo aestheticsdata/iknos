@@ -1,4 +1,4 @@
-import { BUCKET, STATUS_CLASS } from "@contracts/traffic";
+import { BUCKET, STATUS_CLASS, UNKNOWN_COUNTRY } from "@contracts/traffic";
 import { describe, expect, it } from "vitest";
 import { aggregate, summarize } from "./aggregate";
 import { DIRECT_SOURCE } from "./referrer";
@@ -170,6 +170,35 @@ describe("aggregate", () => {
     const probe = (day: string) => row({ clientIp: "45.0.0.9", route: "/.env", statusCode: 404, ts: new Date(day) });
     const twice = aggregate([probe("2026-10-28T10:00:00Z"), probe("2026-10-29T10:00:00Z")], WINDOW);
     expect(twice.scanners).toEqual({ requests: 2, addresses: 1 });
+  });
+
+  it("times the visit from its first to its last page view, and counts no bounce", () => {
+    // "/" then "/about" three requests later, a second apart.
+    expect(result.avgVisitMs).toBe(3000);
+    expect(result.bounceRate).toBe(0);
+  });
+
+  it("counts a single-view visitor-day as a bounce and leaves it out of the visit length", () => {
+    const once = aggregate([row({ clientIp: "192.0.2.21" }), row({ clientIp: "192.0.2.22" })], WINDOW);
+    expect(once.bounceRate).toBe(1);
+    expect(once.avgVisitMs).toBeNull();
+    expect(aggregate([], WINDOW).bounceRate).toBeNull();
+  });
+
+  it("places visitor-days by the whois cache's country, the rest as unknown", () => {
+    const placed = aggregate(
+      [row({ clientIp: "192.0.2.31" }), row({ clientIp: "192.0.2.32" }), row({ clientIp: "192.0.2.33" })],
+      WINDOW,
+      new Map([
+        ["192.0.2.31", "France"],
+        ["192.0.2.32", "France"],
+      ]),
+    );
+    expect(placed.countries).toEqual([
+      { name: "France", visitorDays: 2 },
+      { name: UNKNOWN_COUNTRY, visitorDays: 1 },
+    ]);
+    expect(JSON.stringify(placed)).not.toContain("192.0.2.31");
   });
 
   it("survives attrs that are not strings", () => {
