@@ -10,6 +10,7 @@ import { TraceTimeline } from "@components/logs/TraceTimeline";
 import { LoadingNote } from "@components/states/LoadingNote";
 import { useCommand } from "@lib/commandState";
 import { isFilterActive, LOG_FILTER, useLogQueryState } from "@lib/logQuery";
+import { rowOf } from "@lib/logTypes";
 import { showToast } from "@lib/toast";
 import { TONE } from "@lib/toneInk";
 import { useTraceParam } from "@lib/traceState";
@@ -23,7 +24,7 @@ import { useTrace } from "@lib/useTrace";
 import { cn } from "@lib/utils";
 import { usePublishViewStatus } from "@lib/viewStatus";
 import { LOGS_TEXT } from "@text/logs";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { LogFeedItem, LogRow } from "@lib/logTypes";
 import type { Service } from "@lib/services";
@@ -187,25 +188,22 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
    * reader up through the page that just landed, and the next fetch waits until they reach the
    * top again.
    */
-  const loadNewer = useCallback(() => {
+  const loadNewer = () => {
     if (!state.anchor || live || !newer.hasMore || newer.loadingMore) return;
 
     const element = listRef.current;
     if (element) pendingScrollFix.current = element.scrollHeight;
     newer.loadMore();
-  }, [state.anchor, live, newer.hasMore, newer.loadingMore, newer.loadMore]);
+  };
 
-  const onWheel = useCallback(
-    (event: React.WheelEvent<HTMLDivElement>) => {
-      if (event.deltaY >= 0) return;
-      const element = listRef.current;
-      // `<=` rather than `=== 0`: a trackpad's rubber-band overscroll can report a small negative
-      // value at the boundary, and demanding the exact pixel would miss the strongest possible
-      // version of the gesture.
-      if (element && element.scrollTop <= 0) loadNewer();
-    },
-    [loadNewer],
-  );
+  const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    if (event.deltaY >= 0) return;
+    const element = listRef.current;
+    // `<=` rather than `=== 0`: a trackpad's rubber-band overscroll can report a small negative
+    // value at the boundary, and demanding the exact pixel would miss the strongest possible
+    // version of the gesture.
+    if (element && element.scrollTop <= 0) loadNewer();
+  };
 
   useLayoutEffect(() => {
     const element = listRef.current;
@@ -216,7 +214,7 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
     element.scrollTop += element.scrollHeight - before;
   }, [newer.rows]);
 
-  const onScroll = useCallback(() => {
+  const onScroll = () => {
     const element = listRef.current;
     if (!element) return;
 
@@ -239,12 +237,12 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
     ) {
       older.loadMore();
     }
-  }, [older.hasMore, older.loadingMore, older.loading, older.loadMore]);
+  };
 
-  const backToTop = useCallback(() => {
+  const backToTop = () => {
     listRef.current?.scrollTo({ top: 0 });
     setAtTop(true);
-  }, []);
+  };
 
   /*
    * The word on the append overlay, held in state rather than derived, for the fade-out's sake:
@@ -280,15 +278,13 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
    * could exist, the newer-chain is the second-most, and the older-chain — always present — is the
    * rest of the list under both.
    */
-  const items = useMemo<LogFeedItem[]>(() => {
-    const liveItems = live ? shown : [];
-    const newerItems = state.anchor ? newer.rows.map((row) => ({ kind: "row" as const, key: row.id, row })) : [];
-    const olderItems = older.rows.map((row) => ({ kind: "row" as const, key: row.id, row }));
-    return [...liveItems, ...newerItems, ...olderItems];
-  }, [live, shown, state.anchor, newer.rows, older.rows]);
+  const liveItems = live ? shown : [];
+  const newerItems = state.anchor ? newer.rows.map((row) => ({ kind: "row" as const, key: row.id, row })) : [];
+  const olderItems = older.rows.map((row) => ({ kind: "row" as const, key: row.id, row }));
+  const items: LogFeedItem[] = [...liveItems, ...newerItems, ...olderItems];
 
   /** Gaps are not selectable — a dropped-lines marker is a fact about the list, not a row in it. */
-  const selectableKeys = useMemo(() => items.filter((item) => item.kind === "row").map((item) => item.key), [items]);
+  const selectableKeys = items.filter((item) => item.kind === "row").map((item) => item.key);
 
   /**
    * Where the cursor was, so it can be put back somewhere sensible when its row disappears.
@@ -331,23 +327,20 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
     setSelectedKey(selectableKeys[Math.min(lastIndex.current, selectableKeys.length - 1)] ?? null);
   }, [selectableKeys, selectedKey]);
 
-  const move = useCallback(
-    (delta: number) => {
-      setSelectedKey((current) => {
-        if (selectableKeys.length === 0) return null;
+  const move = (delta: number) => {
+    setSelectedKey((current) => {
+      if (selectableKeys.length === 0) return null;
 
-        const index = current === null ? -1 : selectableKeys.indexOf(current);
-        // From no selection, `j` takes the first row and `k` the last — the two ends somebody
-        // reaching for a keyboard is actually reaching for.
-        if (index < 0) return selectableKeys[delta > 0 ? 0 : selectableKeys.length - 1] ?? null;
+      const index = current === null ? -1 : selectableKeys.indexOf(current);
+      // From no selection, `j` takes the first row and `k` the last — the two ends somebody
+      // reaching for a keyboard is actually reaching for.
+      if (index < 0) return selectableKeys[delta > 0 ? 0 : selectableKeys.length - 1] ?? null;
 
-        // Clamped rather than wrapped: a list that jumps from the last line to the first while you
-        // are holding `j` loses your place completely, and there is no undo for that.
-        return selectableKeys[Math.min(Math.max(index + delta, 0), selectableKeys.length - 1)] ?? null;
-      });
-    },
-    [selectableKeys],
-  );
+      // Clamped rather than wrapped: a list that jumps from the last line to the first while you
+      // are holding `j` loses your place completely, and there is no undo for that.
+      return selectableKeys[Math.min(Math.max(index + delta, 0), selectableKeys.length - 1)] ?? null;
+    });
+  };
 
   /*
    * Follow the cursor with the scrollport.
@@ -361,10 +354,7 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
     listRef.current?.querySelector(`[data-row-key="${CSS.escape(selectedKey)}"]`)?.scrollIntoView({ block: "nearest" });
   }, [selectedKey]);
 
-  const selectedRow = useMemo<LogRow | null>(() => {
-    const item = items.find((candidate) => candidate.kind === "row" && candidate.key === selectedKey);
-    return item?.kind === "row" ? item.row : null;
-  }, [items, selectedKey]);
+  const selectedRow = rowOf(items, selectedKey);
 
   /*
    * The expanded row's own fetch — IKN-58.
@@ -374,13 +364,10 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
    * the pane be rendered in a test, or against a trace, without a server behind it.
    *
    * `useLogDetail` keys on the row's id and timestamp rather than on this object, which matters
-   * precisely here: `items` is rebuilt on every tailed line, so the memo below yields a new object
+   * precisely here: `items` is rebuilt on every tailed line, so this lookup yields a new object
    * several times a second while a live tail runs.
    */
-  const expandedRow = useMemo<LogRow | null>(() => {
-    const item = items.find((candidate) => candidate.kind === "row" && candidate.key === expandedKey);
-    return item?.kind === "row" ? item.row : null;
-  }, [items, expandedKey]);
+  const expandedRow = rowOf(items, expandedKey);
 
   const detail = useLogDetail(expandedRow);
 
@@ -389,23 +376,20 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
      by construction. */
   const openIssueForLog = useOpenIssueForLog();
 
-  const copyRow = useCallback((row: LogRow) => {
+  const copyRow = (row: LogRow) => {
     // NDJSON, not pretty JSON: the point of copying a line is to paste it into something that
     // reads a stream of them — jq, another Iknos, a scratch file.
     void navigator.clipboard.writeText(`${JSON.stringify(row)}\n`);
     showToast(LOGS_TEXT.copied, TONE.ok);
-  }, []);
+  };
 
-  const openInLogs = useCallback(
-    (traceId: string) => {
-      setValue(LOG_FILTER.traceId, traceId);
-      // Re-take `now` with it: a trace opened from the live tail is newer than the snapshot window,
-      // and the list would otherwise search a range that ends before the trace began.
-      refresh();
-      setOpenTraceId(null);
-    },
-    [setValue, refresh],
-  );
+  const openInLogs = (traceId: string) => {
+    setValue(LOG_FILTER.traceId, traceId);
+    // Re-take `now` with it: a trace opened from the live tail is newer than the snapshot window,
+    // and the list would otherwise search a range that ends before the trace began.
+    refresh();
+    setOpenTraceId(null);
+  };
 
   /*
    * One value to the clipboard, with the same confirmation `copyRow` gives.
@@ -416,10 +400,10 @@ export const LogPanel = ({ services }: { services: Service[] }) => {
    * already documents: a component that writes to the clipboard cannot be rendered in a test
    * without a permission prompt, and neither of those two has a toast provider of its own.
    */
-  const copyText = useCallback((text: string) => {
+  const copyText = (text: string) => {
     void navigator.clipboard.writeText(text);
     showToast(LOGS_TEXT.copied, TONE.ok);
-  }, []);
+  };
 
   /*
    * The keyboard table of §6, bound to the state that answers it (IKN-22).

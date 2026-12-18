@@ -3,7 +3,6 @@
 import { ALERT_VIEWS, SEVERITIES } from "@lib/alertTypes";
 import { ALERT_TAB } from "@lib/interfaces/alertScreenTypes";
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
-import { useCallback } from "react";
 
 import type { AlertView, Severity } from "@lib/alertTypes";
 
@@ -22,7 +21,7 @@ const tabParser = parseAsStringLiteral(Object.values(ALERT_TAB)).withDefault(ALE
 
 export const useAlertView = (): [AlertView, (next: AlertView) => void] => {
   const [view, setView] = useQueryState("state", viewParser);
-  return [view, useCallback((next: AlertView) => void setView(next), [setView])];
+  return [view, (next: AlertView) => void setView(next)];
 };
 
 /** Alerts or Rules (IKN-134); the alerts tab is the default and leaves the URL clean. */
@@ -30,7 +29,7 @@ export const useAlertTab = () => useQueryState("tab", tabParser);
 
 export const useAlertSeverity = (): [Severity | null, (next: Severity | null) => void] => {
   const [severity, setSeverity] = useQueryState("sev", severityParser);
-  return [severity, useCallback((next: Severity | null) => void setSeverity(next), [setSeverity])];
+  return [severity, (next: Severity | null) => void setSeverity(next)];
 };
 
 /**
@@ -45,5 +44,5 @@ export const useOpenAlert = (): [number | null, (id: number | null) => void] => 
 
   const id = alert !== null && /^\d+$/.test(alert) ? Number(alert) : null;
 
-  return [id, useCallback((next: number | null) => void setAlert(next === null ? null : String(next)), [setAlert])];
+  return [id, (next: number | null) => void setAlert(next === null ? null : String(next))];
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { DEFAULT_ZONE, resolveZone, ZONE_KEYS, zoneAbbrev } from "./zone";
 
 import type { Zone } from "./zone";
@@ -22,6 +22,9 @@ import type { Zone } from "./zone";
 
 /** Namespaced like the session cookie (`iknos.sid`), so one glance at storage says whose it is. */
 const STORAGE_KEY = "iknos.tz";
+
+/** The provider's state once the reader's zone is known: which one, the instant it was read at, and a counter. */
+type ZoneState = { zone: Zone; at: Date; pulse: number };
 
 type ZoneContextValue = {
   /**
@@ -105,11 +108,11 @@ export const ZoneProvider = ({ children }: { children: React.ReactNode }) => {
    * the first client paint disagree with the HTML — the same disagreement `TopBar`'s clock has
    * always deferred an effect to avoid.
    */
-  const [state, setState] = useState<{ zone: Zone; at: Date; pulse: number } | null>(null);
+  const [state, setState] = useState<ZoneState | null>(null);
 
   useEffect(() => setState({ zone: readStored(), at: new Date(), pulse: 0 }), []);
 
-  const setZone = useCallback((next: Zone) => {
+  const setZone = (next: Zone) => {
     setState((current) => {
       /*
        * The identity return is the mechanism and not a tidy guard: React bails out of the
@@ -125,29 +128,32 @@ export const ZoneProvider = ({ children }: { children: React.ReactNode }) => {
       }
       return { ...current, zone: next, pulse: current.pulse + 1 };
     });
-  }, []);
+  };
 
-  const value = useMemo<ZoneContextValue>(() => {
-    if (state === null) return { tz: "UTC", zone: null, abbrev: null, abbrevs: null, pulse: 0, setZone };
-
-    /* Both names are taken in the same pass and off the same instant, so the two halves of the
-       toggle can never disagree about which side of a DST boundary they are on. */
-    const abbrevs: Record<Zone, string> = {
-      utc: zoneAbbrev(resolveZone("utc"), state.at),
-      local: zoneAbbrev(resolveZone("local"), state.at),
-    };
-
-    return {
-      tz: resolveZone(state.zone),
-      zone: state.zone,
-      abbrev: abbrevs[state.zone],
-      abbrevs,
-      pulse: state.pulse,
-      setZone,
-    };
-  }, [state, setZone]);
+  const value = zoneValueOf(state, setZone);
 
   return <ZoneContext.Provider value={value}>{children}</ZoneContext.Provider>;
+};
+
+/** What the provider hands down, built from its state; the compiler caches it on `state`. */
+const zoneValueOf = (state: ZoneState | null, setZone: (next: Zone) => void): ZoneContextValue => {
+  if (state === null) return { tz: "UTC", zone: null, abbrev: null, abbrevs: null, pulse: 0, setZone };
+
+  /* Both names are taken in the same pass and off the same instant, so the two halves of the
+       toggle can never disagree about which side of a DST boundary they are on. */
+  const abbrevs: Record<Zone, string> = {
+    utc: zoneAbbrev(resolveZone("utc"), state.at),
+    local: zoneAbbrev(resolveZone("local"), state.at),
+  };
+
+  return {
+    tz: resolveZone(state.zone),
+    zone: state.zone,
+    abbrev: abbrevs[state.zone],
+    abbrevs,
+    pulse: state.pulse,
+    setZone,
+  };
 };
 
 /** Throws rather than defaulting: a panel silently stuck in UTC is the exact bug this ticket is. */

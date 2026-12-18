@@ -4,7 +4,6 @@ import { parseHosts, serializeHosts } from "@lib/hostScope";
 import { useFilterOff } from "@lib/logQuery";
 import { DEFAULT_RANGE, RANGE_KEYS } from "@lib/timeRange";
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
-import { useCallback } from "react";
 
 /**
  * The two things the rail scopes everything by, both in the URL — §4.
@@ -35,15 +34,12 @@ export const useSelectedService = (): [string | null, (next: string | null) => v
   const [service, setService] = useQueryState("service", parseAsString);
   const [, setOff] = useFilterOff();
 
-  const select = useCallback(
-    (next: string | null) => {
-      // Two setters, one URL update: nuqs batches the writes queued in a single event, so this is
-      // one history entry and not a selection the back button has to be pressed twice to undo.
-      void setService(next);
-      void setOff((current) => current.filter((key) => key !== "service"));
-    },
-    [setService, setOff],
-  );
+  const select = (next: string | null) => {
+    // Two setters, one URL update: nuqs batches the writes queued in a single event, so this is
+    // one history entry and not a selection the back button has to be pressed twice to undo.
+    void setService(next);
+    void setOff((current) => current.filter((key) => key !== "service"));
+  };
 
   return [service, select];
 };
@@ -67,9 +63,9 @@ const SIGNALS_STATES = ["on", "off"] as const;
 export const useSignalsOpen = (): [boolean, () => void] => {
   const [state, setState] = useQueryState("signals", parseAsStringLiteral(SIGNALS_STATES).withDefault("on"));
 
-  const toggle = useCallback(() => {
+  const toggle = () => {
     void setState((current) => (current === "off" ? "on" : "off"));
-  }, [setState]);
+  };
 
   return [state !== "off", toggle];
 };

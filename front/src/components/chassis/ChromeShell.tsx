@@ -6,7 +6,6 @@ import { LOG_QUERY_VIEWS, ROUTES } from "@lib/routes";
 import { useLogout } from "@lib/useLogout";
 import { ViewStatusProvider } from "@lib/viewStatus";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback } from "react";
 import { CommandPalette } from "./CommandPalette";
 import { TourCard } from "./tour/TourCard";
 
@@ -27,34 +26,31 @@ export const ChromeShell = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const { toggleSidebar } = useSidebar();
 
-  const onChromeAction = useCallback(
-    (action: ChromeAction) => {
-      switch (action) {
-        /*
-         * `⌘L` means what it has always been called: give the log list the whole height.
-         *
-         * What changed is how. While there were two routes it navigated to the one without the
-         * tiles on it; now there is one work area and the tiles collapse in place. From anywhere
-         * else — the design gallery — it still has to arrive at the work area first, and with no
-         * service selected there is nothing above the panel to collapse, so it does nothing rather
-         * than writing a state the reader would only discover later.
-         */
-        case "fullscreenLogs":
-          if (!LOG_QUERY_VIEWS.includes(pathname.replace(/\/+$/, ""))) router.push(ROUTES.logs);
-          break;
-        case "logout":
-          void logout();
-          break;
-        case "sidebar":
-          toggleSidebar();
-          break;
-        default:
-          // `palette` and `close` are answered inside `CommandProvider`, which owns that flag.
-          break;
-      }
-    },
-    [router, logout, pathname, toggleSidebar],
-  );
+  const onChromeAction = (action: ChromeAction) => {
+    switch (action) {
+      /*
+       * `⌘L` means what it has always been called: give the log list the whole height.
+       *
+       * What changed is how. While there were two routes it navigated to the one without the
+       * tiles on it; now there is one work area and the tiles collapse in place. From anywhere
+       * else — the design gallery — it still has to arrive at the work area first, and with no
+       * service selected there is nothing above the panel to collapse, so it does nothing rather
+       * than writing a state the reader would only discover later.
+       */
+      case "fullscreenLogs":
+        if (!LOG_QUERY_VIEWS.includes(pathname.replace(/\/+$/, ""))) router.push(ROUTES.logs);
+        break;
+      case "logout":
+        void logout();
+        break;
+      case "sidebar":
+        toggleSidebar();
+        break;
+      default:
+        // `palette` and `close` are answered inside `CommandProvider`, which owns that flag.
+        break;
+    }
+  };
 
   return (
     <CommandProvider onChromeAction={onChromeAction}>

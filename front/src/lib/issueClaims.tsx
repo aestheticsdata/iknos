@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useState } from "react";
 
 import type { IssueRow, IssueStatus } from "@lib/issueTypes";
 
@@ -34,27 +34,32 @@ type Claims = {
 
 const ClaimsContext = createContext<Claims | null>(null);
 
+/**
+ * The claims minus one. Outside the provider because the React Compiler cannot lower a computed key
+ * in a destructuring pattern, and one such line would leave the whole provider uncompiled.
+ */
+const withoutKey = (claims: Record<string, IssueStatus>, key: string): Record<string, IssueStatus> => {
+  const { [key]: _gone, ...rest } = claims;
+  return rest;
+};
+
 export const IssueClaimsProvider = ({ children }: { children: React.ReactNode }) => {
   const [claims, setClaims] = useState<Record<string, IssueStatus>>({});
 
-  const claim = useCallback((fingerprint: string, status: IssueStatus) => {
+  const claim = (fingerprint: string, status: IssueStatus) => {
     setClaims((current) => ({ ...current, [fingerprint]: status }));
-  }, []);
+  };
 
-  const drop = useCallback((fingerprint: string) => {
+  const drop = (fingerprint: string) => {
     setClaims((current) => {
       if (!(fingerprint in current)) return current;
-      const { [fingerprint]: _gone, ...rest } = current;
-      return rest;
+      return withoutKey(current, fingerprint);
     });
-  }, []);
+  };
 
-  const statusOf = useCallback(
-    (row: Pick<IssueRow, "fingerprint" | "status">) => claims[row.fingerprint] ?? row.status,
-    [claims],
-  );
+  const statusOf = (row: Pick<IssueRow, "fingerprint" | "status">) => claims[row.fingerprint] ?? row.status;
 
-  const reconcile = useCallback((rows: Pick<IssueRow, "fingerprint" | "status">[], segment: IssueStatus | null) => {
+  const reconcile = (rows: Pick<IssueRow, "fingerprint" | "status">[], segment: IssueStatus | null) => {
     setClaims((current) => {
       const keys = Object.keys(current);
       if (keys.length === 0) return current;
@@ -84,9 +89,9 @@ export const IssueClaimsProvider = ({ children }: { children: React.ReactNode })
 
       return Object.keys(next).length === keys.length ? current : next;
     });
-  }, []);
+  };
 
-  const value = useMemo(() => ({ statusOf, claim, drop, reconcile }), [statusOf, claim, drop, reconcile]);
+  const value = { statusOf, claim, drop, reconcile };
 
   return <ClaimsContext.Provider value={value}>{children}</ClaimsContext.Provider>;
 };

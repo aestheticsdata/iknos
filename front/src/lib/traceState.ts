@@ -1,7 +1,6 @@
 "use client";
 
 import { parseAsString, useQueryState } from "nuqs";
-import { useCallback } from "react";
 
 /**
  * Which trace is open, in the URL (IKN-22).
@@ -21,12 +20,9 @@ import { useCallback } from "react";
 export const useTraceParam = (): [string | null, (traceId: string | null) => void] => {
   const [traceId, setTraceId] = useQueryState("trace", parseAsString.withOptions({ history: "replace" }));
 
-  const set = useCallback(
-    (next: string | null) => {
-      void setTraceId(next);
-    },
-    [setTraceId],
-  );
+  const set = (next: string | null) => {
+    void setTraceId(next);
+  };
 
   return [traceId, set];
 };

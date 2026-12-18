@@ -3,7 +3,7 @@
 import { api, readApiError } from "@lib/api";
 import { logTraceUrl } from "@lib/logQuery";
 import { LOGS_TEXT } from "@text/logs";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { LogQueryState } from "@lib/logQuery";
 import type { Trace } from "@lib/logTypes";
@@ -28,24 +28,22 @@ export const useTrace = (
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(
-    async (id: string, signal: AbortSignal) => {
-      setLoading(true);
-      setError(null);
-      try {
-        const response = await api(logTraceUrl(id, state), { signal });
-        setTrace(response.data as Trace);
-      } catch (failure) {
-        // An aborted request is this effect being torn down, not a failure to report: showing
-        // "could not load" because the user closed the modal would be a lie on the way out.
-        if (signal.aborted) return;
-        setError(readApiError(failure, LOGS_TEXT.traceFailed));
-      } finally {
-        if (!signal.aborted) setLoading(false);
-      }
-    },
-    [state],
-  );
+  const load = async (id: string, signal: AbortSignal) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await api(logTraceUrl(id, state), { signal });
+      setTrace(response.data as Trace);
+    } catch (failure) {
+      // An aborted request is this effect being torn down, not a failure to report: showing
+      // "could not load" because the user closed the modal would be a lie on the way out.
+      if (signal.aborted) return;
+      setError(readApiError(failure, LOGS_TEXT.traceFailed));
+    }
+    // Not a `finally`, which the React Compiler cannot lower: the one early exit is an abort,
+    // which leaves `loading` alone either way.
+    if (!signal.aborted) setLoading(false);
+  };
 
   useEffect(() => {
     if (!traceId) {

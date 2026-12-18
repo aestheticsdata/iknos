@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useState } from "react";
 
 import type { AlertRow } from "@lib/alertTypes";
 
@@ -36,22 +36,22 @@ const ClaimsContext = createContext<Claims | null>(null);
 export const AlertClaimsProvider = ({ children }: { children: React.ReactNode }) => {
   const [claims, setClaims] = useState<ReadonlySet<number>>(() => new Set());
 
-  const claim = useCallback((id: number) => {
+  const claim = (id: number) => {
     setClaims((current) => (current.has(id) ? current : new Set(current).add(id)));
-  }, []);
+  };
 
-  const drop = useCallback((id: number) => {
+  const drop = (id: number) => {
     setClaims((current) => {
       if (!current.has(id)) return current;
       const next = new Set(current);
       next.delete(id);
       return next;
     });
-  }, []);
+  };
 
-  const claimed = useCallback((id: number) => claims.has(id), [claims]);
+  const claimed = (id: number) => claims.has(id);
 
-  const reconcile = useCallback((rows: AlertRow[], attentionOnly: boolean) => {
+  const reconcile = (rows: AlertRow[], attentionOnly: boolean) => {
     setClaims((current) => {
       if (current.size === 0) return current;
 
@@ -73,9 +73,9 @@ export const AlertClaimsProvider = ({ children }: { children: React.ReactNode })
 
       return next.size === current.size ? current : next;
     });
-  }, []);
+  };
 
-  const value = useMemo(() => ({ claimed, claim, drop, reconcile }), [claimed, claim, drop, reconcile]);
+  const value = { claimed, claim, drop, reconcile };
 
   return <ClaimsContext.Provider value={value}>{children}</ClaimsContext.Provider>;
 };

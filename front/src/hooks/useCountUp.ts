@@ -21,14 +21,18 @@ export function useCountUp(target: number) {
       return;
     }
     const from = current.current;
+    // Declared before the step that reassigns them, and no `??=`: the React Compiler can lower
+    // neither a frame id read inside its own initialiser nor a logical assignment.
     let start: number | null = null;
-    let frame = requestAnimationFrame(function step(now) {
-      start ??= now;
+    let frame = 0;
+    const step = (now: number) => {
+      if (start === null) start = now;
       const t = Math.min(1, (now - start) / COUNT_MS);
       current.current = from + (target - from) * easeOutCubic(t);
       setShown(current.current);
       if (t < 1) frame = requestAnimationFrame(step);
-    });
+    };
+    frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [target]);
 

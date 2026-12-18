@@ -2,7 +2,7 @@
 
 import { boundsFor, DEFAULT_RANGE, isRangeKey } from "@lib/timeRange";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
-import { useCallback, useMemo, useState } from "react";
+import { useState } from "react";
 
 import type { Bounds, RangeKey } from "@lib/timeRange";
 
@@ -254,49 +254,27 @@ export const useLogQueryState = (): {
   const pinned = Boolean(window.from && window.to);
   const anchor = window.at ?? null;
 
-  const bounds = useMemo<Bounds>(
-    () => (window.from && window.to ? { from: window.from, to: window.to } : boundsFor(rangeKey, now)),
-    [window.from, window.to, rangeKey, now],
-  );
+  const bounds: Bounds = window.from && window.to ? { from: window.from, to: window.to } : boundsFor(rangeKey, now);
 
-  const state = useMemo<LogQueryState>(
-    () => ({ values, off, bounds, pinned, anchor }),
-    [values, off, bounds, pinned, anchor],
-  );
+  const state: LogQueryState = { values, off, bounds, pinned, anchor };
 
-  const setValue = useCallback(
-    (key: LogFilterKey, value: string | null) => {
-      void setValues({ [key]: value || null });
-      // Setting a value switches its chip back on. Typing into a filter you had just turned off and
-      // seeing nothing happen is the one interaction this design could plausibly get wrong.
-      if (value) void setOff((current) => current.filter((k) => k !== key));
-    },
-    [setValues, setOff],
-  );
+  const setValue = (key: LogFilterKey, value: string | null) => {
+    void setValues({ [key]: value || null });
+    // Setting a value switches its chip back on. Typing into a filter you had just turned off and
+    // seeing nothing happen is the one interaction this design could plausibly get wrong.
+    if (value) void setOff((current) => current.filter((k) => k !== key));
+  };
 
-  const toggle = useCallback(
-    (key: LogFilterKey) => {
-      void setOff((current) => (current.includes(key) ? current.filter((k) => k !== key) : [...current, key]));
-    },
-    [setOff],
-  );
+  const toggle = (key: LogFilterKey) => {
+    void setOff((current) => (current.includes(key) ? current.filter((k) => k !== key) : [...current, key]));
+  };
 
-  const clear = useCallback(
-    (key: LogFilterKey) => {
-      void setValues({ [key]: null });
-      void setOff((current) => current.filter((k) => k !== key));
-    },
-    [setValues, setOff],
-  );
+  const clear = (key: LogFilterKey) => {
+    void setValues({ [key]: null });
+    void setOff((current) => current.filter((k) => k !== key));
+  };
 
-  const setWindow = useCallback(
-    // `at: null` even from the bucket path: a bucket click reuses the same URL slot a stale jump
-    // may have left behind, and a bucket window carrying someone else's anchor would seed the
-    // search endpoint's first page at a point outside — sometimes well outside — the interval
-    // just clicked.
-    (next: Bounds) => void setWindowParams({ from: next.from, to: next.to, at: null }),
-    [setWindowParams],
-  );
+  const setWindow = (next: Bounds) => void setWindowParams({ from: next.from, to: next.to, at: null });
 
   /**
    * `to` is real "now", not `at` plus a margin. An earlier version of this capped `to` at the
@@ -308,20 +286,17 @@ export const useLogQueryState = (): {
    * free to be the real ceiling, and the newer-chain in `useLogSearch` free to page all the way up
    * to it.
    */
-  const jumpTo = useCallback(
-    (at: Date) => {
-      // Read fresh here rather than from `now` above: that state is a deliberately *stale*
-      // snapshot the relative range holds until `refresh` re-takes it, and a jump an hour into
-      // that staleness must not hand the newer-chain a ceiling an hour behind the real one.
-      const ceiling = new Date();
-      void setWindowParams({ from: boundsFor(rangeKey, at).from, to: ceiling.toISOString(), at: at.toISOString() });
-    },
-    [setWindowParams, rangeKey],
-  );
+  const jumpTo = (at: Date) => {
+    // Read fresh here rather than from `now` above: that state is a deliberately *stale*
+    // snapshot the relative range holds until `refresh` re-takes it, and a jump an hour into
+    // that staleness must not hand the newer-chain a ceiling an hour behind the real one.
+    const ceiling = new Date();
+    void setWindowParams({ from: boundsFor(rangeKey, at).from, to: ceiling.toISOString(), at: at.toISOString() });
+  };
 
-  const unpinWindow = useCallback(() => void setWindowParams({ from: null, to: null, at: null }), [setWindowParams]);
+  const unpinWindow = () => void setWindowParams({ from: null, to: null, at: null });
 
-  const refresh = useCallback(() => setNow(new Date()), []);
+  const refresh = () => setNow(new Date());
 
   return { state, range: rangeKey, setValue, toggle, clear, setWindow, jumpTo, unpinWindow, refresh };
 };

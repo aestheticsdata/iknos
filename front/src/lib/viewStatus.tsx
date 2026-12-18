@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 /**
  * What the view tells the status bar (IKN-22 §3).
@@ -31,14 +31,14 @@ const PublishContext = createContext<((status: ViewStatus) => void) | null>(null
 export const ViewStatusProvider = ({ children }: { children: React.ReactNode }) => {
   const [status, setStatus] = useState<ViewStatus>(EMPTY);
 
-  const publish = useCallback((next: ViewStatus) => {
+  const publish = (next: ViewStatus) => {
     // Compared field by field before storing. The publisher hands over a fresh object on every
     // render of the view, and storing it unconditionally would re-render the whole chassis on
     // every keystroke in the query bar — for three numbers that had not changed.
     setStatus((current) =>
       current.live === next.live && current.count === next.count && current.tookMs === next.tookMs ? current : next,
     );
-  }, []);
+  };
 
   return (
     <PublishContext.Provider value={publish}>
@@ -66,5 +66,5 @@ export const usePublishViewStatus = (status: ViewStatus): void => {
 
 export const useViewStatus = (): ViewStatus => useContext(StatusContext);
 
-/** Stable identity, so a caller may pass it straight through without a `useMemo`. */
-export const useNoViewStatus = (): ViewStatus => useMemo(() => EMPTY, []);
+/** Stable identity: the same module-level object every render, so a caller may pass it straight through. */
+export const useNoViewStatus = (): ViewStatus => EMPTY;

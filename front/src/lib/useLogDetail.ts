@@ -3,14 +3,14 @@
 import { api, readApiError } from "@lib/api";
 import { logDetailUrl } from "@lib/logQuery";
 import { LOGS_TEXT } from "@text/logs";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { LogDetail, LogRow } from "@lib/logTypes";
 
 /**
  * What the hook answers, named because the table takes it as one prop.
  *
- * One object rather than three: `LogTableRow` is memoised over its props, and three fields that
+ * One object rather than three: `LogTableRow` is cached by the React Compiler on its props, and three fields that
  * change together would be three chances for every row in the list to re-render because one of
  * them was opened.
  */
@@ -67,13 +67,14 @@ export const useLogDetail = (row: LogRow | null): LogDetailState => {
         // load" on the way out would be a lie about a request nobody is waiting for any more.
         if (signal.aborted) return;
         setError(readApiError(failure, LOGS_TEXT.detailFailed));
-      } finally {
-        if (!signal.aborted) setLoading(false);
       }
+      // After the try rather than in a `finally`, which the React Compiler cannot lower: the only
+      // early exit above is an abort, and an aborted request leaves `loading` alone either way.
+      if (!signal.aborted) setLoading(false);
     })();
 
     return () => controller.abort();
   }, [id, ts]);
 
-  return useMemo(() => ({ detail, loading, error }), [detail, loading, error]);
+  return { detail, loading, error };
 };

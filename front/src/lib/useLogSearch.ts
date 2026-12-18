@@ -3,7 +3,7 @@
 import { api, readApiError } from "@lib/api";
 import { logSearchUrl } from "@lib/logQuery";
 import { LOGS_TEXT } from "@text/logs";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { LogQueryState } from "@lib/logQuery";
 import type { LogPage, LogRow } from "@lib/logTypes";
@@ -164,7 +164,7 @@ export const useLogSearch = (state: LogQueryState, dir: "before" | "after" = "be
     };
   }, [url, attempt, enabled, auto]);
 
-  const loadMore = useCallback(() => {
+  const loadMore = () => {
     const from = pages && pages.url === url ? pages : null;
     if (!enabled || appending) return;
     // A page in hand whose cursor is spent is the end of the chain, whichever kind of chain.
@@ -179,63 +179,69 @@ export const useLogSearch = (state: LogQueryState, dir: "before" | "after" = "be
     setAppending(true);
 
     const append = async () => {
+      // Read before the `try`: the React Compiler cannot lower optional chaining inside one, and a
+      // single such expression would leave this whole hook uncompiled.
+      const cursor = from?.cursor ?? null;
+      const signal = inFlight.current?.signal;
+
+      let response: Awaited<ReturnType<typeof api>>;
       try {
         // The cursor is opaque and the only contract with it is to hand it back — `logSearchUrl`
         // takes it precisely so that a page two is the same query plus a position, and never a
         // second query assembled somewhere else.
-        const response = await api(logSearchUrl(state, { cursor: from?.cursor ?? null, limit: PAGE_SIZE, dir }), {
-          signal: inFlight.current?.signal,
-        });
-        if (generation.current !== generationAtStart) return;
-
-        const page = response.data as LogPage;
-        setPages((existing) => {
-          // The tag is re-checked inside the updater as well. The generation guard above already
-          // covers the ordering hazard; this covers the shape of the write itself, so that no path
-          // through this file can append one filter set's rows to another's.
-          const base = existing && existing.url === url ? existing : null;
-
-          // The lazy chain's first page — nothing to merge with, and `existing` (if any) belongs
-          // to a query that is no longer this one.
-          if (base === null) return { url, rows: page.rows, cursor: page.nextCursor, tookMs: page.meta.tookMs };
-
-          return {
-            url,
-            // Both chains keep `rows` newest-first, and each one arrives from `page.rows`
-            // already in that order — but the *new* page sits on a different side depending on
-            // which way it was fetched. Paging `"before"` walks toward older rows than
-            // anything already held, which belong after them; paging `"after"` walks toward
-            // newer rows than anything already held, which belong before them. Appending on
-            // both, the shape `"before"` already had, would leave an `"after"` chain reading
-            // its own history backwards the moment a second page landed.
-            rows: dir === "before" ? [...base.rows, ...page.rows] : [...page.rows, ...base.rows],
-            cursor: page.nextCursor,
-            // The status bar reports the query you last made. Keeping page one's number after
-            // five appends would show a timing that measured nothing on screen.
-            tookMs: page.meta.tookMs,
-          };
-        });
-        setFailure(null);
+        response = await api(logSearchUrl(state, { cursor, limit: PAGE_SIZE, dir }), { signal });
       } catch (cause) {
+        // A stale generation leaves `appending` alone: the teardown that bumped it owns the state.
         if (generation.current !== generationAtStart) return;
         // The cursor is left untouched, so the failed page can simply be asked for again — a failed
         // append must not be able to end a list that has not ended.
         setFailure({ url, message: readApiError(cause, LOGS_TEXT.searchFailed) });
-      } finally {
-        if (generation.current === generationAtStart) setAppending(false);
+        setAppending(false);
+        return;
       }
+      if (generation.current !== generationAtStart) return;
+
+      const page = response.data as LogPage;
+      setPages((existing) => {
+        // The tag is re-checked inside the updater as well. The generation guard above already
+        // covers the ordering hazard; this covers the shape of the write itself, so that no path
+        // through this file can append one filter set's rows to another's.
+        const base = existing && existing.url === url ? existing : null;
+
+        // The lazy chain's first page — nothing to merge with, and `existing` (if any) belongs
+        // to a query that is no longer this one.
+        if (base === null) return { url, rows: page.rows, cursor: page.nextCursor, tookMs: page.meta.tookMs };
+
+        return {
+          url,
+          // Both chains keep `rows` newest-first, and each one arrives from `page.rows`
+          // already in that order — but the *new* page sits on a different side depending on
+          // which way it was fetched. Paging `"before"` walks toward older rows than
+          // anything already held, which belong after them; paging `"after"` walks toward
+          // newer rows than anything already held, which belong before them. Appending on
+          // both, the shape `"before"` already had, would leave an `"after"` chain reading
+          // its own history backwards the moment a second page landed.
+          rows: dir === "before" ? [...base.rows, ...page.rows] : [...page.rows, ...base.rows],
+          cursor: page.nextCursor,
+          // The status bar reports the query you last made. Keeping page one's number after
+          // five appends would show a timing that measured nothing on screen.
+          tookMs: page.meta.tookMs,
+        };
+      });
+      setFailure(null);
+      setAppending(false);
     };
 
     void append();
-  }, [pages, url, state, appending, enabled, auto, dir]);
+  };
 
-  const reload = useCallback(() => {
+  const reload = () => {
     // The failure is cleared first so the retry is visible: `loading` is derived from having
     // neither a page nor an error for this query, so leaving the old error standing would run the
     // refetch silently behind an unchanged error message.
     setFailure(null);
     setAttempt((n) => n + 1);
-  }, []);
+  };
 
   return {
     rows: current?.rows ?? NO_ROWS,

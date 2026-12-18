@@ -134,6 +134,12 @@ export type Trace = {
  */
 export type LogFeedItem = { kind: "row"; key: string; row: LogRow } | { kind: "gap"; key: string; dropped: number };
 
+/** The row a key names in the feed, or `null` — for an absent key, a key no longer loaded, or a gap. */
+export const rowOf = (items: LogFeedItem[], key: string | null): LogRow | null => {
+  const item = items.find((candidate) => candidate.kind === "row" && candidate.key === key);
+  return item?.kind === "row" ? item.row : null;
+};
+
 /**
  * pino's scale, as the parser and the API use it.
  *
