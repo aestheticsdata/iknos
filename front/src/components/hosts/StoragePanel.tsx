@@ -34,7 +34,7 @@ export const StoragePanel = ({ storage }: StoragePanelProps) => {
 
   return (
     <div
-      className="flex flex-col gap-2.5"
+      className="flex min-h-0 flex-1 flex-col gap-2.5"
       data-testid="storage-panel"
     >
       {/*
@@ -42,7 +42,7 @@ export const StoragePanel = ({ storage }: StoragePanelProps) => {
        * longest name rather than a fixed width that cut `alert_state_change`, and the bar takes
        * what is left — which is also what lets the panel narrow on a phone without losing a name.
        */}
-      <ul className="grid grid-cols-[auto_1fr_auto_auto] gap-x-3 gap-y-1.5">
+      <ul className="ik-scroll grid min-h-0 flex-1 grid-cols-[auto_1fr_auto_auto] content-start gap-x-3 gap-y-1.5 overflow-y-auto pr-1">
         {storage.tables.map((table) => (
           <Row
             key={table.name}
@@ -52,7 +52,7 @@ export const StoragePanel = ({ storage }: StoragePanelProps) => {
         ))}
       </ul>
 
-      <footer className="flex flex-wrap gap-x-2 gap-y-1 border-t border-ink-800 pt-2 text-micro text-slate-500">
+      <footer className="flex flex-none flex-wrap gap-x-2 gap-y-1 border-t border-ink-800 pt-2 text-micro text-slate-500">
         {storage.disk && (
           <span>
             {CHASSIS_TEXT.storageDisk(
