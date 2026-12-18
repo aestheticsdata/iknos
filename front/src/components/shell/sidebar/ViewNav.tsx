@@ -1,25 +1,25 @@
 "use client";
 
-import { activeViewHref, SHELL_VIEWS, VIEW_BADGE } from "@components/shell/sidebar/shellViews";
-import {
-  SidebarGroup,
-  SidebarMenu,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "@components/ui/sidebar";
+import { AI_VIEWS, activeViewHref, MAIN_VIEWS, TAIL_VIEWS, VIEW_BADGE } from "@components/shell/sidebar/shellViews";
+import { ViewRow } from "@components/shell/sidebar/ViewRow";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@components/ui/collapsible";
+import { SidebarGroup, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@components/ui/sidebar";
 import { TOUR_ANCHOR } from "@lib/tourState";
 import { useAlertCounts } from "@lib/useAlertCounts";
 import { useIssueCounts } from "@lib/useIssueCounts";
 import { cn } from "@lib/utils";
+import { CHASSIS_TEXT } from "@text/chassis";
 import { SHELL_TEXT } from "@text/shell";
-import Link from "next/link";
+import { ChevronRight, Sparkles } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useState } from "react";
+
+import type { ShellView } from "@components/shell/interfaces/shellTypes";
 
 /**
- * The views (IKN-128). Each link carries the query string, so the service, hosts and period travel
- * from one view to the next. The issues count is scoped to the selected service, the alerts count
- * is fleet-wide and red, and absent at zero: a red `0` would be a warning that never means anything.
+ * The compact sidebar's views (IKN-143): Logs, Metrics, Traffic, Hosts; the **AI** group, folded by
+ * default and open while one of its pages is; Issues and Alerts with their counts. In the icon bar
+ * the group's header goes and its four icons show directly.
  */
 export const ViewNav = () => {
   const pathname = usePathname();
@@ -27,12 +27,26 @@ export const ViewNav = () => {
   const active = activeViewHref(pathname);
   const { counts: issues } = useIssueCounts();
   const { total: firing } = useAlertCounts();
+  const aiActive = AI_VIEWS.some((view) => view.href === active);
+  const [aiOpen, setAiOpen] = useState(false);
 
-  const countOf = (badge: string) => {
-    if (badge === VIEW_BADGE.issues) return issues?.unresolved ?? null;
-    if (badge === VIEW_BADGE.alerts) return firing !== null && firing > 0 ? firing : null;
+  const countOf = (view: ShellView) => {
+    if (view.badge === VIEW_BADGE.issues) return issues?.unresolved ?? null;
+    if (view.badge === VIEW_BADGE.alerts) return firing !== null && firing > 0 ? firing : null;
     return null;
   };
+
+  const row = (view: ShellView, label: string, nested = false) => (
+    <ViewRow
+      key={view.key}
+      view={view}
+      label={label}
+      active={view.href === active}
+      count={countOf(view)}
+      search={search}
+      nested={nested}
+    />
+  );
 
   return (
     <SidebarGroup
@@ -43,43 +57,35 @@ export const ViewNav = () => {
         aria-label={SHELL_TEXT.viewsLabel}
         className="gap-px"
       >
-        {SHELL_VIEWS.map(({ key, label, href, Icon, badge }) => {
-          const count = countOf(badge);
-          return (
-            <SidebarMenuItem key={key}>
+        {MAIN_VIEWS.map((view) => row(view, view.label))}
+        <Collapsible
+          open={aiActive || aiOpen}
+          onOpenChange={setAiOpen}
+          className="group/ai"
+        >
+          <SidebarMenuItem className="group-data-[collapsible=icon]:hidden">
+            <CollapsibleTrigger asChild>
               <SidebarMenuButton
-                asChild
-                isActive={href === active}
-                tooltip={label}
-                className="h-8.5 gap-3 px-2.5 text-slate-300 transition-colors duration-150 hover:bg-ink-850 hover:text-slate-200 data-[active=true]:bg-cyan-950 data-[active=true]:text-slate-50"
+                className="h-7 gap-2.5 px-2 text-nav text-slate-300 transition-colors duration-150 hover:bg-ink-850 hover:text-slate-200 [&>svg]:size-3.75"
+                data-testid="rail-ai-group"
               >
-                <Link
-                  href={search ? `${href}?${search}` : href}
-                  data-testid="rail-view-link"
-                  data-view={key}
-                >
-                  <Icon
-                    className={cn(href === active ? "text-cyan-400" : "text-slate-400")}
-                    aria-hidden="true"
-                  />
-                  <span>{label}</span>
-                </Link>
+                <Sparkles
+                  className={cn(aiActive ? "text-cyan-400" : "text-slate-400")}
+                  aria-hidden="true"
+                />
+                <span className="flex-1">{CHASSIS_TEXT.viewAi}</span>
+                <ChevronRight
+                  className="text-slate-500 transition-transform duration-200 group-data-[state=open]/ai:rotate-90"
+                  aria-hidden="true"
+                />
               </SidebarMenuButton>
-              {count !== null ? (
-                <SidebarMenuBadge
-                  className={cn(
-                    "rounded-full px-1.75 font-mono text-micro tabular-nums",
-                    badge === VIEW_BADGE.alerts ? "bg-red-500/15 text-red-400" : "bg-ink-850 text-slate-400",
-                  )}
-                  data-testid="rail-badge"
-                  data-view={key}
-                >
-                  {count}
-                </SidebarMenuBadge>
-              ) : null}
-            </SidebarMenuItem>
-          );
-        })}
+            </CollapsibleTrigger>
+          </SidebarMenuItem>
+          <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down group-data-[collapsible=icon]:block!">
+            {AI_VIEWS.map((view) => row(view, CHASSIS_TEXT.viewAiShort[view.key] ?? view.label, true))}
+          </CollapsibleContent>
+        </Collapsible>
+        {TAIL_VIEWS.map((view) => row(view, view.label))}
       </SidebarMenu>
     </SidebarGroup>
   );

@@ -17,9 +17,9 @@ import type { VariantProps } from "class-variance-authority";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
-const SIDEBAR_WIDTH = "16.5rem";
+const SIDEBAR_WIDTH = "14.5rem"; // 232 px, the compact sidebar (IKN-143)
 const SIDEBAR_WIDTH_MOBILE = "18rem";
-const SIDEBAR_WIDTH_ICON = "3rem";
+const SIDEBAR_WIDTH_ICON = "3.25rem"; // 52 px icon bar (IKN-143)
 
 type SidebarContextProps = {
   state: "expanded" | "collapsed";
