@@ -35,7 +35,7 @@ export const AuthChassis = ({ page, children }: AuthChassisProps) => {
           <div className="flex items-center gap-2.5">
             {/* biome-ignore lint/performance/noImgElement: a 28 px SVG mark, nothing for next/image to optimise. */}
             <img
-              src="/icons/favicon-dark.svg"
+              src="/icons/favicon.svg"
               alt=""
               width={28}
               height={28}

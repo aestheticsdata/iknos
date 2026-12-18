@@ -8,7 +8,7 @@ export const SidebarBrand = () => (
   <div className="flex items-center gap-2.5 px-1.5 py-0.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
     {/* biome-ignore lint/performance/noImgElement: a 24 px SVG mark, nothing for next/image to optimise. */}
     <img
-      src="/icons/favicon-dark.svg"
+      src="/icons/favicon.svg"
       alt=""
       width={24}
       height={24}
