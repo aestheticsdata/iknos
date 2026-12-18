@@ -149,7 +149,7 @@ describe("WaterfallRow", () => {
 describe("SpanInspector", () => {
   it("opens on the info tab, with a model call's model, tokens and offset", () => {
     const html = renderToStaticMarkup(
-      h(SpanInspector, { span: SPANS[1], spans: SPANS, timeline: timelineOf(SPANS), tz: "UTC" }),
+      h(SpanInspector, { span: SPANS[1], spans: SPANS, timeline: timelineOf(SPANS), tz: "UTC", traceId: "t1" }),
     );
 
     expect(html).toContain("test-model");
@@ -160,7 +160,9 @@ describe("SpanInspector", () => {
 
   it("asks for a span when none is shown", () => {
     expect(
-      renderToStaticMarkup(h(SpanInspector, { span: null, spans: [], timeline: timelineOf([]), tz: "UTC" })),
+      renderToStaticMarkup(
+        h(SpanInspector, { span: null, spans: [], timeline: timelineOf([]), tz: "UTC", traceId: "t1" }),
+      ),
     ).toContain("Pick a span");
   });
 });

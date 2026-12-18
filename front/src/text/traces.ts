@@ -6,6 +6,38 @@
  * it. "Span" stays the OpenTelemetry word, because the attributes underneath are named in it.
  */
 export const TRACES_TEXT = {
+  /* Compare two runs (IKN-139). */
+  compareTitle2: "Compare runs",
+  compareModes: { attempts: "Attempts in this trace", traces: "Two traces" } as const,
+  compareModeLabel: "What to compare",
+  compareSwap: "Swap A ⇄ B",
+  compareSide: { a: "A", b: "B" } as const,
+  comparePickAttempts: "This trace has fewer than two attempts to compare.",
+  comparePickTraces: "Tick two runs in the AI runs table, then Compare.",
+  compareAttempt: "Attempt",
+  compareTimeline: "Timeline · common axis",
+  compareBars: { step: "step", waiting: "waiting", model: "model call" } as const,
+  compareTable: "Side by side",
+  compareRows: {
+    prompt: "Prompt",
+    model: "Model",
+    duration: "Duration",
+    modelTime: "Model time",
+    modelStart: "Model call starts",
+    tokensIn: "Tokens in",
+    tokensOut: "Tokens out",
+    verdict: "Verdict",
+  } as Record<string, string>,
+  compareDelta: "Δ",
+  compareOutputs: "Outputs",
+  compareNoOutputs: "These runs were traced as metadata only, so there is no output to diff.",
+  compareSameOutput: "Both outputs are identical.",
+  compareAction: "Compare",
+  compareTick: (run: string) => `Tick ${run} to compare`,
+  compareWith: "Compare attempts",
+  cardDuration: "duration",
+  cardModelTime: "model time",
+  cardTokens: "tokens in / out",
   /* AI versions screen (IKN-136). */
   heatmapTitle: "Prompt × model",
   exportJson: "Export JSON",

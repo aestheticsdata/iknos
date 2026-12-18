@@ -1,9 +1,13 @@
 "use client";
 
 import { DenseTable } from "@components/legacyUi/DenseTable";
+import { Button } from "@components/ui/button";
+import { Checkbox } from "@components/ui/checkbox";
 import { runName, shortModel } from "@lib/aiRunFormat";
+import { compareHref } from "@lib/compareState";
 import { formatCount } from "@lib/format";
 import { RUN_STATE } from "@lib/interfaces/aiRunTypes";
+import { COMPARE_MODE } from "@lib/interfaces/compareRunsTypes";
 import { runPath } from "@lib/routes";
 import { formatMicros } from "@lib/spanTimeline";
 import { runStartLabel } from "@lib/traceFormat";
@@ -12,6 +16,7 @@ import { useZone } from "@lib/zoneState";
 import { TRACES_TEXT } from "@text/traces";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { ChecksBadge, ReviewBadge, TelemetryBadge } from "../badges/RunBadges";
 
 import type { Column } from "@components/legacyUi/DenseTable";
@@ -25,8 +30,30 @@ export const RunTable = ({ list, page, filtered, onPage }: RunTableProps) => {
   const { tz } = useZone();
   const router = useRouter();
   const running = (run: AiRunSummary) => run.state === RUN_STATE.running;
+  const [ticked, setTicked] = useState<string[]>([]);
+  const toggle = (traceId: string) =>
+    setTicked((current) =>
+      current.includes(traceId) ? current.filter((id) => id !== traceId) : [...current, traceId].slice(-2),
+    );
 
   const columns: Column<AiRunSummary>[] = [
+    {
+      key: "pick",
+      header: "",
+      render: (run) => (
+        // A click on the box ticks the run for Compare (IKN-139) and never opens it.
+        // biome-ignore lint/a11y/noStaticElementInteractions: the wrapper only stops the row's click; the checkbox is the control.
+        // biome-ignore lint/a11y/useKeyWithClickEvents: same — keyboard reaches the checkbox itself.
+        <span onClick={(event) => event.stopPropagation()}>
+          <Checkbox
+            checked={ticked.includes(run.traceId)}
+            onCheckedChange={() => toggle(run.traceId)}
+            aria-label={TRACES_TEXT.compareTick(runName(run.traceId))}
+            data-testid="run-tick"
+          />
+        </span>
+      ),
+    },
     {
       key: "run",
       header: TRACES_TEXT.colRun,
@@ -94,7 +121,23 @@ export const RunTable = ({ list, page, filtered, onPage }: RunTableProps) => {
       data-testid="run-table"
     >
       <h2 className="flex-none border-b border-ink-800 px-4 py-3 font-display text-sm font-semibold text-slate-100">
-        {TRACES_TEXT.tableTitle}
+        <span className="flex items-center gap-3">
+          {TRACES_TEXT.tableTitle}
+          {ticked.length === 2 && (
+            <Button
+              asChild
+              size="sm"
+              className="ml-auto text-xs"
+            >
+              <Link
+                href={compareHref(COMPARE_MODE.traces, { a: ticked[0], b: ticked[1] })}
+                data-testid="runs-compare"
+              >
+                {TRACES_TEXT.compareAction}
+              </Link>
+            </Button>
+          )}
+        </span>
       </h2>
       <DenseTable
         columns={columns}

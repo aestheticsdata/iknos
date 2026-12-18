@@ -43,11 +43,11 @@ export const useRunList = (query: RunListQuery) => {
 };
 
 /** One run's spans and its summary. Polled: a run still going keeps growing. */
-export const useRunDetail = (traceId: string) => {
+export const useRunDetail = (traceId: string | null) => {
   const now = Date.now();
   const from = new Date(now - DETAIL_LOOKBACK_MS).toISOString();
   const to = new Date(now + DETAIL_LOOKAHEAD_MS).toISOString();
-  const url = `/traces/${encodeURIComponent(traceId)}?${windowOf(from, to)}`;
+  const url = traceId === null ? null : `/traces/${encodeURIComponent(traceId)}?${windowOf(from, to)}`;
 
   return usePolledResource<TraceDetail>(url, SIGNALS_POLL_MS, TRACES_TEXT.detailFailed, traceId);
 };
