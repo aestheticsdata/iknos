@@ -1,4 +1,5 @@
 import { AuthChassis } from "@components/auth/AuthChassis";
+import { AUTH_PAGE } from "@components/auth/interfaces/authTypes";
 import { LoginForm } from "@components/auth/LoginForm";
 import { readBootstrap } from "@lib/bootstrap";
 
@@ -30,7 +31,7 @@ const LoginPage = async ({ searchParams }: { searchParams: Promise<Record<string
         : undefined;
 
   return (
-    <AuthChassis page="login">
+    <AuthChassis page={AUTH_PAGE.login}>
       <LoginForm
         canRegister={!bootstrap.sealed}
         notice={notice}

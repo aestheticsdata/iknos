@@ -4,8 +4,8 @@ import { AuthBanner } from "@components/auth/AuthBanner";
 import { AuthField, AuthInput } from "@components/auth/AuthField";
 import { loginSchema } from "@components/auth/schemas";
 import { useAuthForm } from "@components/auth/useAuthForm";
-import { Button } from "@components/legacyUi/Button";
 import { Pending } from "@components/legacyUi/Pending";
+import { Button } from "@components/ui/button";
 import { postJson, readApiError, statusOf } from "@lib/api";
 import { ROUTES } from "@lib/routes";
 import { AUTH_TEXT } from "@text/auth";
@@ -132,13 +132,13 @@ export const LoginForm = ({ notice, canRegister }: { notice?: LoginNotice; canRe
         >
           {busy ? <Pending>{t.submitting}</Pending> : t.submit}
         </Button>
-        <span className="text-row text-chassis-text-dim">{t.or}</span>
+        <span className="text-row text-slate-500">{t.or}</span>
         {/* Two names, not one with a flag. The `<a>` is the door to `/register`, which creates the
             instance's one account — so it gets a name no fuzzy match can reach — and the greyed
             `<span>` is not a control at all. A sealed instance has only `login-register-sealed`. */}
         {canRegister ? (
           <Link
-            className="text-label tracking-control text-chassis-accent transition-[filter] duration-150 ease-out hover:brightness-125"
+            className="text-label tracking-control text-cyan-400 transition-[filter] duration-150 ease-out hover:brightness-125"
             data-testid="login-register-link"
             href={ROUTES.register}
           >
@@ -146,7 +146,7 @@ export const LoginForm = ({ notice, canRegister }: { notice?: LoginNotice; canRe
           </Link>
         ) : (
           <span
-            className="text-label tracking-control text-chassis-border-focus"
+            className="text-label tracking-control text-cyan-400"
             data-testid="login-register-sealed"
           >
             {t.register}
@@ -154,9 +154,9 @@ export const LoginForm = ({ notice, canRegister }: { notice?: LoginNotice; canRe
         )}
       </div>
 
-      <div className="border-t border-chassis-border pt-3.5">
+      <div className="border-t border-ink-800 pt-3.5">
         <Link
-          className="text-label tracking-control text-chassis-accent transition-colors duration-150 ease-out hover:text-chassis-text"
+          className="text-label tracking-control text-cyan-400 transition-colors duration-150 ease-out hover:text-slate-100"
           data-testid="login-recover-link"
           href={ROUTES.recover}
         >

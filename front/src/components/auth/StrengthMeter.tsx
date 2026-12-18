@@ -23,7 +23,7 @@ const score = (secret: string): number => {
  * and is the only reason a meter exists — four green bars at two points say "good" while meaning
  * "weak". The tokens are the chassis ramp's own; no new colour enters the product for this.
  */
-const FILL = ["bg-chassis-error", "bg-chassis-error", "bg-chassis-warn", "bg-chassis-accent/70", "bg-chassis-accent"];
+const FILL = ["bg-red-400", "bg-red-400", "bg-amber-400", "bg-cyan-500/70", "bg-cyan-500"];
 
 export const StrengthMeter = ({ secret }: { secret: string }) => {
   const points = score(secret);
@@ -33,7 +33,7 @@ export const StrengthMeter = ({ secret }: { secret: string }) => {
       {[0, 1, 2, 3].map((segment) => (
         <div
           className={`h-[3px] flex-1 transition-colors duration-200 ${
-            secret && segment < points ? FILL[points] : "bg-chassis-border"
+            secret && segment < points ? FILL[points] : "bg-ink-800"
           }`}
           key={segment}
         />

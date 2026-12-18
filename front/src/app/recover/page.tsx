@@ -1,4 +1,5 @@
 import { AuthChassis } from "@components/auth/AuthChassis";
+import { AUTH_PAGE } from "@components/auth/interfaces/authTypes";
 import { RecoverForm } from "@components/auth/RecoverForm";
 
 /**
@@ -9,7 +10,7 @@ import { RecoverForm } from "@components/auth/RecoverForm";
  * second way to learn whether an account exists.
  */
 const RecoverPage = () => (
-  <AuthChassis page="recover">
+  <AuthChassis page={AUTH_PAGE.recover}>
     <RecoverForm />
   </AuthChassis>
 );

@@ -6,8 +6,8 @@ import { RevealToggle } from "@components/auth/RevealToggle";
 import { StrengthMeter } from "@components/auth/StrengthMeter";
 import { registerSchema } from "@components/auth/schemas";
 import { useAuthForm } from "@components/auth/useAuthForm";
-import { Button } from "@components/legacyUi/Button";
 import { Pending } from "@components/legacyUi/Pending";
+import { Button } from "@components/ui/button";
 import { postJson, readApiError } from "@lib/api";
 import { SECRET_RULES } from "@lib/fieldLimits";
 import { ROUTES } from "@lib/routes";
@@ -152,7 +152,7 @@ export const RegisterForm = ({ sealed }: { sealed: boolean }) => {
         </div>
 
         <div className="mb-3.5 flex flex-col gap-1.25">
-          <span className="text-kicker tracking-kicker text-chassis-text-dim">{AUTH_TEXT.fields.strength}</span>
+          <span className="text-kicker tracking-kicker text-slate-500">{AUTH_TEXT.fields.strength}</span>
           <StrengthMeter secret={password} />
         </div>
 
@@ -189,7 +189,7 @@ export const RegisterForm = ({ sealed }: { sealed: boolean }) => {
           />
         </AuthField>
 
-        <p className="mb-4 text-micro/hint text-chassis-text-dim">{t.passphraseWarning}</p>
+        <p className="mb-4 text-micro/hint text-slate-500">{t.passphraseWarning}</p>
 
         <div className="flex items-center gap-3.5">
           <Button
@@ -198,9 +198,9 @@ export const RegisterForm = ({ sealed }: { sealed: boolean }) => {
           >
             {busy ? <Pending>{t.submitting}</Pending> : t.submit}
           </Button>
-          <span className="text-row text-chassis-text-dim">{AUTH_TEXT.login.or}</span>
+          <span className="text-row text-slate-500">{AUTH_TEXT.login.or}</span>
           <Link
-            className="text-label tracking-control text-chassis-accent transition-colors duration-150 ease-out hover:text-chassis-text"
+            className="text-label tracking-control text-cyan-400 transition-colors duration-150 ease-out hover:text-slate-100"
             href={ROUTES.login}
           >
             {t.signIn}
@@ -213,15 +213,15 @@ export const RegisterForm = ({ sealed }: { sealed: boolean }) => {
        * link that helps the person reading the banner.
        */}
       {sealed ? (
-        <div className="mt-4 flex items-center gap-3.5 border-t border-chassis-border pt-3.5">
+        <div className="mt-4 flex items-center gap-3.5 border-t border-ink-800 pt-3.5">
           <Link
-            className="text-label tracking-control text-chassis-accent transition-colors duration-150 ease-out hover:text-chassis-text"
+            className="text-label tracking-control text-cyan-400 transition-colors duration-150 ease-out hover:text-slate-100"
             href={ROUTES.recover}
           >
             {AUTH_TEXT.login.recover}
           </Link>
           <Link
-            className="text-label tracking-control text-chassis-text-dim transition-colors duration-150 ease-out hover:text-chassis-text"
+            className="text-label tracking-control text-slate-500 transition-colors duration-150 ease-out hover:text-slate-100"
             href={ROUTES.login}
           >
             {t.signIn}

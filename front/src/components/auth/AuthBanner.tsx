@@ -2,11 +2,11 @@ import { cn } from "@lib/utils";
 
 const TONE = {
   /** The sealed register screen, and anything else that is a state rather than a failure. */
-  warn: "border-l-chassis-warn",
+  warn: "border-l-amber-400",
   /** A request that failed. */
-  error: "border-l-chassis-error",
+  error: "border-l-red-400",
   /** Arrived here having just succeeded elsewhere — registered, password reset. */
-  ok: "border-l-chassis-accent",
+  ok: "border-l-cyan-400",
 } as const;
 
 /**
@@ -38,7 +38,7 @@ export const AuthBanner = ({
     className={cn(
       // It arrives rather than appearing: a banner that is the answer to a submit is the one thing
       // on an auth screen that has to be noticed, and a mount between two frames is not noticed.
-      "animate-in mb-4 flex flex-col gap-1 rounded-control border border-chassis-raised border-l-2 bg-chassis-deep/60 px-2.75 py-2.25",
+      "animate-in mb-4 flex flex-col gap-1 rounded-md border border-ink-800 border-l-2 bg-ink-950/60 px-2.75 py-2.25",
       TONE[tone],
     )}
     data-testid="auth-banner"
@@ -46,7 +46,7 @@ export const AuthBanner = ({
     role="status"
     {...rest}
   >
-    <span className="text-label font-medium text-chassis-text-bright">{title}</span>
-    {children ? <span className="text-row/hint text-chassis-text-muted">{children}</span> : null}
+    <span className="text-label font-medium text-slate-50">{title}</span>
+    {children ? <span className="text-row/hint text-slate-400">{children}</span> : null}
   </div>
 );

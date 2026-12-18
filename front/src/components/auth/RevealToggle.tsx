@@ -16,7 +16,7 @@ import { AUTH_TEXT } from "@text/auth";
 export const RevealToggle = ({ revealed, onToggle }: { revealed: boolean; onToggle: () => void }) => (
   <button
     aria-pressed={revealed}
-    className="rounded-chip border border-chassis-border-strong px-1.5 py-px text-kicker tracking-control text-chassis-text-muted transition-colors duration-150 ease-out hover:border-chassis-border-focus hover:text-chassis-text"
+    className="rounded-chip border border-ink-700 px-1.5 py-px text-kicker tracking-control text-slate-400 transition-colors duration-150 ease-out hover:border-cyan-400 hover:text-slate-100"
     onClick={onToggle}
     type="button"
   >

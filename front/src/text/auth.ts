@@ -31,8 +31,12 @@ export const AUTH_TEXT = {
    */
   posture: "httpOnly cookie · rolling session · CSRF · scrypt",
 
-  aboutLink: "ABOUT IKNOS →",
-  aboutBack: "‹ BACK TO SIGN IN",
+  aboutLink: "About Iknos →",
+  aboutBack: "‹ Back to sign in",
+  brand: "IKNOS",
+  previewTitle: "Everything one machine runs, in one place.",
+  previewBody: "Logs, traces, AI pipeline runs and alerts for the apps on this box — self-hosted, nothing leaves it.",
+  features: ["Logs via Kafka", "OpenTelemetry traces", "AI pipeline runs", "Alerts"],
 
   login: {
     kicker: "IKNOS",
