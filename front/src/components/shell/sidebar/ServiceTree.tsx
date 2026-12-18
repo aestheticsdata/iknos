@@ -4,12 +4,14 @@ import { ServiceGroupBlock } from "@components/shell/sidebar/ServiceGroupBlock";
 import { SidebarGroup, SidebarInput, SidebarMenu, useSidebar } from "@components/ui/sidebar";
 import { useSelectedService } from "@lib/chassisState";
 import { useCommand } from "@lib/commandState";
+import { ROUTES, servicePagePath } from "@lib/routes";
 import { filterServices } from "@lib/serviceFilter";
 import { groupServices, healthTally } from "@lib/serviceGroups";
 import { TOUR_ANCHOR } from "@lib/tourState";
 import { cn } from "@lib/utils";
 import { SHELL_TEXT } from "@text/shell";
 import { Search } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 
 import type { ServiceListProps } from "@components/shell/interfaces/shellTypes";
@@ -21,6 +23,9 @@ import type { ServiceListProps } from "@components/shell/interfaces/shellTypes";
  */
 export const ServiceTree = ({ services }: ServiceListProps) => {
   const [selected, setSelected] = useSelectedService();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const { isMobile, setOpen, setOpenMobile } = useSidebar();
@@ -87,7 +92,13 @@ export const ServiceTree = ({ services }: ServiceListProps) => {
             key={group.key}
             group={group}
             selected={selected}
-            onSelect={(name) => setSelected(name === selected ? null : name)}
+            onSelect={(name) => {
+              // A new pick opens the service's page (IKN-142); a second click on it clears the
+              // filter where the reader is, except on the page that needs one.
+              if (name !== selected) router.push(servicePagePath(new URLSearchParams(params.toString()), name));
+              else if (pathname === ROUTES.service) router.push(ROUTES.logs);
+              else setSelected(null);
+            }}
           />
         ))}
         {services.length > 0 && groups.length === 0 ? (
