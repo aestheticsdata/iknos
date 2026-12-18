@@ -32,12 +32,12 @@ export const TicketCell = ({ pattern, ticketing, context }: TicketCellProps) => 
           target="_blank"
           rel="noreferrer"
           title={TRACES_TEXT.openTicket(ticket.issue)}
-          className="font-medium text-work-text underline-offset-2 transition-colors duration-150 ease-out hover:text-work-accent hover:underline"
+          className="font-medium text-slate-100 underline-offset-2 transition-colors duration-150 ease-out hover:text-cyan-300 hover:underline"
           data-testid="failure-ticket"
         >
           {ticket.issue}
         </a>
-        <span className="text-micro text-work-text-dim">{ticket.state ?? TRACES_TEXT.ticketStateUnknown}</span>
+        <span className="text-micro text-slate-500">{ticket.state ?? TRACES_TEXT.ticketStateUnknown}</span>
       </span>
     );
   }
@@ -73,12 +73,12 @@ export const TicketCell = ({ pattern, ticketing, context }: TicketCellProps) => 
         disabled={ticketing.blocked !== null || creating}
         title={ticketing.blocked === null ? undefined : TRACES_TEXT.ticketBlocked[ticketing.blocked]}
         onClick={() => void create()}
-        className="h-6 rounded-control border border-work-border-strong px-2 text-label text-work-text transition-[background-color,opacity] duration-150 ease-out hover:bg-work-inset disabled:opacity-50"
+        className="h-6 rounded-control border border-ink-700 px-2 text-label text-slate-100 transition-[background-color,opacity] duration-150 ease-out hover:bg-ink-850 disabled:opacity-50"
         data-testid="create-ticket"
       >
         {creating ? TRACES_TEXT.creatingTicket : `+ ${TRACES_TEXT.createTicket}`}
       </button>
-      {error !== null && <span className="text-micro text-work-error">{error}</span>}
+      {error !== null && <span className="text-micro text-red-400">{error}</span>}
     </span>
   );
 };

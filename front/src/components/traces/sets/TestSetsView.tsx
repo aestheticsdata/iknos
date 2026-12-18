@@ -1,10 +1,10 @@
 "use client";
 
+import { PolledState } from "@components/states/PolledState";
 import { useOpenSet } from "@lib/aiRunsState";
 import { useSelectedService } from "@lib/chassisState";
 import { useTestSets } from "@lib/useTestSets";
 import { TRACES_TEXT } from "@text/traces";
-import { LoadState } from "../shared/LoadState";
 import { SetDetail } from "./SetDetail";
 import { SetList } from "./SetList";
 
@@ -24,20 +24,20 @@ export const TestSetsView = () => {
 
   return (
     <div
-      className="flex h-full min-h-0 flex-col gap-2.75 overflow-y-auto bg-work-ground px-3 py-2.75"
+      className="ik-scroll flex h-full min-h-0 flex-col gap-4 overflow-y-auto bg-ink-950 p-4"
       data-testid="test-sets-view"
     >
-      <section className="flex flex-none flex-col gap-0.5 rounded-card border border-work-border bg-work-surface px-3.5 py-3">
-        <h1 className="font-sans text-ui font-medium text-work-text">{TRACES_TEXT.setsTitle}</h1>
-        <p className="text-row text-work-text-dim">{TRACES_TEXT.setsScope(service)}</p>
-      </section>
+      <header className="flex flex-none flex-col gap-1">
+        <h1 className="font-display text-2xl font-semibold text-slate-50">{TRACES_TEXT.setsTitle}</h1>
+        <p className="text-xs text-slate-400">{TRACES_TEXT.setsScope(service)}</p>
+      </header>
 
       {sets.data === null ? (
-        <section className="rounded-card border border-work-border bg-work-surface">
-          <LoadState polled={sets} />
+        <section className="rounded-xl border border-ink-800 bg-ink-900">
+          <PolledState polled={sets} />
         </section>
       ) : (
-        <div className="flex min-h-0 flex-wrap items-start gap-2.75">
+        <div className="flex min-h-0 flex-wrap items-start gap-4">
           <SetList
             sets={list}
             service={service}
@@ -49,7 +49,7 @@ export const TestSetsView = () => {
             }}
           />
           {open === null ? (
-            <p className="min-w-0 flex-[3_1_40rem] rounded-card border border-work-border bg-work-surface px-3 py-4 text-row text-work-text-muted">
+            <p className="min-w-0 flex-[3_1_40rem] rounded-xl border border-ink-800 bg-ink-900 px-6 py-8 text-center text-xs text-slate-400">
               {TRACES_TEXT.noSets}
             </p>
           ) : (

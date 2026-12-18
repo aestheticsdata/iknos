@@ -42,7 +42,7 @@ export const FailureTable = ({ failures, ticketing, context }: FailureTableProps
       key: "share",
       header: TRACES_TEXT.colShare,
       render: (pattern) => (
-        <span className="block h-1.5 w-40 overflow-hidden rounded-chip bg-work-inset">
+        <span className="block h-1.5 w-40 overflow-hidden rounded-chip bg-ink-850">
           <span
             className="block h-full bg-chart-neutral transition-[width] duration-300 ease-out"
             style={{ width: `${(pattern.failures / worst) * 100}%` }}
@@ -73,12 +73,12 @@ export const FailureTable = ({ failures, ticketing, context }: FailureTableProps
 
   return (
     <section
-      className="flex flex-none flex-col overflow-hidden rounded-card border border-work-border bg-work-surface"
+      className="flex flex-none flex-col overflow-hidden rounded-xl border border-ink-800 bg-ink-900"
       data-testid="failure-patterns"
     >
-      <header className="flex flex-wrap items-center gap-2.5 border-b border-work-border px-3 py-2.5">
-        <h2 className="flex-1 font-sans text-ui font-medium text-work-text">{TRACES_TEXT.failuresTitle}</h2>
-        <span className="text-label text-work-text-dim">{TRACES_TEXT.failuresScope(context.range)}</span>
+      <header className="flex flex-wrap items-center gap-2.5 border-b border-ink-800 px-3 py-2.5">
+        <h2 className="flex-1 font-sans text-ui font-medium text-slate-100">{TRACES_TEXT.failuresTitle}</h2>
+        <span className="text-label text-slate-500">{TRACES_TEXT.failuresScope(context.range)}</span>
       </header>
       <DenseTable
         columns={columns}

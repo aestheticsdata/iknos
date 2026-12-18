@@ -1,6 +1,7 @@
 "use client";
 
 import { CHECKS, REVIEW } from "@lib/interfaces/aiRunTypes";
+import { VERSION_METRIC } from "@lib/interfaces/versionHeatmapTypes";
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 
 /**
@@ -29,6 +30,8 @@ export const useVersionView = () =>
     {
       step: parseAsString,
       ref: parseAsString,
+      metric: parseAsStringLiteral(Object.values(VERSION_METRIC)).withDefault(VERSION_METRIC.passRate),
+      cell: parseAsString,
     },
     REPLACE,
   );

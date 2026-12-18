@@ -1,5 +1,6 @@
 "use client";
 
+import { PolledState } from "@components/states/PolledState";
 import { runName } from "@lib/aiRunFormat";
 import { ROUTES } from "@lib/routes";
 import { formatMicros, timelineOf } from "@lib/spanTimeline";
@@ -10,7 +11,6 @@ import { TRACES_TEXT } from "@text/traces";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { LoadState } from "../shared/LoadState";
 import { SpanWaterfall } from "../waterfall/SpanWaterfall";
 import { useSpanArrows } from "./hooks/useSpanArrows";
 import { SpanInspector } from "./inspector/SpanInspector";
@@ -60,7 +60,7 @@ export const RunDetailView = ({ traceId }: RunDetailViewProps) => {
 
       {detail.data === null ? (
         <section className="rounded-xl border border-ink-800 bg-ink-900">
-          <LoadState polled={detail} />
+          <PolledState polled={detail} />
         </section>
       ) : summary === null ? (
         <p className="rounded-xl border border-ink-800 bg-ink-900 px-3 py-4 text-row text-work-text-muted">

@@ -28,11 +28,11 @@ export const QualityChart = ({ days, markers }: QualityChartProps) => {
 
   return (
     <section
-      className="flex flex-none flex-col gap-2.5 rounded-card border border-work-border bg-work-surface px-3.5 pt-3 pb-3.5"
+      className="flex flex-none flex-col gap-2.5 rounded-xl border border-ink-800 bg-ink-900 px-3.5 pt-3 pb-3.5"
       data-testid="quality-chart"
     >
       <div className="flex flex-wrap items-center gap-3.5">
-        <h2 className="flex-[1_1_15rem] font-sans text-ui font-medium text-work-text">{TRACES_TEXT.chartTitle}</h2>
+        <h2 className="flex-[1_1_15rem] font-sans text-ui font-medium text-slate-100">{TRACES_TEXT.chartTitle}</h2>
         <LegendLine
           label={TRACES_TEXT.seriesChecks}
           className="stroke-chart-views"
@@ -42,12 +42,12 @@ export const QualityChart = ({ days, markers }: QualityChartProps) => {
           className="stroke-chart-bots"
           dashed
         />
-        <span className="flex items-center gap-1.5 text-label text-work-text-muted">
-          <span className="size-2 bg-work-text-dim" />
+        <span className="flex items-center gap-1.5 text-label text-slate-400">
+          <span className="size-2 bg-slate-500" />
           {TRACES_TEXT.markerPipeline}
         </span>
-        <span className="flex items-center gap-1.5 text-label text-work-text-muted">
-          <span className="size-2 rotate-45 bg-work-text-dim" />
+        <span className="flex items-center gap-1.5 text-label text-slate-400">
+          <span className="size-2 rotate-45 bg-slate-500" />
           {TRACES_TEXT.markerPrompt}
         </span>
       </div>
@@ -57,7 +57,7 @@ export const QualityChart = ({ days, markers }: QualityChartProps) => {
         aria-label={TRACES_TEXT.chartLabel}
         className="relative pt-11 pr-0 pb-5.5 pl-11"
       >
-        <div className="absolute top-11 bottom-5.5 left-0 w-9.5 text-micro tabular-nums text-work-text-dim">
+        <div className="absolute top-11 bottom-5.5 left-0 w-9.5 text-micro tabular-nums text-slate-500">
           {chart.ticks.map((tick) => (
             <span
               key={tick}
@@ -82,7 +82,7 @@ export const QualityChart = ({ days, markers }: QualityChartProps) => {
                 x2={CHART_W}
                 y1={((100 - tick) / span) * CHART_H}
                 y2={((100 - tick) / span) * CHART_H}
-                className="stroke-work-border"
+                className="stroke-ink-800"
                 vectorEffect="non-scaling-stroke"
               />
             ))}
@@ -112,26 +112,26 @@ export const QualityChart = ({ days, markers }: QualityChartProps) => {
           {chart.markers.map((marker, index) => (
             <div
               key={`${marker.kind}-${marker.label}`}
-              className="absolute inset-y-0 w-0 border-l border-dashed border-work-text-dim"
+              className="absolute inset-y-0 w-0 border-l border-dashed border-slate-500"
               style={{ left: `${marker.pct}%` }}
               data-testid="quality-marker"
             >
               <span
                 className={cn(
-                  "absolute left-1 flex items-center gap-1 rounded-chip border border-work-border-strong bg-work-inset px-1.5 text-micro whitespace-nowrap text-work-text",
+                  "absolute left-1 flex items-center gap-1 rounded-chip border border-ink-700 bg-ink-850 px-1.5 text-micro whitespace-nowrap text-slate-100",
                   index % MARKER_ROWS === 0 ? "-top-10" : "-top-5",
                   marker.pct > 70 && "right-1 left-auto",
                 )}
               >
                 <span
-                  className={cn("size-1.75 flex-none bg-work-text-dim", marker.kind !== MARKER.pipeline && "rotate-45")}
+                  className={cn("size-1.75 flex-none bg-slate-500", marker.kind !== MARKER.pipeline && "rotate-45")}
                 />
                 {marker.label}
               </span>
             </div>
           ))}
 
-          <div className="absolute inset-x-0 -bottom-5 h-4 text-micro text-work-text-dim">
+          <div className="absolute inset-x-0 -bottom-5 h-4 text-micro text-slate-500">
             {chart.days.map((day) => (
               <span
                 key={day.dayStartUs}
@@ -149,7 +149,7 @@ export const QualityChart = ({ days, markers }: QualityChartProps) => {
 };
 
 const LegendLine = ({ label, className, dashed }: LegendLineProps) => (
-  <span className="flex items-center gap-1.5 text-label text-work-text-muted">
+  <span className="flex items-center gap-1.5 text-label text-slate-400">
     <svg
       width="22"
       height="8"

@@ -6,6 +6,28 @@
  * it. "Span" stays the OpenTelemetry word, because the attributes underneath are named in it.
  */
 export const TRACES_TEXT = {
+  /* AI versions screen (IKN-136). */
+  heatmapTitle: "Prompt × model",
+  exportJson: "Export JSON",
+  heatmapLabel: "Colour the grid by",
+  heatMetrics: { passRate: "Pass rate", p95: "p95 duration", tokens: "Tokens per run", runs: "Runs" } as const,
+  heatNoChecks: "no checks",
+  heatNotRun: "not run",
+  heatLegendLow: "0 %",
+  heatLegendHigh: "100 %",
+  heatLegendMax: "max",
+  historyTitle: "Version history",
+  historyPrompt: (version: string) => `prompt ${version}`,
+  historyModel: (model: string) => `model ${model}`,
+  cellTitle: (version: string, model: string) => `${version} · ${model}`,
+  cellRuns: "runs",
+  cellPassed: "passed",
+  cellFailed: "failed",
+  cellP95: "p95",
+  cellOpenRuns: "Open these runs →",
+  cellPick: "Pick a cell to see its runs.",
+  compareTitle: "Compare versions",
+
   /* ── Shared ───────────────────────────────────────────────────────────────────────────────── */
   loading: "reading",
   retry: "retry",
@@ -270,6 +292,15 @@ export const TRACES_TEXT = {
   qualityTitle: (service: string) => `Quality · ${service}`,
   qualityScope: (pipeline: string | null, steps: number, gates: number, range: string) =>
     `${pipeline ?? "pipeline"} · ${steps} steps · ${gates} gates · against the previous ${range}`,
+  qkGatesFailed: "gates failed",
+  qkGatesFailedHint: (runs: number) => `in ${runs} run${runs === 1 ? "" : "s"}`,
+  qkWithChecks: "runs with checks",
+  qkWithChecksHint: (runs: number) => `of ${runs} runs`,
+  qkNoReview: "no review recorded yet",
+  mostFailedTitle: "Most failed gates",
+  noReviewTitle: "No human review yet",
+  noReviewBody:
+    "Approval appears once a run carries a human.review span — the reviewer's verdict, recorded by the pipeline.",
   qkChecks: "checks passed",
   qkChecksHint: "runs whose every gate passed",
   qkApproved: "human approval",
