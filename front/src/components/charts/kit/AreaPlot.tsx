@@ -6,7 +6,7 @@ import { ChartContainer } from "@components/ui/chart";
 import { PLOT } from "@lib/charts/plot";
 import { cn } from "@lib/utils";
 import { useId } from "react";
-import { Area, AreaChart, Line, LineChart } from "recharts";
+import { Area, AreaChart, Line, LineChart, ReferenceLine } from "recharts";
 
 import type { CartesianPlotProps } from "@components/charts/kit/interfaces/kitTypes";
 
@@ -15,7 +15,16 @@ import type { CartesianPlotProps } from "@components/charts/kit/interfaces/kitTy
  * or more are lines only, never stacked areas — README §6: "no area under a multi-line chart".
  * Monotone curves, so a series that touches zero never dips below it.
  */
-export const AreaPlot = ({ data, xKey, series, formatX, formatY, className }: CartesianPlotProps) => {
+export const AreaPlot = ({
+  data,
+  xKey,
+  series,
+  formatX,
+  formatY,
+  className,
+  threshold = null,
+  step = false,
+}: CartesianPlotProps) => {
   const gradientId = useId().replace(/:/g, "");
   const config = chartConfigOf(series);
   const single = series.length === 1 ? series[0] : null;
@@ -54,9 +63,17 @@ export const AreaPlot = ({ data, xKey, series, formatX, formatY, className }: Ca
           {plotXAxis(xKey, formatX)}
           {plotYAxis(formatY)}
           {plotTooltip()}
+          {threshold !== null && (
+            <ReferenceLine
+              y={threshold}
+              stroke="var(--color-slate-400)"
+              strokeDasharray="4 4"
+              ifOverflow="extendDomain"
+            />
+          )}
           <Area
             dataKey={single.key}
-            type="monotoneX"
+            type={step ? "stepAfter" : "monotoneX"}
             stroke={single.color}
             strokeWidth={PLOT.strokeWidth}
             fill={`url(#${gradientId})`}

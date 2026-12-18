@@ -9,6 +9,7 @@ import { ALERTS_TEXT } from "@text/alerts";
 import { useCallback, useEffect, useMemo } from "react";
 
 import type { AlertHistory, AlertPage, AlertRow, AlertView, Severity } from "@lib/alertTypes";
+import type { SilenceDuration } from "@lib/interfaces/alertScreenTypes";
 
 /**
  * The reads and the writes behind the alert surfaces (IKN-15).
@@ -108,11 +109,11 @@ export const useAlertActions = () => {
   const claims = useAlertClaims();
 
   const run = useCallback(
-    async (id: number, action: AlertAction) => {
+    async (id: number, action: AlertAction, duration?: SilenceDuration) => {
       claims.claim(id);
 
       try {
-        await mutateWithCsrf(`/alerts/${id}/${action}`);
+        await mutateWithCsrf(`/alerts/${id}/${action}`, duration === undefined ? {} : { data: { duration } });
         toast.show(LANDED[action], "ok");
         // The claim stands until a payload agrees with it — dropping it here would put the row
         // back for the rest of the poll interval, having just been acknowledged.

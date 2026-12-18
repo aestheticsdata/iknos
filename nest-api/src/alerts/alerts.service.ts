@@ -1,13 +1,17 @@
+import { SERIES_KIND, SILENCE_DURATION } from "@contracts/alert-screen";
 import { PrismaService } from "@db/prisma.service";
 import { Prisma } from "@generated/prisma/client";
 import { Injectable } from "@nestjs/common";
 import { needsAttention, whereClause } from "./alert-query";
 import { ALERT_COLUMNS } from "./alert-row";
+import { firingPeriods, stateSegments, timelineRows } from "./alert-timeline";
 
 import type { AlertTransition } from "@contracts/alert-history";
 import type { AlertCounts } from "@contracts/alert-page";
+import type { AlertSeries, AlertTimeline, SilenceDuration, StateSegment } from "@contracts/alert-screen";
 import type { AlertFilters } from "./alert-query";
 import type { RawAlertRow } from "./alert-row";
+import type { AlertChange, ChangeScope, RuleActivity, TimelineBounds } from "./interfaces/alert-screen-types";
 
 /**
  * The read and write side of the alerts view (IKN-15).
@@ -17,8 +21,22 @@ import type { RawAlertRow } from "./alert-row";
  * three mutations, which are single-row updates with nothing to express that the client cannot.
  */
 
-/** The mockup's "silence 1 h", and the only duration the action offers. */
+/** The mockup's "silence 1 h": what a silence with no duration named lasts. */
 export const SILENCE_MS = 60 * 60_000;
+
+/** What each Silence menu entry lasts (IKN-134); `untilResolved` is handled apart. */
+export const SILENCE_MS_BY_DURATION: Record<Exclude<SilenceDuration, "until-resolved">, number> = {
+  [SILENCE_DURATION.m15]: 15 * 60_000,
+  [SILENCE_DURATION.h1]: 60 * 60_000,
+  [SILENCE_DURATION.h4]: 4 * 60 * 60_000,
+  [SILENCE_DURATION.h24]: 24 * 60 * 60_000,
+};
+
+/**
+ * "Until resolved": the furthest instant the column holds. The silence lives on this episode's
+ * row, and a recurrence opens a fresh row with no silence — so it ends when the alert does.
+ */
+export const UNTIL_RESOLVED = new Date("9999-12-31T23:59:59.000Z");
 
 /** How far back the modal's history band looks when the caller names no window. */
 export const DEFAULT_HISTORY_MS = 6 * 60 * 60_000;
@@ -110,9 +128,73 @@ export class AlertsService {
     return this.touch(id, { ackedAt: now });
   }
 
-  /** Silence for an hour. Expires by being a timestamp the read filters on — there is no job. */
-  async silence(id: number, now: Date): Promise<boolean> {
-    return this.touch(id, { silencedUntil: new Date(+now + SILENCE_MS) });
+  /**
+   * Silence for the chosen duration (IKN-134), an hour by default. Expires by being a timestamp the
+   * read filters on — there is no job.
+   */
+  async silence(id: number, now: Date, duration: SilenceDuration = SILENCE_DURATION.h1): Promise<boolean> {
+    const until =
+      duration === SILENCE_DURATION.untilResolved ? UNTIL_RESOLVED : new Date(+now + SILENCE_MS_BY_DURATION[duration]);
+    return this.touch(id, { silencedUntil: until });
+  }
+
+  /** The state changes inside a window with their alert's identity, oldest first (IKN-134). */
+  async changes(bounds: TimelineBounds, scope: ChangeScope): Promise<(AlertChange & { service: string })[]> {
+    const alertFilter = scope.alertId === undefined ? Prisma.empty : Prisma.sql` AND c.alert_id = ${scope.alertId}`;
+    const serviceFilter = scope.service === undefined ? Prisma.empty : Prisma.sql` AND a.service = ${scope.service}`;
+    return this.prisma.$queryRaw<(AlertChange & { service: string })[]>`
+      SELECT c.alert_id AS alertId, c.ts, c.from_state AS fromState, c.to_state AS toState,
+             a.severity, a.title, a.service
+        FROM alert_state_change c
+        JOIN alert a ON a.id = c.alert_id
+       WHERE c.ts >= ${bounds.from} AND c.ts < ${bounds.to}${alertFilter}${serviceFilter}
+       ORDER BY c.ts ASC, c.id ASC`;
+  }
+
+  /** Firing periods per service over a window (IKN-134's timeline). */
+  async timeline(bounds: TimelineBounds, service?: string): Promise<AlertTimeline> {
+    const changes = await this.changes(bounds, { service });
+    const serviceOf = new Map(changes.map((change) => [change.alertId, change.service]));
+    return {
+      from: bounds.from.toISOString(),
+      to: bounds.to.toISOString(),
+      rows: timelineRows(firingPeriods(changes, bounds), serviceOf),
+    };
+  }
+
+  /** One alert's last stretch as a value step line or a state strip (IKN-134). */
+  async series(alert: RawAlertRow, bounds: TimelineBounds): Promise<AlertSeries> {
+    const changes = await this.changes(bounds, { alertId: alert.id });
+    const valued = await this.prisma.$queryRaw<{ ts: Date; value: number | null }[]>`
+      SELECT ts, value FROM alert_state_change
+       WHERE alert_id = ${alert.id} AND ts >= ${bounds.from} AND ts < ${bounds.to} AND value IS NOT NULL
+       ORDER BY ts ASC`;
+    const openedBefore = new Date(alert.openedAt) < bounds.from;
+    const initial = openedBefore && changes.length === 0 ? (alert.state === "resolved" ? "ok" : alert.state) : "ok";
+    const points = valued.map((row) => ({ ts: row.ts.toISOString(), value: Number(row.value) }));
+    if (alert.value !== null) points.push({ ts: bounds.to.toISOString(), value: Number(alert.value) });
+
+    return {
+      kind: alert.threshold === null ? SERIES_KIND.state : SERIES_KIND.value,
+      from: bounds.from.toISOString(),
+      to: bounds.to.toISOString(),
+      threshold: alert.threshold === null ? null : Number(alert.threshold),
+      unit: alert.unit,
+      points,
+      segments: stateSegments(changes, bounds, initial as StateSegment["state"]),
+    };
+  }
+
+  /** Per rule: services that raised it, when it last fired, how many fire now (IKN-134's Rules tab). */
+  async ruleActivity(since: Date) {
+    return this.prisma.$queryRaw<RuleActivity[]>`
+      SELECT rule_key AS ruleKey,
+             GROUP_CONCAT(DISTINCT service ORDER BY service SEPARATOR ',') AS services,
+             MAX(fired_at) AS lastFiredAt,
+             CAST(SUM(state = 'firing' AND resolved_at IS NULL) AS SIGNED) AS firing
+        FROM alert
+       WHERE opened_at >= ${since} OR resolved_at IS NULL
+       GROUP BY rule_key`;
   }
 
   /**

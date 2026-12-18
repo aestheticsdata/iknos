@@ -84,5 +84,6 @@
   --container-panel-wide: 27.5rem; /* 440px */
   --container-table-min: 35rem; /* 560px: a table never narrower, beside an open panel */
   --container-card-min: 18.125rem; /* 290px: card grids auto-fill from this */
+  --container-timeline-label: 10rem; /* 160px: the alerts timeline's service column (IKN-134) */
   --container-reading: 80ch;
 }

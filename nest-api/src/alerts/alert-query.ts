@@ -1,10 +1,12 @@
 import { decodeKeysetCursor } from "@common/keyset-cursor";
+import { SILENCE_DURATION } from "@contracts/alert-screen";
 import { Prisma } from "@generated/prisma/client";
 import { BadRequestException } from "@nestjs/common";
-import { IsOptional, IsString } from "class-validator";
+import { IsIn, IsOptional, IsString } from "class-validator";
 import { SEVERITIES } from "./rule";
 
 import type { Severity } from "@contracts/alert-row";
+import type { SilenceDuration } from "@contracts/alert-screen";
 
 /**
  * The alerts list's vocabulary, parsed once (IKN-15).
@@ -22,6 +24,11 @@ export class AlertQueryDto {
   @IsOptional() @IsString() rule?: string;
   @IsOptional() @IsString() cursor?: string;
   @IsOptional() @IsString() limit?: string;
+}
+
+/** The Silence menu's body; no duration means an hour, as before IKN-134. */
+export class SilenceDto {
+  @IsOptional() @IsIn(Object.values(SILENCE_DURATION)) duration?: SilenceDuration;
 }
 
 export const VIEWS = ["open", "acked", "resolved", "all"] as const;

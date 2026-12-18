@@ -47,6 +47,11 @@ export class AlertEngine implements OnApplicationBootstrap, OnApplicationShutdow
     private readonly rules: Rule[],
   ) {}
 
+  /** The registered rules, in evaluation order — the Rules tab reads them (IKN-134). */
+  ruleList(): readonly Rule[] {
+    return this.rules;
+  }
+
   onApplicationBootstrap(): void {
     this.timer = setInterval(() => void this.tick(), EVAL_INTERVAL_MS);
   }

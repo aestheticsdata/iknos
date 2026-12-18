@@ -1,6 +1,7 @@
 "use client";
 
 import { ALERT_VIEWS, SEVERITIES } from "@lib/alertTypes";
+import { ALERT_TAB } from "@lib/interfaces/alertScreenTypes";
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
 import { useCallback } from "react";
 
@@ -17,11 +18,15 @@ import type { AlertView, Severity } from "@lib/alertTypes";
 
 const viewParser = parseAsStringLiteral(ALERT_VIEWS).withDefault("open");
 const severityParser = parseAsStringLiteral(SEVERITIES);
+const tabParser = parseAsStringLiteral(Object.values(ALERT_TAB)).withDefault(ALERT_TAB.alerts);
 
 export const useAlertView = (): [AlertView, (next: AlertView) => void] => {
   const [view, setView] = useQueryState("state", viewParser);
   return [view, useCallback((next: AlertView) => void setView(next), [setView])];
 };
+
+/** Alerts or Rules (IKN-134); the alerts tab is the default and leaves the URL clean. */
+export const useAlertTab = () => useQueryState("tab", tabParser);
 
 export const useAlertSeverity = (): [Severity | null, (next: Severity | null) => void] => {
   const [severity, setSeverity] = useQueryState("sev", severityParser);
