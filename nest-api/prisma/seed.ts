@@ -145,10 +145,15 @@ const SERVICES: {
     healthUrl: "http://127.0.0.1:7200/api/health",
   },
   { name: "bots-runner", pm2Name: "bots-runner", metricsUrl: null, healthUrl: "http://127.0.0.1:7300/health" },
-  // life.1991computer.com is Conway's front, served from disk, and this API behind its `/api/`.
+  /*
+   * Conway at life.1991computer.com: a front served from disk and this API behind its `/api/`.
+   * The front has no process, like `landing-page`; it holds the vhost's `hosts`, so the shared log
+   * files the site's lines — `/api/` included — under the front, as folio's do (IKN-150).
+   */
+  { name: "conway-gol-api", pm2Name: "conway-gol-api", metricsUrl: null, healthUrl: null },
   {
-    name: "conway-gol-api",
-    pm2Name: "conway-gol-api",
+    name: "conway-gol-front",
+    pm2Name: "conway-gol-front",
     metricsUrl: null,
     healthUrl: null,
     hosts: "life.1991computer.com",
@@ -340,10 +345,12 @@ const SERVICES: {
     // Outside `/api`: nginx strips that prefix, the API itself serves `/health`.
     healthUrl: "http://127.0.0.1:8700/health",
   },
-  // shatter.1991computer.com is the game, served from disk, and this API behind its `/api/`.
+  // shatter.1991computer.com: the game served from disk, and this API behind its `/api/`. Filed
+  // like Conway's above — the front row holds the vhost (IKN-150).
+  { name: "shatter-api", pm2Name: "shatter-api", metricsUrl: null, healthUrl: null },
   {
-    name: "shatter-api",
-    pm2Name: "shatter-api",
+    name: "shatter-front",
+    pm2Name: "shatter-front",
     metricsUrl: null,
     healthUrl: null,
     hosts: "shatter.1991computer.com",
