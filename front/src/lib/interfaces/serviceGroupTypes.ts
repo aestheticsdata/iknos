@@ -11,7 +11,7 @@ export type GroupedService = {
   kind: ServiceKind;
 };
 
-/** An app and its services. `key` is the app prefix, or `STANDALONE` for the last group. */
+/** An app and its services, keyed on the app prefix. One service: the sidebar draws it as a row. */
 export type ServiceGroup = {
   key: string;
   title: string;

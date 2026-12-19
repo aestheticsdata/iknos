@@ -3,9 +3,6 @@ import { SERVICE_KIND } from "@lib/interfaces/serviceGroupTypes";
 import type { GroupedService, ServiceGroup, ServiceKind } from "@lib/interfaces/serviceGroupTypes";
 import type { Service } from "@lib/services";
 
-/** The key of the last group: services with no sibling to share an app with (`ANSWERS.md` §7). */
-export const STANDALONE = "standalone";
-
 /**
  * Names whose app is not their first dash-separated word. Empty today: every registry row follows
  * `<app>-<part>`. A row that does not (`1991chat-backend` filed under another app, say) goes here.
@@ -41,46 +38,34 @@ const byName = (a: string, b: string) => a.localeCompare(b);
 
 /**
  * The sidebar's services, grouped by app (IKN-128, `ANSWERS.md` §7): the prefix before the first
- * `-`, once at least two services share it. A service with no sibling goes into the last group,
- * Standalone, under its full name. Groups and services are A→Z.
+ * `-`. An app with two services or more is a group, each service labelled without the prefix. An
+ * app with one is a group of one under its full name, which the sidebar draws as a plain row
+ * beside the groups — no caret, and no catch-all group posing as an app (IKN-149). A→Z throughout.
  */
-export const groupServices = (services: readonly Service[], standaloneTitle: string): ServiceGroup[] => {
+export const groupServices = (services: readonly Service[]): ServiceGroup[] => {
   const byApp = new Map<string, Service[]>();
   for (const service of services) {
     const app = appOf(service.name);
     byApp.set(app, [...(byApp.get(app) ?? []), service]);
   }
 
-  const grouped: ServiceGroup[] = [];
-  const alone: GroupedService[] = [];
-  for (const app of [...byApp.keys()].sort(byName)) {
+  return [...byApp.keys()].sort(byName).map((app) => {
     const members = byApp.get(app) ?? [];
-    if (members.length < 2) {
-      alone.push(...members.map((service) => ({ service, label: service.name, kind: serviceKind(service) })));
-      continue;
-    }
-    grouped.push({
+    const alone = members.length === 1;
+    return {
       key: app,
-      title: titleOf(app),
+      title: alone ? members[0].name : titleOf(app),
       services: members
         .map((service) => ({
           service,
-          // `itinera` beside `itinera-front`: the bare row keeps its name rather than an empty label.
-          label: service.name === app ? app : service.name.slice(app.length + 1),
+          // Alone, the full name; grouped, the name minus the prefix — and `itinera` beside
+          // `itinera-front` keeps its name rather than an empty label.
+          label: alone || service.name === app ? service.name : service.name.slice(app.length + 1),
           kind: serviceKind(service),
         }))
         .sort((a, b) => byName(a.label, b.label)),
-    });
-  }
-
-  if (alone.length > 0) {
-    grouped.push({
-      key: STANDALONE,
-      title: standaloneTitle,
-      services: alone.sort((a, b) => byName(a.label, b.label)),
-    });
-  }
-  return grouped;
+    };
+  });
 };
 
 /** The header's tally: probes answering, probes failing. Unprobed and stale services count in neither. */

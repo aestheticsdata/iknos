@@ -1,5 +1,5 @@
 import { SERVICE_KIND } from "@lib/interfaces/serviceGroupTypes";
-import { groupServices, healthTally, STANDALONE, serviceKind } from "@lib/serviceGroups";
+import { groupServices, healthTally, serviceKind } from "@lib/serviceGroups";
 import { describe, expect, it } from "vitest";
 
 import type { Service } from "@lib/services";
@@ -37,37 +37,34 @@ describe("serviceKind", () => {
 });
 
 describe("groupServices", () => {
-  const groups = groupServices(
-    [
-      svc("vigilia-nest-api"),
-      svc("halcyon", { site: true }),
-      svc("pfa-front"),
-      svc("vigilia-front"),
-      svc("fighter", { site: true }),
-      svc("pfa-nest-api"),
-      svc("trekker-api"),
-    ],
-    "Standalone",
-  );
+  const groups = groupServices([
+    svc("vigilia-nest-api"),
+    svc("halcyon", { site: true }),
+    svc("pfa-front"),
+    svc("vigilia-front"),
+    svc("fighter", { site: true }),
+    svc("pfa-nest-api"),
+    svc("trekker-api"),
+  ]);
 
-  it("groups on the prefix, A→Z, with the prefix stripped from each label", () => {
-    expect(groups.map((g) => g.title)).toEqual(["Pfa", "Vigilia", "Standalone"]);
-    expect(groups[0].services.map((s) => s.label)).toEqual(["front", "nest-api"]);
+  it("keeps every app in one A→Z list, groups and single services alike", () => {
+    expect(groups.map((g) => g.title)).toEqual(["fighter", "halcyon", "Pfa", "trekker-api", "Vigilia"]);
   });
 
-  it("puts a service with no sibling in the last group under its full name", () => {
-    const last = groups.at(-1);
-    expect(last?.key).toBe(STANDALONE);
-    expect(last?.services.map((s) => s.label)).toEqual(["fighter", "halcyon", "trekker-api"]);
+  it("strips the prefix from the labels of a group", () => {
+    expect(groups.find((g) => g.key === "pfa")?.services.map((s) => s.label)).toEqual(["front", "nest-api"]);
+  });
+
+  it("gives an app of one service its full name, and no catch-all group", () => {
+    const trekker = groups.find((g) => g.key === "trekker");
+    expect(trekker?.services.map((s) => s.label)).toEqual(["trekker-api"]);
+    expect(groups.every((g) => g.services.length >= 1)).toBe(true);
+    expect(groups.some((g) => g.title === "Standalone")).toBe(false);
   });
 
   it("keeps a bare app row's name", () => {
-    const [itinera] = groupServices([svc("itinera", { site: true }), svc("itinera-front")], "Standalone");
+    const [itinera] = groupServices([svc("itinera", { site: true }), svc("itinera-front")]);
     expect(itinera.services.map((s) => s.label)).toEqual(["front", "itinera"]);
-  });
-
-  it("has no Standalone group when every service has a sibling", () => {
-    expect(groupServices([svc("a-front"), svc("a-api")], "Standalone").map((g) => g.key)).toEqual(["a"]);
   });
 });
 
