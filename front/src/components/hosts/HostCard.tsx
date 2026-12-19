@@ -90,7 +90,7 @@ const Metric = ({ label, value, points, color }: MetricProps) => (
       values={points}
       color={color}
       area
-      className="h-10"
+      className="h-10 w-full"
     />
   </div>
 );

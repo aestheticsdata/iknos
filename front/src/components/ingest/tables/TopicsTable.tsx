@@ -6,7 +6,10 @@ import type { TopicsTableProps } from "@components/ingest/interfaces/ingestScree
 
 /** The pipeline's topics (IKN-144): partitions, write rate over the last hour, kept, retention, lag. */
 export const TopicsTable = ({ topics }: TopicsTableProps) => (
-  <section className="flex min-w-0 flex-col rounded-xl border border-ink-800 bg-ink-900">
+  <section
+    className="flex min-w-0 flex-col rounded-xl border border-ink-800 bg-ink-900"
+    data-testid="ingest-topics"
+  >
     <h2 className="px-4 pt-4 pb-2 text-sm font-medium text-slate-200">{INGEST_TEXT.topicsTitle}</h2>
     <div className="ik-scroll-x overflow-x-auto">
       <table className="w-full text-left text-xs">

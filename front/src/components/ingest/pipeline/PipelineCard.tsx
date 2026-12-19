@@ -13,7 +13,10 @@ const VALUE_TONE = {
 
 /** One step of the pipeline (IKN-144): label, figure, detail line, and the rate on its way out. */
 export const PipelineCard = ({ label, value, detail, rate, tone = PIPELINE_TONE.ok }: PipelineCardProps) => (
-  <div className="relative flex min-w-0 flex-col gap-1 rounded-xl border border-ink-800 bg-ink-900 p-4">
+  <div
+    className="relative flex min-w-0 flex-col gap-1 rounded-xl border border-ink-800 bg-ink-900 p-4"
+    data-testid="pipeline-card"
+  >
     <span className="font-mono text-micro tracking-wider text-slate-500 uppercase">{label}</span>
     <span
       className={cn("font-display text-xl font-semibold tabular-nums transition-colors duration-200", VALUE_TONE[tone])}

@@ -1,6 +1,7 @@
 import { parseEnv } from "@config/env.validation";
 import { PrismaService } from "@db/prisma.service";
 import { Module } from "@nestjs/common";
+import { mockMachineIo } from "./mock-machine";
 import { defaultScrapeIo, ScrapeService } from "./scrape.service";
 
 /**
@@ -17,7 +18,9 @@ import { defaultScrapeIo, ScrapeService } from "./scrape.service";
       provide: ScrapeService,
       useFactory: (prisma: PrismaService) => {
         const env = parseEnv({ ...process.env });
-        return new ScrapeService(prisma, defaultScrapeIo(), {
+        // Dev only: the mock fleet's machine in place of the laptop's (see mock-machine.ts).
+        const io = process.env.IKNOS_MOCK_MACHINE === "1" ? mockMachineIo(defaultScrapeIo()) : defaultScrapeIo();
+        return new ScrapeService(prisma, io, {
           scrapeIntervalMs: env.scrapeIntervalMs,
           host: env.hostLabel,
         });

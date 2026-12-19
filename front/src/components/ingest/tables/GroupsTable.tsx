@@ -10,7 +10,10 @@ const STABLE = "stable";
 
 /** The consumer groups on the logs topic (IKN-144): members, state, lag. */
 export const GroupsTable = ({ groups }: GroupsTableProps) => (
-  <section className="flex min-w-0 flex-col rounded-xl border border-ink-800 bg-ink-900">
+  <section
+    className="flex min-w-0 flex-col rounded-xl border border-ink-800 bg-ink-900"
+    data-testid="ingest-groups"
+  >
     <h2 className="px-4 pt-4 pb-2 text-sm font-medium text-slate-200">{INGEST_TEXT.groupsTitle}</h2>
     <div className="ik-scroll-x overflow-x-auto">
       <table className="w-full text-left text-xs">

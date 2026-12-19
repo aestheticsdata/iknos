@@ -2,7 +2,7 @@
 
 import { AreaPlot } from "@components/charts/kit/AreaPlot";
 import { formatCount } from "@lib/format";
-import { timeOfDay } from "@lib/zone";
+import { timeLabel } from "@lib/zone";
 import { useZone } from "@lib/zoneState";
 import { INGEST_TEXT } from "@text/ingest";
 
@@ -20,7 +20,7 @@ const formatY = (value: unknown) => formatCount(Number(value));
 export const IngestCharts = ({ data }: IngestChartsProps) => {
   const { tz } = useZone();
   const rows = data.series.map((bucket) => ({
-    at: timeOfDay(bucket.t, tz),
+    at: timeLabel(Date.parse(bucket.t), data.stepMs, tz),
     produced: bucket.produced,
     consumed: bucket.consumed,
     lag: bucket.lag,
@@ -40,6 +40,7 @@ export const IngestCharts = ({ data }: IngestChartsProps) => {
       ].map((chart) => (
         <section
           key={chart.title}
+          data-testid="ingest-chart"
           className="flex min-w-0 flex-col gap-2 rounded-xl border border-ink-800 bg-ink-900 p-4"
         >
           <h2 className="flex items-baseline gap-1.5 text-sm font-medium text-slate-200">

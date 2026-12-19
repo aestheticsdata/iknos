@@ -2,9 +2,12 @@ import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { parse } from "@ingest/parser";
 import { persistBatch } from "@ingest/writer";
+import { RollupService } from "../src/maintenance/rollup.service";
 import { loadDatabaseUrl, looksLikeProduction, openPrisma, refuseUnlessLoopback } from "./env";
+import { kafkaHistoryRows } from "./kafkaHistory";
 import { PROFILES } from "./profiles";
 import { loadSpans } from "./spans-load";
+import { mockTraffic, primeWhois } from "./traffic";
 
 import type { PrismaService } from "@db/prisma.service";
 import type { PrismaClient } from "@generated/prisma/client";
@@ -57,13 +60,23 @@ if (isProduction && !wantsProduction) {
  * profiles: one row per profile, and any row the profiles do not name is removed, because a rail
  * that lists both fleets is neither. Dev only — the guards above refuse anything else.
  */
+/**
+ * The mock world's one machine (IKN-65). Every row the loader writes that names a host names this
+ * one — left to the column default, the registry and the machine samples fell to the production
+ * host's name, and the sidebar's host selector put it on camera beside `web01`.
+ */
+const MOCK_HOST = "web01";
+
+/** How far back the corpus reaches; an open alert older than that predates the mock world. */
+const CORPUS_DAYS = 7;
+
 async function syncMockRegistry(prisma: PrismaClient): Promise<void> {
   const names = PROFILES.map((profile) => profile.name);
   for (const name of names) {
     await prisma.service.upsert({
       where: { name },
-      create: { name, pm2Name: name, metricsUrl: null, healthUrl: null },
-      update: {},
+      create: { name, pm2Name: name, metricsUrl: null, healthUrl: null, host: MOCK_HOST },
+      update: { host: MOCK_HOST },
     });
   }
   const removed = await prisma.service.deleteMany({ where: { name: { notIn: names } } });
@@ -281,6 +294,23 @@ async function main(): Promise<void> {
    * vanish in front of whoever was looking, for the minutes the engine needs to re-notice.
    * Resolved rows are the corpus's to reset; open ones belong to the present.
    */
+  /*
+   * Open alerts left by an earlier world — a service outside the mock fleet (a dev database that
+   * once held the real registry), or opened before the corpus begins — are not the present: they
+   * put real names and "firing for 104 days" on camera. Gone; the engine re-opens what is true.
+   */
+  const fleet = [...PROFILES.map((profile) => profile.name), MOCK_HOST];
+  const stale = await prisma.alert.findMany({
+    where: {
+      openKey: { not: null },
+      OR: [{ service: { notIn: fleet } }, { openedAt: { lt: new Date(Date.now() - CORPUS_DAYS * 86_400_000) } }],
+    },
+    select: { id: true },
+  });
+  const staleIds = stale.map((alert) => alert.id);
+  await prisma.alertStateChange.deleteMany({ where: { alertId: { in: staleIds } } });
+  await prisma.alert.deleteMany({ where: { id: { in: staleIds } } });
+
   const openAlerts = await prisma.alert.findMany({ where: { openKey: { not: null } }, select: { id: true } });
   const openIds = openAlerts.map((alert) => alert.id);
 
@@ -318,6 +348,10 @@ async function main(): Promise<void> {
    * — but retention will drop the whole block at once when that partition ages out. */
   logRecords.sort((a, b) => a.ts.getTime() - b.ts.getTime());
   for (const record of logRecords) record.ts = new Date(record.ts.getTime() + delta);
+  // A week of visits for Traffic (mock/traffic.ts), dated on now already — no shift.
+  const traffic = mockTraffic(Date.now());
+  logRecords.push(...traffic.records);
+  logRecords.sort((a, b) => a.ts.getTime() - b.ts.getTime());
   for (let i = 0; i < logRecords.length; i += CHUNK) {
     await withRetry("log_entry", () => persistBatch(db, logRecords.slice(i, i + CHUNK), []));
   }
@@ -333,6 +367,7 @@ async function main(): Promise<void> {
         value,
       })),
     )
+    .concat(kafkaHistoryRows(Date.now()))
     .sort((a, b) => a.ts.getTime() - b.ts.getTime());
   for (let i = 0; i < sampleRows.length; i += CHUNK) {
     await withRetry("metric_sample", () => prisma.metricSample.createMany({ data: sampleRows.slice(i, i + CHUNK) }));
@@ -359,6 +394,12 @@ async function main(): Promise<void> {
   for (let i = 0; i < rollupRows.length; i += CHUNK) {
     await withRetry("metric_rollup", () => prisma.metricRollup.createMany({ data: rollupRows.slice(i, i + CHUNK) }));
   }
+  /*
+   * The corpus's rollups stop where its raw samples start (−3 d), and the API only rolls up what its
+   * raw window still holds — a day on a laptop. Left alone, every 7-day chart had a two-day hole.
+   * The production rollup closes it now, over the raw samples just loaded.
+   */
+  const rolled = await new RollupService(db, CORPUS_DAYS).catchUp();
 
   const healthRows = health
     .flatMap((entry) =>
@@ -380,6 +421,7 @@ async function main(): Promise<void> {
 
   const hostRows = host.map((row) => ({
     ts: shift(row.ts),
+    host: MOCK_HOST,
     cpuPct: row.cpuPct,
     load1: row.load1,
     load5: row.load5,
@@ -395,6 +437,7 @@ async function main(): Promise<void> {
 
   const processRows = processes.map((row) => ({
     ts: shift(row.ts),
+    host: MOCK_HOST,
     pm2Name: row.pm2Name,
     pm2Id: row.pm2Id,
     status: row.status,
@@ -494,12 +537,22 @@ async function main(): Promise<void> {
   /* The AI pipeline runs (IKN-90), through the production OTLP parser and span writer. */
   const spans = await withRetry("span", () => loadSpans(db, MOCK_DIR, delta));
 
+  /* Countries for those visits: the whois cache primed with invented answers, so Traffic names a
+   * country for each and nothing is ever asked of the real provider about a documentation range. */
+  const primed = await primeWhois(traffic.whois, process.env.REDIS_URL ?? "redis://127.0.0.1:6379").catch(
+    (error: unknown) => {
+      console.error(`whois cache not primed (${String(error).slice(0, 80)}) — Traffic shows no countries`);
+      return 0;
+    },
+  );
+
   const newest = new Date(referenceMs + delta);
   const oldest = logRecords.length > 0 ? logRecords[0].ts : newest;
   console.log(`cleared ${cleared} rows, then loaded:`);
   console.log(`  log_entry          ${logRecords.length}`);
   console.log(`  metric_sample      ${sampleRows.length}`);
-  console.log(`  metric_rollup      ${rollupRows.length}`);
+  console.log(`  access lines       ${traffic.records.length} (Traffic; ${primed} addresses placed)`);
+  console.log(`  metric_rollup      ${rollupRows.length} (+ ${rolled.rows} rolled up over ${rolled.hours} h)`);
   console.log(`  health_check       ${healthRows.length}`);
   console.log(`  host_sample        ${hostRows.length}`);
   console.log(`  process_sample     ${processRows.length}`);

@@ -56,6 +56,11 @@ is not. The rest it cannot check.
 4. **ffmpeg on `PATH`** with libx264, the mp4 muxer and the `concat` demuxer — `brew install ffmpeg`,
    or `DEMO_FFMPEG` pointing at one.
 5. **The mock corpus and the fake fleet, loaded** — see below.
+6. **The Kafka chapter's two switches**, in `nest-api/.env`: `IKNOS_INGEST_TRANSPORT=kafka` with
+   the local broker up (`pnpm kafka:dev`, Java only, no Docker), so the ingest view is live; and
+   `IKNOS_MOCK_MACHINE=1`, so the Hosts screen shows the invented `web01` rather than the laptop's
+   own CPU, memory and disk. Empty the dead-letter topic before a take: a stray DLQ message flips
+   the pipeline card to "lagging".
 
 `settle()` in `fixture.ts` adds one more check on the real page: every stylesheet the document
 asked for has loaded and `document.fonts.ready` has resolved before a frame is kept. Iknos serves
@@ -82,7 +87,10 @@ the chrome for the real names; a hit is a defect whatever the reason it is there
 In `nest-api/`, in this order:
 
 ```bash
-pnpm mock        # loads the seven-day corpus, re-anchored on now; seeds the mock registry
+pnpm mock        # loads the seven-day corpus, re-anchored on now; seeds the mock registry,
+                 # tags every row with host web01, drops open alerts outside the mock fleet,
+                 # adds a week of nginx traffic (mock/traffic.ts) with its whois entries in Redis,
+                 # 32 h of Kafka self-metrics (mock/kafkaHistory.ts), and runs the rollup catch-up
 pnpm mock:fleet  # nineteen fake processes under their own pm2 daemon — the live half
 ```
 
@@ -98,15 +106,17 @@ the storyboard's `ISSUE` constant is one of them — re-author the corpus and th
 
 ## The take
 
-Five chapters, **143.0s — two minutes twenty-three**, at the default `DEMO_SPEED=1`.
+Seven chapters, **109.0s**, at the default `DEMO_SPEED=1`, filmed on the theme D console.
 
 | | |
 |---|---|
-| 0:00 The fleet at a glance | the rail hovered, the week's histogram swept bucket by bucket and its anomaly marker read, a bucket pinned and unpinned, the range switched to 24h and back, the stream scrolled, then ⌘K and `beacon` typed — the one thing the take types outside a field |
-| 0:36 One service | `beacon-api`'s header chips and health pills read, the four signal tiles and the charts under three of them swept, the runtime tile's two meters |
-| 1:10 A line, its detail, its trace | the recurring `FetchError` line opened, its detail read, its trace opened and walked |
-| 1:29 Issues | the grouped issue, its 49 events, its detail modal |
-| 1:55 Alerts | the `health_down` rule's card, its state band, its modal |
+| 0:00 Logs | the range switched to 7d, `/` and `FetchError` searched, the traced line opened, its detail read, its trace timeline opened and closed, the filter removed |
+| 0:31 One service | `beacon-api` opened from the sidebar group, its KPI cards swept, the routes tab and back to the overview |
+| 0:45 Issues | the issues view across all services, the beacon `FetchError` issue opened and closed |
+| 0:56 Alerts | the resolved alerts, the `beacon-api` card opened in its modal |
+| 1:09 Kafka ingest | ⌘K, `ingest` typed, the pipeline card, the produced/consumed and lag charts, the topics and consumer groups tables |
+| 1:29 Traffic | the Hosts screen, then Traffic and the `fathom-front` site with its Hacker News spike |
+| 1:39 AI runs | the AI group, a run with failed checks opened, its span waterfall, one span |
 
 `beacon-api` is the through-line: a 5xx burst four days back, a Redis outage and a restart three
 hours back, `restarts 7` on its chip, the 49-count `FetchError` issue and the one critical alert
@@ -139,7 +149,7 @@ as § dev account in the repository README says: `DELETE FROM app_user`, then
 
 ## The stills
 
-`demo.shot("name")` marks five screens. It takes no picture at the time — it writes down the URL,
+`demo.shot("name")` marks nine screens: logs, errors, service, issues, alerts, ingest, hosts, traffic, runs. It takes no picture at the time — it writes down the URL,
 and the pictures are taken at the very end, once the recorder has stopped and the mp4 is closed, by
 sending the same signed-in page back to each URL. They come out at 3840×2160, lossless PNG,
 animations frozen, caret hidden, the harness's overlays painted out.
@@ -195,6 +205,8 @@ a painted page. The fix is in all four harness copies.
 The same as Zeus's, all environment variables: `DEMO_SPEED`, `DEMO_HEADED=1`, `DEMO_WIDTH` /
 `DEMO_HEIGHT`, `DEMO_SCALE=1`, `DEMO_TITLES=on`, `DEMO_CURSOR=off`, `DEMO_FPS`, `DEMO_CRF`,
 `DEMO_FFMPEG`, `DEMO_RECORDER=playwright`, `E2E_BASE_URL` (default `http://localhost:3006`).
+Iknos adds `DEMO_CHANNEL=chrome`, which records with the installed Chrome when Playwright's own
+browser is not downloaded.
 
 ## What this run actually measured
 
@@ -202,9 +214,9 @@ On an 8-core M1, at 1920×1080 with the default 2× supersampling.
 
 | | |
 |---|---|
-| The take | 143.0s, 5 chapters, **8494 frames at 59.4fps** — the live fleet repaints something every frame, so this console reaches the screencast's ceiling where Zeus sat at ~20fps |
-| The file | **14.3 MB** (14,310,024 bytes), h264, 1920×1080, chapters inside it |
-| Stills | 5 × 3840×2160 PNG, 222–760 KB each, 2.7 MB the set |
+| The take | 109.0s, 7 chapters, **6517 frames** (theme D, 2026-12-19) |
+| The file | **8.4 MB** (8,410,520 bytes), h264, 1920×1080, chapters inside it |
+| Stills | 9 × 3840×2160 PNG, 290–660 KB each, 4.1 MB the set |
 | Repeatability | the previous run of the same storyboard came out at 149.1s; the chapter marks moved by the ~6s the clock rebase removed from the front of the film, not by drift |
 
 ## What this ticket changed outside the harness
