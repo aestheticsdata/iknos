@@ -38,7 +38,6 @@ export const SHELL_TEXT = {
   footerIngestOpen: "Open the ingest pipeline",
   footerAvatar: "You",
   filterKey: "S",
-  standalone: "Standalone",
   allServices: "All services",
   noMatch: "No service matches.",
   noServices: "No services — the API is unreachable or the registry is empty.",

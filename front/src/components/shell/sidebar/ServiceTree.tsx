@@ -2,6 +2,7 @@
 
 import { PinnedServices } from "@components/shell/sidebar/PinnedServices";
 import { ServiceGroupBlock } from "@components/shell/sidebar/ServiceGroupBlock";
+import { ServiceRow } from "@components/shell/sidebar/ServiceRow";
 import { SidebarGroup, SidebarInput, SidebarMenu, useSidebar } from "@components/ui/sidebar";
 import { useSelectedService } from "@lib/chassisState";
 import { useCommand } from "@lib/commandState";
@@ -20,7 +21,8 @@ import { useRef, useState } from "react";
 import type { ServiceListProps } from "@components/shell/interfaces/shellTypes";
 
 /**
- * The services, grouped by app (IKN-128, `ANSWERS.md` §7): the tally, the filter (`S`), the groups.
+ * The services, grouped by app (IKN-128, `ANSWERS.md` §7): the tally, the filter (`S`), the groups,
+ * and the apps of one service as plain rows among them (IKN-149).
  * Picking a service scopes every view to it, as the rail always has; picking it again goes back to
  * every service. Hidden in the icon rail, where a name has no room.
  */
@@ -36,7 +38,7 @@ export const ServiceTree = ({ services }: ServiceListProps) => {
   const { isMobile, setOpen, setOpenMobile } = useSidebar();
   const failing = services.filter(isFailing).length;
   const shown = filterServices(failingOnly ? services.filter(isFailing) : services, query);
-  const groups = groupServices(shown, SHELL_TEXT.standalone);
+  const groups = groupServices(shown);
   const tally = healthTally(services);
   const filtered = query !== "" || failingOnly;
   const onSelect = (name: string) => {
@@ -127,17 +129,28 @@ export const ServiceTree = ({ services }: ServiceListProps) => {
             </button>
           </li>
         ) : null}
-        {groups.map((group) => (
-          <ServiceGroupBlock
-            // A filter or a new selection remounts the group so its opening follows them.
-            key={`${group.key}:${filtered}:${selected ?? ""}`}
-            group={group}
-            selected={selected}
-            onSelect={onSelect}
-            open={filtered || opensItself(group, selected)}
-            pinned={pinned}
-          />
-        ))}
+        {groups.map((group) =>
+          // An app of one service is that service: a row, with no caret to open (IKN-149).
+          group.services.length === 1 ? (
+            <ServiceRow
+              key={group.key}
+              item={group.services[0]}
+              selected={selected === group.services[0].service.name}
+              onSelect={onSelect}
+              pinned={pinned.includes(group.services[0].service.name)}
+            />
+          ) : (
+            <ServiceGroupBlock
+              // A filter or a new selection remounts the group so its opening follows them.
+              key={`${group.key}:${filtered}:${selected ?? ""}`}
+              group={group}
+              selected={selected}
+              onSelect={onSelect}
+              open={filtered || opensItself(group, selected)}
+              pinned={pinned}
+            />
+          ),
+        )}
         {services.length > 0 && groups.length === 0 ? (
           <li className="animate-fade px-2 py-1.5 text-xs text-slate-500">{SHELL_TEXT.noMatch}</li>
         ) : null}
