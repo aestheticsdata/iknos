@@ -280,6 +280,23 @@ const SERVICES: {
     hosts: "1991computer.com",
   },
   { name: "loamkeep", pm2Name: "loamkeep", metricsUrl: null, healthUrl: null, hosts: "loamkeep.1991computer.com" },
+  /*
+   * Operon, the deploy tool that ships Iknos itself (IKN-148), on ks-b. Its lines were already in
+   * `log_entry` — the tailer files every pm2 log under its process name — but with no row here they
+   * were nobody's: absent from the rail and never probed. Ports from Zeus. The API has a `/health`
+   * outside any prefix and no `/metrics`; the front's `/` 307s to `/sign-in`, so that is the probe.
+   * `operon.conf` writes no access log of its own, so the front's row files the shared log by
+   * `hosts`. The agent is a worker with no port; it also runs on ks-5, but a row names one host.
+   */
+  { name: "operon-agent", pm2Name: "operon-agent", metricsUrl: null, healthUrl: null },
+  { name: "operon-api", pm2Name: "operon-api", metricsUrl: null, healthUrl: "http://127.0.0.1:8600/health" },
+  {
+    name: "operon-front",
+    pm2Name: "operon-front",
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:3033/sign-in",
+    hosts: "operon.1991computer.com",
+  },
   // Opifex (its OPI-14): first a static Vite build, a Next front under pm2 since 2026-11-07, run like
   // Vidar's below. Its vhost now writes its own file, so the row tails it instead of filing the shared
   // log by `hosts`; renamed to its pm2 name, which is what the tailer files its logs under.
