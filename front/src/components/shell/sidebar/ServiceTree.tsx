@@ -123,6 +123,7 @@ export const ServiceTree = ({ services }: ServiceListProps) => {
             <button
               type="button"
               onClick={() => setSelected(null)}
+              data-testid="rail-all"
               className="flex h-7 w-full animate-fade items-center rounded-md px-2 text-left text-xs text-cyan-400 transition-colors duration-150 hover:bg-ink-850"
             >
               {SHELL_TEXT.allServices}

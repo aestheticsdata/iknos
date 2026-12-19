@@ -27,7 +27,7 @@ setup("sign in as the demo operator", async ({ page }) => {
   // The form finishes with `router.replace("/logs")`, a soft navigation that never fires a `load`
   // event — so the rail appearing is the real signal that the chassis rendered, and it is what
   // the saved session has to be good for. `trailingSlash: true` makes the landing URL `/logs/`.
-  await expect(page.locator('nav[aria-label="Services and views"]')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("service-rail")).toBeVisible({ timeout: 15_000 });
   await expect(page).toHaveURL(/\/logs\/$/);
 
   // A fresh profile is a first visit, and a first visit opens the tour over the rail the take is

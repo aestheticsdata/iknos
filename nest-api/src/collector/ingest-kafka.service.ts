@@ -15,6 +15,12 @@ const STEP_MS = 5 * 60_000;
 const RATE_SPAN_MS = 3_600_000;
 /** Below the pool's patience, like every scan of `metric_sample` (see `SIGNALS_MAX_EXECUTION_MS`). */
 const MAX_EXECUTION_MS = 5_000;
+/**
+ * Buckets counted from the epoch with `TIMESTAMPDIFF`, as every other chart query does: `UNIX_TIMESTAMP`
+ * reads a DATETIME in the session's time zone, so on a MySQL that is not on UTC the whole day slid
+ * by the offset and the newest hour came back empty.
+ */
+const EPOCH = new Date(0);
 
 const HISTORY_NAMES = [
   SELF_METRIC.logsEndOffset,
@@ -38,7 +44,8 @@ export class IngestKafkaService {
   ) {}
 
   async read(now: Date): Promise<Omit<IngestKafka, "meta">> {
-    const to = now.getTime();
+    // The newest whole bucket: the one still filling would draw its few minutes as a cliff to zero.
+    const to = Math.floor(now.getTime() / STEP_MS) * STEP_MS;
     const from = to - WINDOW_MS;
     const empty = { transport: "direct" as const, readAt: null, brokers: null, writerLag: null, deadLetters: null };
     if (!this.lag.enabled) {
@@ -59,7 +66,7 @@ export class IngestKafkaService {
 
     const rows = await this.prisma.$queryRaw<{ bucket: bigint | number; name: string; value: number }[]>`
       SELECT /*+ MAX_EXECUTION_TIME(${Prisma.raw(String(MAX_EXECUTION_MS))}) */
-        FLOOR(UNIX_TIMESTAMP(ts) * 1000 / ${STEP_MS}) * ${STEP_MS} AS bucket, name, MAX(value) AS value
+        FLOOR(TIMESTAMPDIFF(SECOND, ${EPOCH}, ts) * 1000 / ${STEP_MS}) * ${STEP_MS} AS bucket, name, MAX(value) AS value
       FROM metric_sample
       WHERE service = ${SELF_SERVICE} AND name IN (${Prisma.join(HISTORY_NAMES)})
         AND ts >= ${new Date(from - STEP_MS)} AND ts < ${now}

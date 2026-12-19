@@ -56,6 +56,7 @@ export const AlertScreenCard = ({ alert, now }: AlertScreenCardProps) => {
       <button
         type="button"
         onClick={() => openAlert(alert.id)}
+        data-testid="alert-open"
         className="text-left font-display text-base font-semibold text-slate-50 transition-colors duration-150 hover:text-cyan-300"
       >
         {alert.title}

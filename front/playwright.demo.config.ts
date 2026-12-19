@@ -35,6 +35,8 @@ const chrome = {
   viewport,
   deviceScaleFactor,
   launchOptions: {
+    // `DEMO_CHANNEL=chrome` films with the installed Google Chrome when Playwright's own build is not downloaded.
+    channel: process.env.DEMO_CHANNEL,
     headless: process.env.DEMO_HEADED !== "1",
     args: ["--force-color-profile=srgb", "--hide-scrollbars"],
   },
