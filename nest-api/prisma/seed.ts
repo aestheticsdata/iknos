@@ -87,7 +87,7 @@ const prisma = new PrismaClient({
  * Alphabetical, which is also the order `/api/services` returns and therefore the order of the
  * rail — a list this long is scanned, not read.
  */
-/** ks-5-canada since 2026-12-15: Photophore (PHO-160), Tomos (TOM-122), Iknos itself (IKN-122); Daimoku from 2026-12-20 (IKN-152); Arca from 2026-12-20 (ARC-15). */
+/** ks-5-canada since 2026-12-15: Photophore (PHO-160), Tomos (TOM-122), Iknos itself (IKN-122); Daimoku from 2026-12-20 (IKN-152); Arca from 2026-12-20 (ARC-15); Regimen from 2026-12-20 (REG-14). */
 const KS_5 = "ks-5-canada";
 
 const SERVICES: {
@@ -392,6 +392,28 @@ const SERVICES: {
     metricsUrl: null,
     // Outside `/api`: nginx strips that prefix, the API itself serves `/health`.
     healthUrl: "http://127.0.0.1:8700/health",
+  },
+  /*
+   * Regimen (its REG-14): medication intake tracking, a Next front on 3039 and a Nest API on 9000 (Zeus),
+   * on ks-5-canada since 2026-12-20. The API writes pino's ECS JSON to stdout, which the tailer files under
+   * its pm2 name. `regimen.conf` writes its own access log in the `main` format, which also carries the
+   * `/api/` requests, so it sits on the front's row, as daimoku's does. The API publishes no `/metrics`.
+   */
+  {
+    name: "regimen-front",
+    pm2Name: "regimen-front",
+    host: KS_5,
+    metricsUrl: null,
+    // `/` redirects to the sign-in page without a session; `/login` answers 200, as Operon's deploy probes.
+    healthUrl: "http://127.0.0.1:3039/login",
+    logGlob: "/var/log/nginx/regimen.access.log",
+  },
+  {
+    name: "regimen-nest-api",
+    pm2Name: "regimen-nest-api",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:9000/api/health",
   },
   // shatter.1991computer.com: the game served from disk, and this API behind its `/api/`. Filed
   // like Conway's above — the front row holds the vhost (IKN-150).
