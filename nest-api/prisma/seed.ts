@@ -87,7 +87,7 @@ const prisma = new PrismaClient({
  * Alphabetical, which is also the order `/api/services` returns and therefore the order of the
  * rail — a list this long is scanned, not read.
  */
-/** ks-5-canada since 2026-12-15: Photophore (PHO-160), Tomos (TOM-122), Iknos itself (IKN-122). */
+/** ks-5-canada since 2026-12-15: Photophore (PHO-160), Tomos (TOM-122), Iknos itself (IKN-122); Daimoku from 2026-12-20 (IKN-152). */
 const KS_5 = "ks-5-canada";
 
 const SERVICES: {
@@ -157,6 +157,30 @@ const SERVICES: {
     metricsUrl: null,
     healthUrl: null,
     hosts: "life.1991computer.com",
+  },
+  /*
+   * Daimoku (its DAI-20, IKN-152): a daimoku practice log, a Next front on 3037 and a Nest API on 8800
+   * (Zeus), on ks-5-canada since 2026-12-20. The API writes ECS JSON to stdout, which the tailer
+   * already files under its pm2 name. `daimoku.conf` writes its own access log in the `main` format,
+   * which also carries the `/api/` requests, so it sits on the front's row, as photophore's does. The
+   * API publishes no `/metrics`.
+   */
+  {
+    name: "daimoku-front",
+    pm2Name: "daimoku-front",
+    host: KS_5,
+    metricsUrl: null,
+    // The sign-in page, as photophore-front's: it is what Operon's deploy probes.
+    healthUrl: "http://127.0.0.1:3037/connexion",
+    logGlob: "/var/log/nginx/daimoku.access.log",
+  },
+  {
+    name: "daimoku-nest-api",
+    pm2Name: "daimoku-nest-api",
+    host: KS_5,
+    metricsUrl: null,
+    // Inside `/api`, like PFA's: the API's global prefix covers its health route too.
+    healthUrl: "http://127.0.0.1:8800/api/health",
   },
   /*
    * Fiducia's two join with FID-46, and they had been running since the site launched. The access
