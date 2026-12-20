@@ -131,8 +131,8 @@ const SERVICES: {
     pm2Name: "arca-front",
     host: KS_5,
     metricsUrl: null,
-    // What Operon's deploy probes: `/` is public until Arca's sign-in (ARC-14) puts it behind a session.
-    healthUrl: "http://127.0.0.1:3038/",
+    // What Operon's deploy probes: the sign-in page, since `/` redirects there without a session (ARC-14).
+    healthUrl: "http://127.0.0.1:3038/login",
     logGlob: "/var/log/nginx/arca.access.log",
   },
   {
