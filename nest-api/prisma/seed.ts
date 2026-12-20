@@ -87,7 +87,7 @@ const prisma = new PrismaClient({
  * Alphabetical, which is also the order `/api/services` returns and therefore the order of the
  * rail — a list this long is scanned, not read.
  */
-/** ks-5-canada since 2026-12-15: Photophore (PHO-160), Tomos (TOM-122), Iknos itself (IKN-122); Daimoku from 2026-12-20 (IKN-152). */
+/** ks-5-canada since 2026-12-15: Photophore (PHO-160), Tomos (TOM-122), Iknos itself (IKN-122); Daimoku from 2026-12-20 (IKN-152); Arca from 2026-12-20 (ARC-15). */
 const KS_5 = "ks-5-canada";
 
 const SERVICES: {
@@ -118,6 +118,30 @@ const SERVICES: {
     metricsUrl: null,
     healthUrl: null,
     hosts: "chat.1991computer.com",
+  },
+  /*
+   * Arca (its ARC-15): a parametric 3D furniture designer, a Next front on 3038 and a Nest API on 8900
+   * (Zeus), on ks-5-canada since 2026-12-20. The API writes pino's ECS JSON to stdout, which the tailer
+   * files under its pm2 name. `arca.conf` (and the announcement page's vhost before it) writes its own
+   * access log in the `main` format, which also carries the `/api/` requests, so it sits on the front's
+   * row, as daimoku's does. The API publishes no `/metrics`.
+   */
+  {
+    name: "arca-front",
+    pm2Name: "arca-front",
+    host: KS_5,
+    metricsUrl: null,
+    // What Operon's deploy probes: `/` is public until Arca's sign-in (ARC-14) puts it behind a session.
+    healthUrl: "http://127.0.0.1:3038/",
+    logGlob: "/var/log/nginx/arca.access.log",
+  },
+  {
+    name: "arca-nest-api",
+    pm2Name: "arca-nest-api",
+    host: KS_5,
+    metricsUrl: null,
+    // Outside `/api`, like photophore's: the API has no global prefix.
+    healthUrl: "http://127.0.0.1:8900/health",
   },
   { name: "bkmk-front", pm2Name: "bkmk-front", metricsUrl: null, healthUrl: null, hosts: "bkmk.1991computer.com" },
   { name: "bkmk-server", pm2Name: "bkmk-server", metricsUrl: null, healthUrl: null },
