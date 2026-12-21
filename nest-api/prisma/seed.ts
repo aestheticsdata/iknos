@@ -397,7 +397,8 @@ const SERVICES: {
    * Regimen (its REG-14): medication intake tracking, a Next front on 3039 and a Nest API on 9000 (Zeus),
    * on ks-5-canada since 2026-12-20. The API writes pino's ECS JSON to stdout, which the tailer files under
    * its pm2 name. `regimen.conf` writes its own access log in the `main` format, which also carries the
-   * `/api/` requests, so it sits on the front's row, as daimoku's does. The API publishes no `/metrics`.
+   * `/api/` requests, so it sits on the front's row, as daimoku's does. Since REG-23 the API publishes
+   * prom-client's `/api/metrics`, loopback only, which the ks-5-canada collector scrapes.
    */
   {
     name: "regimen-front",
@@ -412,7 +413,7 @@ const SERVICES: {
     name: "regimen-nest-api",
     pm2Name: "regimen-nest-api",
     host: KS_5,
-    metricsUrl: null,
+    metricsUrl: "http://127.0.0.1:9000/api/metrics",
     healthUrl: "http://127.0.0.1:9000/api/health",
   },
   // shatter.1991computer.com: the game served from disk, and this API behind its `/api/`. Filed
@@ -743,6 +744,17 @@ async function main(): Promise<void> {
     await prisma.service.updateMany({
       where: { name: service.name, spiraProject: null },
       data: { spiraProject: service.spiraProject },
+    });
+  }
+
+  /*
+   * Fill-only too: an app that starts publishing metrics after its row was created (Regimen, REG-23)
+   * gets its `metricsUrl` on the next seed, and a URL set by hand is never overwritten.
+   */
+  for (const service of SERVICES.filter((row) => row.metricsUrl !== null)) {
+    await prisma.service.updateMany({
+      where: { name: service.name, metricsUrl: null },
+      data: { metricsUrl: service.metricsUrl },
     });
   }
 
