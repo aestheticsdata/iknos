@@ -87,7 +87,7 @@ const prisma = new PrismaClient({
  * Alphabetical, which is also the order `/api/services` returns and therefore the order of the
  * rail — a list this long is scanned, not read.
  */
-/** ks-5-canada since 2026-12-15: Photophore (PHO-160), Tomos (TOM-122), Iknos itself (IKN-122); Daimoku from 2026-12-20 (IKN-152); Arca from 2026-12-20 (ARC-15); Regimen from 2026-12-20 (REG-14). */
+/** ks-5-canada since 2026-12-15: Photophore (PHO-160), Tomos (TOM-122), Iknos itself (IKN-122); Daimoku from 2026-12-20 (IKN-152); Arca from 2026-12-20 (ARC-15); Regimen from 2026-12-20 (REG-14); Wirelock from 2026-12-22. */
 const KS_5 = "ks-5-canada";
 
 const SERVICES: {
@@ -698,6 +698,27 @@ const SERVICES: {
     healthUrl: "http://127.0.0.1:8100/api/health",
   },
   { name: "wanderer", pm2Name: "wanderer", metricsUrl: null, healthUrl: null, hosts: "wanderer.1991computer.com" },
+  /*
+   * Wirelock: a cyber-security exercise simulator, a Next front on 3040 and a Nest API on 9100 (Zeus), on
+   * ks-5-canada since 2026-12-22. The API writes pino's ECS JSON to stdout, which the tailer files under
+   * its pm2 name. `wirelock.conf` writes its own access log in the `main` format, which also carries the
+   * `/api/` requests, so it sits on the front's row, as regimen's does. The API publishes no `/metrics`.
+   */
+  {
+    name: "wirelock-front",
+    pm2Name: "wirelock-front",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:3040/",
+    logGlob: "/var/log/nginx/wirelock.access.log",
+  },
+  {
+    name: "wirelock-nest-api",
+    pm2Name: "wirelock-nest-api",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:9100/api/health",
+  },
   // The two that arrive with IKN-52. Their lines were already being tailed — the glob does not
   // consult this table — so what these rows unlock is reaching them: the rail is the only way in.
   //
