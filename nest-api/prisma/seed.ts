@@ -624,6 +624,16 @@ const SERVICES: {
     healthUrl: "http://127.0.0.1:3031/",
     logGlob: "/var/log/nginx/origodx.access.log",
   },
+  // Officina's own page (OPI-50, OPI-51): how the engine works, a Next front on 3041, on ks-5-canada unlike the
+  // apps built on it. No API, no telemetry; the vhost writes its own access log.
+  {
+    name: "officina-front",
+    pm2Name: "officina-front",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:3041/",
+    logGlob: "/var/log/nginx/officina.access.log",
+  },
   // Concordis (its CCD-43): a payments ledger and reconciliation console. ECS logs on stdout,
   // `/api/metrics` in Prometheus text on loopback only (nginx answers 404 for it) with the business
   // gauges beside the process ones — trial balance difference, running-balance drift, payments by
