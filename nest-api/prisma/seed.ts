@@ -729,6 +729,27 @@ const SERVICES: {
     metricsUrl: null,
     healthUrl: "http://127.0.0.1:9100/api/health",
   },
+  /*
+   * Postwell: the fleet's mail app, a Next front on 3043 and a Nest API on 9300 (Zeus), on ks-5-canada
+   * since 2026-12-24 (PWL-15). `postwell.conf` keeps the shape of the `main` format with "-" for the
+   * address, the user agent and the referrer, because Postwell records no visitor data: requests,
+   * statuses and latency are right, visitor counts mean nothing. The API publishes no `/metrics`.
+   */
+  {
+    name: "postwell-front",
+    pm2Name: "postwell-front",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:3043/",
+    logGlob: "/var/log/nginx/postwell.access.log",
+  },
+  {
+    name: "postwell-nest-api",
+    pm2Name: "postwell-nest-api",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:9300/api/health",
+  },
   // The two that arrive with IKN-52. Their lines were already being tailed — the glob does not
   // consult this table — so what these rows unlock is reaching them: the rail is the only way in.
   //
