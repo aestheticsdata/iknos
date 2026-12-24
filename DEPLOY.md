@@ -94,8 +94,10 @@ Zeus stays on ks-b and reads `/api/sli` over the public URL (`ZEUS_IKNOS_SLI_URL
 ks-b's addresses through and nobody else. Deploy reports reach Zeus from ks-5 over its public ingest
 URL, with `ZEUS_DEPLOY_INGEST_URL` and `ZEUS_INGEST_TOKEN` in ks-5's ecosystem file.
 
-**Backups:** Zeus's `/backups` dumps ks-b's MySQL only, so Iknos's database is no longer in the
-nightly dumps — logs and metrics under a 14-day retention.
+**Backups:** none since 2026-12-24, by choice (Zeus ZEU-161): Iknos is not critical, and its three-hourly
+dump was switched off and its scripts removed. Adding it to the fleet's backups is a job in Zeus's plan, not
+a script here: see Zeus's `docs/backups.md`. The last dumps made before that are in `~/iknosbackupdb` on
+ks-5-canada and on memosyne.
 
 ### The move (2026-12-15)
 
