@@ -318,6 +318,19 @@ The seed's upsert leaves existing rows alone, so on ks-b a new `hosts` or `logGl
   wholesale by `IKNOS_RETENTION_DAYS`; these rows cannot have a shorter one without a separate
   table.
 
+## Container logs (CAR-30)
+
+On a host where Docker runs applications, `IKNOS_CONTAINER_LOG_DIR` names a folder. Iknos follows every container of a
+Compose project (`docker logs --follow`) and copies what it says there, as `<project>-<service>-out.log` and
+`-error.log`, then reads those files like PM2's. The service's name in the registry is `<project>-<service>`.
+
+- On ks-5-canada: `/var/www/iknos/container-logs`, in `/var/www/iknos/ecosystem.config.js`. After a change:
+  `pm2 reload ecosystem.config.js --update-env`. ks-b runs no container: leave it unset there.
+- Iknos's user must be able to run `docker`. `debian` is, on ks-5-canada, for Operon.
+- A new container is found within five seconds. `cursors.json` says where each one was read to, so a restart of Iknos
+  loses nothing. Deleting the folder is safe: the last ten minutes are read again.
+- A file of more than 20 MB becomes `.log.1`, and the previous `.log.1` goes.
+
 ## OTLP traces from the Officina apps (IKN-87)
 
 `POST /api/otlp/v1/traces` takes OTLP/HTTP JSON traces from Opifex, Vidar, Auscult, Groma and

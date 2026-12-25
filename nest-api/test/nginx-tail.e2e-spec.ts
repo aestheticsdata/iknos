@@ -43,7 +43,7 @@ describe("nginx tail roundtrip", () => {
     });
 
     const ingest = new IngestService(
-      { sources: [new NginxSource(prisma, null)], host: "ks-b", producer: null },
+      { sources: [new NginxSource(prisma, null)], host: "ks-b", producer: null, spool: null },
       new LogBus(),
       prisma,
     );
@@ -101,7 +101,7 @@ describe("nginx tail roundtrip", () => {
     await prisma.service.create({ data: { name: service, pm2Name: service, hosts: `${host} www.${host}` } });
 
     const ingest = new IngestService(
-      { sources: [new NginxSource(prisma, shared)], host: "ks-b", producer: null },
+      { sources: [new NginxSource(prisma, shared)], host: "ks-b", producer: null, spool: null },
       new LogBus(),
       prisma,
     );

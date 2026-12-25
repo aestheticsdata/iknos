@@ -1,6 +1,8 @@
+import path from "node:path";
 import { parseEnv } from "@config/env.validation";
 import { INGEST_TRANSPORT } from "@config/transport";
 import { KafkaProducer } from "@kafka/kafka-producer";
+import { ContainerLogSpool } from "./container-log-spool";
 import { IngestService } from "./ingest.service";
 import { NginxSource } from "./nginx-source";
 import { Pm2Source } from "./pm2-source";
@@ -22,11 +24,17 @@ export function buildIngestService(
   producer: KafkaProducer | null,
 ): IngestService {
   const env = parseEnv({ ...process.env });
+  const dir = env.containerLogDir;
   return new IngestService(
     {
-      sources: [new Pm2Source(env.pm2LogGlob), new NginxSource(prisma, env.nginxSharedLog, env.hostLabel)],
+      sources: [
+        new Pm2Source(env.pm2LogGlob),
+        ...(dir === null ? [] : [new Pm2Source(path.join(dir, "*.log"), "containers")]),
+        new NginxSource(prisma, env.nginxSharedLog, env.hostLabel),
+      ],
       host: env.hostLabel,
       producer,
+      spool: dir === null ? null : new ContainerLogSpool({ dir }),
     },
     sink,
     prisma,

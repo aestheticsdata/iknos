@@ -38,9 +38,11 @@ export function serviceAndStream(file: string): { service: string; stream: "out"
  * name — which is why the registry's `name` column holds PM2 names and not friendlier labels.
  */
 export class Pm2Source implements Source {
-  readonly name = "pm2";
-
-  constructor(private readonly pattern: string) {}
+  /** `name` is another one for the containers' files (CAR-30), which have the same shape. */
+  constructor(
+    private readonly pattern: string,
+    readonly name = "pm2",
+  ) {}
 
   /**
    * Materialised rather than streamed, which is the one difference from the loop this replaces.

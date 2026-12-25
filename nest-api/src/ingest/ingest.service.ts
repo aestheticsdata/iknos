@@ -90,6 +90,9 @@ export class IngestService implements OnApplicationBootstrap, OnApplicationShutd
     this.tailer.hydrate(stored);
     for (const o of stored) this.offsets.set(o.filePath, o.byteOffset);
 
+    // Not awaited: a Docker that is slow to answer must not hold the API's start.
+    this.collector.spool?.start().catch((err) => logger.error({ err }, "container logs not followed"));
+
     this.timers.push(
       setInterval(() => void this.tick(), POLL_INTERVAL_MS),
       setInterval(() => void this.flushSafely(), FLUSH_INTERVAL_MS),
@@ -166,6 +169,8 @@ export class IngestService implements OnApplicationBootstrap, OnApplicationShutd
   async onApplicationShutdown(): Promise<void> {
     for (const t of this.timers) clearInterval(t);
     this.timers = [];
+    // What it writes from here is read by the next process, from the stored offset.
+    await this.collector.spool?.stop();
     // One last drain, so a clean shutdown ships what the queue still holds instead of leaving it
     // for the restart to re-read.
     await this.writer.flush();

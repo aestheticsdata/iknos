@@ -76,13 +76,16 @@ export function lookup(obj: Record<string, unknown>, dotted: string): unknown {
 const asString = (v: unknown): string | null => (typeof v === "string" ? v : null);
 const asNumber = (v: unknown): number | null => (typeof v === "number" ? v : null);
 
+/** Kafka's `[2026-12-25 14:09:36,085] ` and RabbitMQ's `2026-12-25 14:08:37.445353+00:00 `: as long as the head. */
+const LEADING_TIME = /^\[?\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}\S*\s+/;
+
 /**
  * `ERROR`, `WARN`, `[Nest] ... LOG` and friends — the prefixes uninstrumented apps actually
  * print. Only the head of the line is examined: "restarted after ERROR" halfway through a
  * sentence is prose, not a severity.
  */
 function inferLevel(message: string, fallback: string): string {
-  const head = message.slice(0, 24).toUpperCase();
+  const head = message.replace(LEADING_TIME, "").slice(0, 24).toUpperCase();
   for (const [needle, level] of [
     ["FATAL", "fatal"],
     ["ERROR", "error"],
