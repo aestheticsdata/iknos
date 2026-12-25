@@ -750,6 +750,28 @@ const SERVICES: {
     metricsUrl: null,
     healthUrl: "http://127.0.0.1:9300/api/health",
   },
+  /*
+   * Cartwell: a shop built as microservices, a Next front on 3042 and a gateway on 9200 (Zeus), on
+   * ks-5-canada since 2026-12-24 (CAR-30). Docker runs them, not pm2, so `pm2Name` is only a name and the
+   * tailer finds no log file: these rows carry health probes and traffic, not the containers' logs.
+   * `cartwell.conf` writes its own access log in the `main` format, which also carries the `/api/`
+   * requests, so it sits on the front's row. The other services have no port on the server to probe.
+   */
+  {
+    name: "cartwell-front",
+    pm2Name: "cartwell-front",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:3042/",
+    logGlob: "/var/log/nginx/cartwell.access.log",
+  },
+  {
+    name: "cartwell-gateway",
+    pm2Name: "cartwell-gateway",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:9200/health",
+  },
   // The two that arrive with IKN-52. Their lines were already being tailed — the glob does not
   // consult this table — so what these rows unlock is reaching them: the rail is the only way in.
   //
