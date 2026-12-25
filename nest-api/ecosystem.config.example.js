@@ -60,6 +60,10 @@ const prodConfig = {
   // reason Iknos needs no agent installed anywhere.
   IKNOS_PM2_LOG_GLOB: "/home/debian/.pm2/logs/*.log",
 
+  // Where the logs of the host's Compose containers are copied, then read (CAR-30). On ks-5-canada only:
+  // unset, `docker` is never called.
+  IKNOS_CONTAINER_LOG_DIR: "/var/www/iknos/container-logs",
+
   // --- Explicit HTTP ingestion (IKN-29) ---------------------------------------------------
   //
   // The only two optional variables in this file. Without a token, POST /api/ingest answers 503

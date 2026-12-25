@@ -118,6 +118,14 @@ class EnvironmentVariables {
   IKNOS_PM2_LOG_GLOB!: string;
 
   /**
+   * CAR-30. A folder where the logs of this host's Compose containers are copied, to be read like PM2's.
+   * Optional: unset, no container is followed and `docker` is never called. Iknos must be able to run `docker`.
+   */
+  @IsOptional()
+  @IsString()
+  IKNOS_CONTAINER_LOG_DIR?: string;
+
+  /**
    * The token browsers present on `POST /api/ingest` (IKN-29).
    *
    * **Optional, and the route is inert without it.** Every other variable here is required
@@ -305,6 +313,8 @@ export type Config = {
   /** IKN-63. Milliseconds, converted once here so no caller multiplies by a thousand. */
   scrapeIntervalMs: number;
   pm2LogGlob: string;
+  /** CAR-30. `null` when unset or blank — this host's containers are not followed. */
+  containerLogDir: string | null;
   /** `null` when unset — the ingestion route is then closed. */
   ingestToken: string | null;
   /** Empty means no origin restriction. */
@@ -377,6 +387,7 @@ export function parseEnv(source: Record<string, unknown>): Config {
     rollupRetentionDays: parsed.IKNOS_ROLLUP_RETENTION_DAYS ?? DEFAULT_ROLLUP_RETENTION_DAYS,
     scrapeIntervalMs: (parsed.IKNOS_SCRAPE_INTERVAL_SECONDS ?? DEFAULT_SCRAPE_INTERVAL_SECONDS) * 1000,
     pm2LogGlob: parsed.IKNOS_PM2_LOG_GLOB,
+    containerLogDir: parsed.IKNOS_CONTAINER_LOG_DIR?.trim() || null,
     ingestToken: parsed.IKNOS_INGEST_TOKEN ?? null,
     ingestOrigins: (parsed.IKNOS_INGEST_ORIGINS ?? "")
       .split(",")

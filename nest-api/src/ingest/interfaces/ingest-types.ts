@@ -1,4 +1,5 @@
 import type { KafkaProducer } from "@kafka/kafka-producer";
+import type { ContainerLogSpool } from "../container-log-spool";
 import type { RateWindow } from "../rate-window";
 import type { Source } from "../source";
 import type { Chunk } from "../writer";
@@ -12,6 +13,8 @@ export type CollectorSpec = {
    * tailer's chunks go to and which is closed on shutdown.
    */
   producer: KafkaProducer | null;
+  /** CAR-30. Copies the containers' logs to files. `null` on a host that runs none. */
+  spool: ContainerLogSpool | null;
 };
 
 /** One line off the `LineBuffer`, and the bytes it occupied in the file, newline included. */

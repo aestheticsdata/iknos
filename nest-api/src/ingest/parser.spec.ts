@@ -64,6 +64,9 @@ describe("parse", () => {
 
   it("refines level from a common prefix", () => {
     expect(out("WARN  deprecation notice").levelName).toBe("warn");
+    // Kafka and RabbitMQ write the time first.
+    expect(out("[2026-12-25 14:09:36,085] ERROR [Broker id=1] no space").levelName).toBe("error");
+    expect(out("2026-12-25 14:08:37.445353+00:00 [warning] <0.758.0> closing").levelName).toBe("warn");
   });
 
   it("strips ANSI escapes", () => {

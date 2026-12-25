@@ -752,10 +752,10 @@ const SERVICES: {
   },
   /*
    * Cartwell: a shop built as microservices, a Next front on 3042 and a gateway on 9200 (Zeus), on
-   * ks-5-canada since 2026-12-24 (CAR-30). Docker runs them, not pm2, so `pm2Name` is only a name and the
-   * tailer finds no log file: these rows carry health probes and traffic, not the containers' logs.
-   * `cartwell.conf` writes its own access log in the `main` format, which also carries the `/api/`
-   * requests, so it sits on the front's row. The other services have no port on the server to probe.
+   * ks-5-canada since 2026-12-24 (CAR-30). Docker runs them, not pm2: `pm2Name` is `<project>-<service>`,
+   * the name `ContainerLogSpool` gives to their logs. `cartwell.conf` writes its own access log in the `main`
+   * format, which also carries the `/api/` requests, so it sits on the front's row. The services without a
+   * health URL have no port on the server to probe.
    */
   {
     name: "cartwell-front",
@@ -771,6 +771,90 @@ const SERVICES: {
     host: KS_5,
     metricsUrl: null,
     healthUrl: "http://127.0.0.1:9200/health",
+  },
+  {
+    name: "cartwell-cart",
+    pm2Name: "cartwell-cart",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: null,
+  },
+  {
+    name: "cartwell-catalogue",
+    pm2Name: "cartwell-catalogue",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: null,
+  },
+  {
+    name: "cartwell-fulfilment",
+    pm2Name: "cartwell-fulfilment",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: null,
+  },
+  {
+    name: "cartwell-identity",
+    pm2Name: "cartwell-identity",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: null,
+  },
+  {
+    name: "cartwell-inventory",
+    pm2Name: "cartwell-inventory",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: null,
+  },
+  {
+    name: "cartwell-kafka",
+    pm2Name: "cartwell-kafka",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: null,
+  },
+  {
+    name: "cartwell-notifications",
+    pm2Name: "cartwell-notifications",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: null,
+  },
+  {
+    name: "cartwell-orders",
+    pm2Name: "cartwell-orders",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: null,
+  },
+  {
+    name: "cartwell-payments",
+    pm2Name: "cartwell-payments",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: null,
+  },
+  {
+    name: "cartwell-rabbitmq",
+    pm2Name: "cartwell-rabbitmq",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: null,
+  },
+  {
+    name: "cartwell-search",
+    pm2Name: "cartwell-search",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: null,
+  },
+  {
+    name: "cartwell-simulators",
+    pm2Name: "cartwell-simulators",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:9220/health",
   },
   // The two that arrive with IKN-52. Their lines were already being tailed — the glob does not
   // consult this table — so what these rows unlock is reaching them: the rail is the only way in.

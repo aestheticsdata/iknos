@@ -39,7 +39,7 @@ describe("tail roundtrip", () => {
     bus.subscribe((r) => published.push(r));
 
     const ingest = new IngestService(
-      { sources: [new Pm2Source(`${dir}/*.log`)], host: "ks-b", producer: null },
+      { sources: [new Pm2Source(`${dir}/*.log`)], host: "ks-b", producer: null, spool: null },
       bus,
       prisma,
     );
