@@ -9,6 +9,7 @@ import {
   KAFKA_DEAD_LETTERS_FOR_MS,
   KAFKA_WRITER_LAG_FOR_MS,
   KAFKA_WRITER_LAG_MESSAGES,
+  MESSAGES_SET_ASIDE_FOR_MS,
   OUTBOX_LAG_FOR_MS,
   OUTBOX_LAG_SECONDS,
   TRIAL_BALANCE_FOR_MS,
@@ -31,13 +32,14 @@ import type { Observation, Rule, RuleContext } from "../rule";
 type GaugeReading = { service: string; value: number };
 
 /**
- * The newest value of `name` per service, inside the freshness window. A gauge with labels has several
+ * The newest value of a gauge per service, inside the freshness window. Several names when applications publish the same
+ * figure under their own: a service has one of them. A gauge with labels has several
  * series for one service: the highest one counts, so that a sound series never hides a broken one.
  *
  * Named services first, so the read rides `(service, name, labels_hash, ts)` instead of scanning
  * every service's samples for a name only one of them writes.
  */
-async function latestGauge(ctx: RuleContext, name: string, services: string[]): Promise<Map<string, number>> {
+async function latestGauge(ctx: RuleContext, names: string[], services: string[]): Promise<Map<string, number>> {
   if (services.length === 0) return new Map();
   const since = new Date(ctx.now - GAUGE_FRESH_MS);
 
@@ -45,10 +47,10 @@ async function latestGauge(ctx: RuleContext, name: string, services: string[]): 
     SELECT service, MAX(value) AS value
       FROM (
         SELECT service, value,
-               ROW_NUMBER() OVER (PARTITION BY service, labels_hash ORDER BY ts DESC) AS rn
+               ROW_NUMBER() OVER (PARTITION BY service, name, labels_hash ORDER BY ts DESC) AS rn
           FROM metric_sample
          WHERE service IN (${Prisma.join(services)})
-           AND name = ${name}
+           AND name IN (${Prisma.join(names)})
            AND ts >= ${since}
       ) newest
      WHERE rn = 1
@@ -60,13 +62,13 @@ async function latestGauge(ctx: RuleContext, name: string, services: string[]): 
 /** One observation per scraped target; `breach` decides on a reading that exists. */
 async function observeGauge(
   ctx: RuleContext,
-  name: string,
+  name: string | string[],
   breach: (value: number) => boolean,
 ): Promise<Observation[]> {
   const scraped = ctx.targets.filter((target) => target.hasMetrics);
   const readings = await latestGauge(
     ctx,
-    name,
+    [name].flat(),
     scraped.map((target) => target.name),
   );
 
@@ -79,6 +81,8 @@ async function observeGauge(
 
 export const TRIAL_BALANCE_GAUGE = "concordis_trial_balance_difference_minor";
 export const OUTBOX_LAG_GAUGE = "concordis_outbox_lag_seconds";
+export const CARTWELL_OUTBOX_LAG_GAUGE = "cartwell_outbox_lag_seconds";
+export const MESSAGES_SET_ASIDE_GAUGE = "cartwell_messages_set_aside";
 
 /**
  * A double-entry ledger whose debits and credits no longer sum to the same amount.
@@ -111,12 +115,28 @@ export const outboxLag: Rule = {
   key: "outbox_lag",
   severity: "warning",
   title: "Outbox lag above threshold",
-  expr: `${OUTBOX_LAG_GAUGE} > ${OUTBOX_LAG_SECONDS}s`,
+  expr: `outbox_lag > ${OUTBOX_LAG_SECONDS}s`,
   forMs: OUTBOX_LAG_FOR_MS,
   threshold: OUTBOX_LAG_SECONDS,
   // Seconds, which no unit here spells; the expression carries the `s`.
   unit: null,
-  evaluate: (ctx) => observeGauge(ctx, OUTBOX_LAG_GAUGE, (value) => value > OUTBOX_LAG_SECONDS),
+  evaluate: (ctx) =>
+    observeGauge(ctx, [OUTBOX_LAG_GAUGE, CARTWELL_OUTBOX_LAG_GAUGE], (value) => value > OUTBOX_LAG_SECONDS),
+};
+
+/**
+ * A service of Cartwell gave up on an event or a job (CAR-30): it waits in a dead-letter topic or queue, and what it
+ * should have done did not happen. The gauge counts the last 24 hours, so the alert closes by itself a day later.
+ */
+export const messagesSetAside: Rule = {
+  key: "messages_set_aside",
+  severity: "warning",
+  title: "Messages set aside",
+  expr: `${MESSAGES_SET_ASIDE_GAUGE} > 0`,
+  forMs: MESSAGES_SET_ASIDE_FOR_MS,
+  threshold: 0,
+  unit: "count",
+  evaluate: (ctx) => observeGauge(ctx, MESSAGES_SET_ASIDE_GAUGE, (value) => value > 0),
 };
 
 export const CHAIN_FINDINGS_GAUGE = "concordis_chain_findings";
