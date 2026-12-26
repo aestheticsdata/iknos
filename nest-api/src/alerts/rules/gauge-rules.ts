@@ -1,6 +1,10 @@
 import { Prisma } from "@generated/prisma/client";
 import { SELF_METRIC } from "@kafka/metrics-text";
 import {
+  CHAIN_BROKEN_FOR_MS,
+  CHAIN_CHECK_AGE_SECONDS,
+  CHAIN_UNCHECKED_FOR_MS,
+  CHAIN_UNLINKED_FOR_MS,
   GAUGE_FRESH_MS,
   KAFKA_DEAD_LETTERS_FOR_MS,
   KAFKA_WRITER_LAG_FOR_MS,
@@ -27,7 +31,8 @@ import type { Observation, Rule, RuleContext } from "../rule";
 type GaugeReading = { service: string; value: number };
 
 /**
- * The newest value of `name` per service, inside the freshness window.
+ * The newest value of `name` per service, inside the freshness window. A gauge with labels has several
+ * series for one service: the highest one counts, so that a sound series never hides a broken one.
  *
  * Named services first, so the read rides `(service, name, labels_hash, ts)` instead of scanning
  * every service's samples for a name only one of them writes.
@@ -37,16 +42,17 @@ async function latestGauge(ctx: RuleContext, name: string, services: string[]): 
   const since = new Date(ctx.now - GAUGE_FRESH_MS);
 
   const rows = await ctx.prisma.$queryRaw<GaugeReading[]>`
-    SELECT service, value
+    SELECT service, MAX(value) AS value
       FROM (
         SELECT service, value,
-               ROW_NUMBER() OVER (PARTITION BY service ORDER BY ts DESC) AS rn
+               ROW_NUMBER() OVER (PARTITION BY service, labels_hash ORDER BY ts DESC) AS rn
           FROM metric_sample
          WHERE service IN (${Prisma.join(services)})
            AND name = ${name}
            AND ts >= ${since}
       ) newest
-     WHERE rn = 1`;
+     WHERE rn = 1
+     GROUP BY service`;
 
   return new Map(rows.map((row) => [row.service, Number(row.value)]));
 }
@@ -111,6 +117,50 @@ export const outboxLag: Rule = {
   // Seconds, which no unit here spells; the expression carries the `s`.
   unit: null,
   evaluate: (ctx) => observeGauge(ctx, OUTBOX_LAG_GAUGE, (value) => value > OUTBOX_LAG_SECONDS),
+};
+
+export const CHAIN_FINDINGS_GAUGE = "concordis_chain_findings";
+export const CHAIN_CHECK_AGE_GAUGE = "concordis_chain_check_age_seconds";
+export const CHAIN_WAITING_GAUGE = "concordis_chain_waiting_records";
+
+/**
+ * The history of a ledger no longer matches its fingerprints (PNW-25): somebody changed, removed or
+ * added a record behind the application's back. Critical: nothing in the application does that.
+ */
+export const chainBroken: Rule = {
+  key: "chain_broken",
+  severity: "critical",
+  title: "Ledger history changed",
+  expr: `${CHAIN_FINDINGS_GAUGE} > 0`,
+  forMs: CHAIN_BROKEN_FOR_MS,
+  threshold: 0,
+  unit: "count",
+  evaluate: (ctx) => observeGauge(ctx, CHAIN_FINDINGS_GAUGE, (value) => value > 0),
+};
+
+/** The chains are no longer checked, so `chain_broken` would stay quiet whatever happened. */
+export const chainUnchecked: Rule = {
+  key: "chain_unchecked",
+  severity: "warning",
+  title: "Ledger history no longer checked",
+  expr: `${CHAIN_CHECK_AGE_GAUGE} > ${CHAIN_CHECK_AGE_SECONDS}s`,
+  forMs: CHAIN_UNCHECKED_FOR_MS,
+  threshold: CHAIN_CHECK_AGE_SECONDS,
+  // Seconds, which no unit here spells; the expression carries the `s`.
+  unit: null,
+  evaluate: (ctx) => observeGauge(ctx, CHAIN_CHECK_AGE_GAUGE, (value) => value > CHAIN_CHECK_AGE_SECONDS),
+};
+
+/** Records that no fingerprint covers yet: until they are linked, a change to them does not show. */
+export const chainUnlinked: Rule = {
+  key: "chain_unlinked",
+  severity: "warning",
+  title: "Ledger records not fingerprinted",
+  expr: `${CHAIN_WAITING_GAUGE} > 0`,
+  forMs: CHAIN_UNLINKED_FOR_MS,
+  threshold: 0,
+  unit: "count",
+  evaluate: (ctx) => observeGauge(ctx, CHAIN_WAITING_GAUGE, (value) => value > 0),
 };
 
 /**

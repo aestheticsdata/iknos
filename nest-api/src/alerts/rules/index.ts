@@ -1,5 +1,13 @@
 import { diskSpace } from "./disk-space";
-import { kafkaDeadLetters, kafkaWriterLag, outboxLag, trialBalance } from "./gauge-rules";
+import {
+  chainBroken,
+  chainUnchecked,
+  chainUnlinked,
+  kafkaDeadLetters,
+  kafkaWriterLag,
+  outboxLag,
+  trialBalance,
+} from "./gauge-rules";
 import { healthDown } from "./health-down";
 import { actionFailures, browserErrors } from "./log-content-rules";
 import { errorRate, latencyP95 } from "./metric-rules";
@@ -24,12 +32,15 @@ import type { Rule } from "../rule";
 export const rulesFor = (host: string): Rule[] => [
   healthDown,
   trialBalance,
+  chainBroken,
   actionFailures,
   processRestart,
   diskSpace(host),
   errorRate,
   latencyP95,
   outboxLag,
+  chainUnchecked,
+  chainUnlinked,
   kafkaWriterLag,
   kafkaDeadLetters,
   noLogs,
