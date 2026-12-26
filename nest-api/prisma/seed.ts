@@ -856,6 +856,19 @@ const SERVICES: {
     metricsUrl: null,
     healthUrl: "http://127.0.0.1:9220/health",
   },
+  /*
+   * Pennywell: the fictional bank of the demos, on ks-5-canada. Since 2026-12-26 nginx serves one static page and
+   * writes `pennywell.access.log` in the `main` format, so this row carries its traffic. The front (3044) and the API
+   * (9500) come with the first release: the API's row, with its `/metrics`, is added then.
+   */
+  {
+    name: "pennywell-front",
+    pm2Name: "pennywell-front",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "https://pennywell.1991computer.com/",
+    logGlob: "/var/log/nginx/pennywell.access.log",
+  },
   // The two that arrive with IKN-52. Their lines were already being tailed — the glob does not
   // consult this table — so what these rows unlock is reaching them: the rail is the only way in.
   //
