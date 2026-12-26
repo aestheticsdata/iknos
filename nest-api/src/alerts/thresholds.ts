@@ -162,6 +162,18 @@ export const OUTBOX_LAG_SECONDS = 15 * 60;
 /** And it must hold five minutes more, like the other metric rules. */
 export const OUTBOX_LAG_FOR_MS = 5 * 60_000;
 
+/* ── chain_broken / chain_unchecked / chain_unlinked (PNW-25) ────────────────────────────────── */
+
+/** Two scrapes, as for the trial balance: one reading is not yet a pattern. */
+export const CHAIN_BROKEN_FOR_MS = 60_000;
+
+/** Concordis checks its chains every ten minutes: past twenty, two checks in a row did not end. */
+export const CHAIN_CHECK_AGE_SECONDS = 20 * 60;
+export const CHAIN_UNCHECKED_FOR_MS = 60_000;
+
+/** Records are linked within a second. Some at one scrape is traffic; some at every scrape for five minutes is not. */
+export const CHAIN_UNLINKED_FOR_MS = 5 * 60_000;
+
 /* ── kafka_writer_lag / kafka_dead_letters (IKN-117) ─────────────────────────────────────────── */
 
 /**

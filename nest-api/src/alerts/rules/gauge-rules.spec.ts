@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { reconcile } from "../reconcile";
-import { KAFKA_WRITER_LAG_MESSAGES, OUTBOX_LAG_SECONDS } from "../thresholds";
-import { kafkaDeadLetters, kafkaWriterLag, outboxLag, trialBalance } from "./gauge-rules";
+import { CHAIN_CHECK_AGE_SECONDS, KAFKA_WRITER_LAG_MESSAGES, OUTBOX_LAG_SECONDS } from "../thresholds";
+import {
+  chainBroken,
+  chainUnchecked,
+  chainUnlinked,
+  kafkaDeadLetters,
+  kafkaWriterLag,
+  outboxLag,
+  trialBalance,
+} from "./gauge-rules";
 
 import type { PrismaService } from "@db/prisma.service";
 import type { Rule, RuleContext, Target } from "../rule";
@@ -66,6 +74,29 @@ describe("outbox_lag", () => {
     const [past] = await observe(outboxLag, [{ service: ledger.name, value: OUTBOX_LAG_SECONDS + 1 }]);
     expect(at.breached).toBe(false);
     expect(past.breached).toBe(true);
+  });
+});
+
+describe("the ledger's chain", () => {
+  it("breaches on the first finding, and a missing gauge resolves nothing", async () => {
+    const [sound] = await observe(chainBroken, [{ service: ledger.name, value: 0 }]);
+    const [broken] = await observe(chainBroken, [{ service: ledger.name, value: 1 }]);
+    const [silent] = await observe(chainBroken, []);
+    expect(sound.breached).toBe(false);
+    expect(reconcile(chainBroken, broken, null, T0)).toMatchObject({ kind: "open", severity: "critical" });
+    const firing = { id: 1, state: "firing", pendingSince: null, severity: "critical" } as const;
+    expect(reconcile(chainBroken, silent, firing, T0).kind).toBe("none");
+  });
+
+  it("breaches when the check has not ended for too long", async () => {
+    const [at] = await observe(chainUnchecked, [{ service: ledger.name, value: CHAIN_CHECK_AGE_SECONDS }]);
+    const [past] = await observe(chainUnchecked, [{ service: ledger.name, value: CHAIN_CHECK_AGE_SECONDS + 1 }]);
+    expect([at.breached, past.breached]).toEqual([false, true]);
+  });
+
+  it("waits before it reports records that are not linked: at one scrape, that is traffic", async () => {
+    const [waiting] = await observe(chainUnlinked, [{ service: ledger.name, value: 3 }]);
+    expect(reconcile(chainUnlinked, waiting, null, T0)).toMatchObject({ kind: "open", state: "pending" });
   });
 });
 
