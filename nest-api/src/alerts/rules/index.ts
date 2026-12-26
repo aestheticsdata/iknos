@@ -5,6 +5,7 @@ import {
   chainUnlinked,
   kafkaDeadLetters,
   kafkaWriterLag,
+  messagesSetAside,
   outboxLag,
   trialBalance,
 } from "./gauge-rules";
@@ -39,6 +40,7 @@ export const rulesFor = (host: string): Rule[] => [
   errorRate,
   latencyP95,
   outboxLag,
+  messagesSetAside,
   chainUnchecked,
   chainUnlinked,
   kafkaWriterLag,

@@ -7,6 +7,7 @@ import {
   chainUnlinked,
   kafkaDeadLetters,
   kafkaWriterLag,
+  messagesSetAside,
   outboxLag,
   trialBalance,
 } from "./gauge-rules";
@@ -74,6 +75,15 @@ describe("outbox_lag", () => {
     const [past] = await observe(outboxLag, [{ service: ledger.name, value: OUTBOX_LAG_SECONDS + 1 }]);
     expect(at.breached).toBe(false);
     expect(past.breached).toBe(true);
+  });
+});
+
+describe("messages_set_aside", () => {
+  it("fires on the first message given up, without waiting", async () => {
+    const [none] = await observe(messagesSetAside, [{ service: ledger.name, value: 0 }]);
+    const [one] = await observe(messagesSetAside, [{ service: ledger.name, value: 1 }]);
+    expect(none.breached).toBe(false);
+    expect(reconcile(messagesSetAside, one, null, T0)).toMatchObject({ kind: "open", state: "firing" });
   });
 });
 

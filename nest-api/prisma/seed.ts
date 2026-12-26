@@ -756,6 +756,7 @@ const SERVICES: {
    * the name `ContainerLogSpool` gives to their logs. `cartwell.conf` writes its own access log in the `main`
    * format, which also carries the `/api/` requests, so it sits on the front's row. The services without a
    * health URL have no port on the server to probe.
+   * The gateway passes their `/metrics` on. Kafka, RabbitMQ, the front and the simulators publish none.
    */
   {
     name: "cartwell-front",
@@ -769,42 +770,42 @@ const SERVICES: {
     name: "cartwell-gateway",
     pm2Name: "cartwell-gateway",
     host: KS_5,
-    metricsUrl: null,
+    metricsUrl: "http://127.0.0.1:9200/metrics",
     healthUrl: "http://127.0.0.1:9200/health",
   },
   {
     name: "cartwell-cart",
     pm2Name: "cartwell-cart",
     host: KS_5,
-    metricsUrl: null,
+    metricsUrl: "http://127.0.0.1:9200/metrics/cart",
     healthUrl: null,
   },
   {
     name: "cartwell-catalogue",
     pm2Name: "cartwell-catalogue",
     host: KS_5,
-    metricsUrl: null,
+    metricsUrl: "http://127.0.0.1:9200/metrics/catalogue",
     healthUrl: null,
   },
   {
     name: "cartwell-fulfilment",
     pm2Name: "cartwell-fulfilment",
     host: KS_5,
-    metricsUrl: null,
+    metricsUrl: "http://127.0.0.1:9200/metrics/fulfilment",
     healthUrl: null,
   },
   {
     name: "cartwell-identity",
     pm2Name: "cartwell-identity",
     host: KS_5,
-    metricsUrl: null,
+    metricsUrl: "http://127.0.0.1:9200/metrics/identity",
     healthUrl: null,
   },
   {
     name: "cartwell-inventory",
     pm2Name: "cartwell-inventory",
     host: KS_5,
-    metricsUrl: null,
+    metricsUrl: "http://127.0.0.1:9200/metrics/inventory",
     healthUrl: null,
   },
   {
@@ -818,21 +819,21 @@ const SERVICES: {
     name: "cartwell-notifications",
     pm2Name: "cartwell-notifications",
     host: KS_5,
-    metricsUrl: null,
+    metricsUrl: "http://127.0.0.1:9200/metrics/notifications",
     healthUrl: null,
   },
   {
     name: "cartwell-orders",
     pm2Name: "cartwell-orders",
     host: KS_5,
-    metricsUrl: null,
+    metricsUrl: "http://127.0.0.1:9200/metrics/orders",
     healthUrl: null,
   },
   {
     name: "cartwell-payments",
     pm2Name: "cartwell-payments",
     host: KS_5,
-    metricsUrl: null,
+    metricsUrl: "http://127.0.0.1:9200/metrics/payments",
     healthUrl: null,
   },
   {
@@ -846,7 +847,7 @@ const SERVICES: {
     name: "cartwell-search",
     pm2Name: "cartwell-search",
     host: KS_5,
-    metricsUrl: null,
+    metricsUrl: "http://127.0.0.1:9200/metrics/search",
     healthUrl: null,
   },
   {
