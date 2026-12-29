@@ -943,6 +943,36 @@ const SERVICES: {
     metricsUrl: "http://127.0.0.1:9900/metrics",
     healthUrl: "http://127.0.0.1:9900/health",
   },
+  /**
+   * Evensum: the fictional clearing house of the demos, on ks-b under pm2 (EVS-10). Four processes: the site, the core, the
+   * notices and the archive. `evensum.access.log` carries the `/api/` requests too, so it sits on the site's row. nginx
+   * sends neither `/health` nor `/metrics` to a service.
+   */
+  {
+    name: "evensum-web",
+    pm2Name: "evensum-web",
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:3047/health",
+    logGlob: "/var/log/nginx/evensum.access.log",
+  },
+  {
+    name: "evensum-core",
+    pm2Name: "evensum-core",
+    metricsUrl: "http://127.0.0.1:9800/metrics",
+    healthUrl: "http://127.0.0.1:9800/health",
+  },
+  {
+    name: "evensum-notices",
+    pm2Name: "evensum-notices",
+    metricsUrl: "http://127.0.0.1:9801/metrics",
+    healthUrl: "http://127.0.0.1:9801/health",
+  },
+  {
+    name: "evensum-archive",
+    pm2Name: "evensum-archive",
+    metricsUrl: "http://127.0.0.1:9802/metrics",
+    healthUrl: "http://127.0.0.1:9802/health",
+  },
   // The two that arrive with IKN-52. Their lines were already being tailed — the glob does not
   // consult this table — so what these rows unlock is reaching them: the rail is the only way in.
   //

@@ -83,8 +83,10 @@ export const TRIAL_BALANCE_GAUGE = "concordis_trial_balance_difference_minor";
 export const OUTBOX_LAG_GAUGE = "concordis_outbox_lag_seconds";
 export const CARTWELL_OUTBOX_LAG_GAUGE = "cartwell_outbox_lag_seconds";
 export const TRADEWELL_OUTBOX_LAG_GAUGE = "tradewell_outbox_lag_seconds";
+export const EVENSUM_OUTBOX_LAG_GAUGE = "evensum_outbox_lag_seconds";
 export const TRADEWELL_TRIAL_BALANCE_GAUGE = "tradewell_ledger_trial_balance_difference_cents";
 export const MESSAGES_SET_ASIDE_GAUGE = "cartwell_messages_set_aside";
+export const EVENSUM_MESSAGES_SET_ASIDE_GAUGE = "evensum_messages_set_aside";
 
 /**
  * A double-entry ledger whose debits and credits no longer sum to the same amount.
@@ -125,7 +127,7 @@ export const outboxLag: Rule = {
   evaluate: (ctx) =>
     observeGauge(
       ctx,
-      [OUTBOX_LAG_GAUGE, CARTWELL_OUTBOX_LAG_GAUGE, TRADEWELL_OUTBOX_LAG_GAUGE],
+      [OUTBOX_LAG_GAUGE, CARTWELL_OUTBOX_LAG_GAUGE, TRADEWELL_OUTBOX_LAG_GAUGE, EVENSUM_OUTBOX_LAG_GAUGE],
       (value) => value > OUTBOX_LAG_SECONDS,
     ),
 };
@@ -138,11 +140,12 @@ export const messagesSetAside: Rule = {
   key: "messages_set_aside",
   severity: "warning",
   title: "Messages set aside",
-  expr: `${MESSAGES_SET_ASIDE_GAUGE} > 0`,
+  expr: "messages_set_aside > 0",
   forMs: MESSAGES_SET_ASIDE_FOR_MS,
   threshold: 0,
   unit: "count",
-  evaluate: (ctx) => observeGauge(ctx, MESSAGES_SET_ASIDE_GAUGE, (value) => value > 0),
+  evaluate: (ctx) =>
+    observeGauge(ctx, [MESSAGES_SET_ASIDE_GAUGE, EVENSUM_MESSAGES_SET_ASIDE_GAUGE], (value) => value > 0),
 };
 
 export const CHAIN_FINDINGS_GAUGE = "concordis_chain_findings";

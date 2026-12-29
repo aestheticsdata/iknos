@@ -135,22 +135,35 @@ describe("kafka_dead_letters", () => {
 });
 
 describe("the names a rule asks for", () => {
-  it("include Tradewell's beside Concordis's", async () => {
+  const askedBy = async (rules: Rule[]) => {
     const asked: unknown[] = [];
     const $queryRaw = async (_text: unknown, ...values: { values?: unknown[] }[]) => {
       asked.push(...values.flatMap((value) => value.values ?? []));
       return [];
     };
     const prisma = { $queryRaw } as unknown as PrismaService;
-    for (const rule of [trialBalance, outboxLag, chainBroken, chainUnchecked, chainUnlinked]) {
+    for (const rule of rules) {
       await rule.evaluate({ prisma, now: T0, targets: [ledger], signals: async () => null });
     }
-    expect(asked.filter((name) => String(name).startsWith("tradewell_"))).toEqual([
+    return asked.map(String);
+  };
+
+  it("include Tradewell's beside Concordis's", async () => {
+    const asked = await askedBy([trialBalance, outboxLag, chainBroken, chainUnchecked, chainUnlinked]);
+    expect(asked.filter((name) => name.startsWith("tradewell_"))).toEqual([
       "tradewell_ledger_trial_balance_difference_cents",
       "tradewell_outbox_lag_seconds",
       "tradewell_ledger_chain_findings",
       "tradewell_ledger_chain_check_age_seconds",
       "tradewell_ledger_chain_waiting_records",
+    ]);
+  });
+
+  it("include Evensum's, for its outbox and its messages set aside", async () => {
+    const asked = await askedBy([outboxLag, messagesSetAside]);
+    expect(asked.filter((name) => name.startsWith("evensum_"))).toEqual([
+      "evensum_outbox_lag_seconds",
+      "evensum_messages_set_aside",
     ]);
   });
 });
