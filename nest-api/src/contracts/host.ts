@@ -18,7 +18,7 @@ import type { SignalPoint } from "./service-signals";
 /**
  * What a reading means against the alert rules' thresholds.
  *
- * `none` is a metric no alert rule watches — CPU and memory today. It is not `ok`: a green bar
+ * `none` is a metric no alert rule watches — the CPU today. It is not `ok`: a green bar
  * would claim a threshold was checked when none exists, and the day the alert engine grows a CPU
  * rule the bar starts colouring without the front changing.
  */

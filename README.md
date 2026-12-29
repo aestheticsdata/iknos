@@ -571,6 +571,7 @@ hosts, per-user roles. The schema keeps each of those additive.
 | [`specs/2026-08-09-iknos-ui-design.md`](docs/superpowers/specs/2026-08-09-iknos-ui-design.md) | UI design and information architecture, from the mockup |
 | [`plans/2026-08-10-iknos-m1-logs-nestjs.md`](docs/superpowers/plans/2026-08-10-iknos-m1-logs-nestjs.md) | M1 implementation plan, 31 tasks, TDD step by step |
 | [`design/`](docs/design/) | The mockup, and the exploration that produced it |
+| [`memory-alert.md`](docs/memory-alert.md) | The alert on a server short of memory: what it watches, its lines, what to do |
 | [`kafka-tutorial.md`](docs/kafka-tutorial.md) | Kafka from zero: what it is, why Iknos uses it, and how a log line travels through it |
 | [`adr/0001-kafka-between-ingestion-and-storage.md`](docs/adr/0001-kafka-between-ingestion-and-storage.md) | The decision behind it, with the rejected options and every crash point |
 | [`/api/docs-json`](https://iknos.1991computer.com/api/docs-json) | The OpenAPI document (IKN-120): the ingest and OTLP contracts for the apps that call Iknos, every route of the front. Read it in [Itinera](https://itinera.1991computer.com/reference/iknos), which replaced Swagger UI (IKN-123); `pnpm --dir nest-api openapi:export` writes `openapi.json` |

@@ -25,6 +25,7 @@ export const RULE_KEYS = [
   "process_restart",
   "no_logs",
   "disk_space",
+  "memory_usage",
   "error_rate",
   "latency_p95",
   "browser_errors",
@@ -73,7 +74,7 @@ export type Observation = {
   service: string;
   value: number | null;
   breached: boolean;
-  /** Overrides the rule's severity for this observation. Only `disk_space` uses it. */
+  /** Overrides the rule's severity for this observation. Only `disk_space` and `memory_usage` use it. */
   severity?: Severity;
 };
 

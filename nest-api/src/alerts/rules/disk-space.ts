@@ -1,5 +1,5 @@
-import { HOST_LEVEL } from "@contracts/host";
 import { DISK_FOR_MS, DISK_WARN_PCT, diskLevel, HOST_SAMPLE_FRESH_MS } from "../thresholds";
+import { type HostUsageRow, observeHosts } from "./host-usage";
 
 import type { Observation, Rule } from "../rule";
 
@@ -17,8 +17,8 @@ import type { Observation, Rule } from "../rule";
  * different question about a different mount, and a rule re-reading a cached value five times a
  * cycle would be measuring the cache.
  *
- * The severity is chosen **per observation** — warning at 85 %, critical at 95 % — which is the
- * only reason `Observation.severity` exists.
+ * The severity is chosen **per observation** — warning at 85 %, critical at 95 % — as the
+ * memory's is.
  */
 export const diskSpace = (host: string): Rule => ({
   key: "disk_space",
@@ -32,34 +32,12 @@ export const diskSpace = (host: string): Rule => ({
   async evaluate(ctx): Promise<Observation[]> {
     // The newest sample of every host inside the window (IKN-122): each machine's disk is its own
     // alert, scoped to its own name.
-    const rows = await ctx.prisma.$queryRaw<{ host: string; used: bigint | null; total: bigint | null }[]>`
+    const rows = await ctx.prisma.$queryRaw<HostUsageRow[]>`
       SELECT s.host AS host, s.disk_used_bytes AS used, s.disk_total_bytes AS total
         FROM host_sample s
         JOIN (SELECT host, MAX(ts) AS ts FROM host_sample WHERE ts >= ${new Date(ctx.now - HOST_SAMPLE_FRESH_MS)} GROUP BY host) latest
           ON latest.host = s.host AND latest.ts = s.ts`;
 
-    // No sample at all from this API's own host means its sampler is not running, which is not a
-    // disk reading: an observation with no value, as before.
-    const own = rows.some((row) => row.host === host) ? [] : [{ service: host, value: null, breached: false }];
-
-    return [...own, ...rows.map(observe)];
+    return observeHosts({ host, rows, levelOf: diskLevel });
   },
 });
-
-/** One host's newest sample against the two lines. */
-function observe(row: { host: string; used: bigint | null; total: bigint | null }): Observation {
-  // The columns are nullable and null means statfs refused — never 0 %.
-  if (row.used === null || row.total === null || Number(row.total) === 0) {
-    return { service: row.host, value: null, breached: false };
-  }
-
-  const pct = (Number(row.used) / Number(row.total)) * 100;
-  const level = diskLevel(pct);
-
-  return {
-    service: row.host,
-    value: Number(pct.toFixed(1)),
-    breached: level !== HOST_LEVEL.ok,
-    severity: level === HOST_LEVEL.critical ? "critical" : "warning",
-  };
-}
