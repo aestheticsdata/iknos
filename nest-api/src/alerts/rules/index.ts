@@ -11,6 +11,7 @@ import {
 } from "./gauge-rules";
 import { healthDown } from "./health-down";
 import { actionFailures, browserErrors } from "./log-content-rules";
+import { memoryUsage } from "./memory-usage";
 import { errorRate, latencyP95 } from "./metric-rules";
 import { noLogs } from "./no-logs";
 import { processRestart } from "./process-restart";
@@ -19,7 +20,7 @@ import type { Rule } from "../rule";
 
 /**
  * The rules, in the order a pass evaluates them (IKN-10). A function of the host's label
- * because the disk rule opens its alert under that name (IKN-65).
+ * because the disk and memory rules open their alerts under that name (IKN-65).
  *
  * Critical first, which is only cosmetic here — each rule is isolated and the order of evaluation
  * changes no outcome — but it means the log line a failing pass writes reads in the same order as
@@ -37,6 +38,7 @@ export const rulesFor = (host: string): Rule[] => [
   actionFailures,
   processRestart,
   diskSpace(host),
+  memoryUsage(host),
   errorRate,
   latencyP95,
   outboxLag,

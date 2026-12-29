@@ -29,7 +29,7 @@ export type AlertState = "pending" | "firing" | "resolved";
 export type AlertRow = {
   id: number;
   ruleKey: string;
-  /** The scope, not a culprit — `disk_space` carries the host's own name. */
+  /** The scope, not a culprit — `disk_space` and `memory_usage` carry the host's own name. */
   service: string;
   severity: Severity;
   title: string;

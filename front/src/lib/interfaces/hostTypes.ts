@@ -11,7 +11,7 @@ import type { Meta } from "@lib/logTypes";
 import type { SignalPoint } from "@lib/serviceTypes";
 
 /**
- * Mirrors `contracts/host.ts`. `none` is a gauge no alert rule watches — CPU and memory today —
+ * Mirrors `contracts/host.ts`. `none` is a gauge no alert rule watches — the CPU today —
  * and it is drawn neutral rather than green: green would claim a threshold was checked.
  */
 export const HOST_LEVEL = {

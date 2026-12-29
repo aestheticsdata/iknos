@@ -59,11 +59,11 @@ describe("toReading", () => {
     expect(reading.disk.level).toBe(HOST_LEVEL.warning);
   });
 
-  it("leaves CPU and memory unlevelled — no alert rule watches them", () => {
+  it("leaves the CPU unlevelled, and levels the memory on its rule", () => {
     const reading = toReading(sample({ cpuPct: 99, memUsedBytes: 8n * GiB }), 4);
 
     expect(reading.cpuLevel).toBe(HOST_LEVEL.none);
-    expect(reading.memory.level).toBe(HOST_LEVEL.none);
+    expect(reading.memory.level).toBe(HOST_LEVEL.critical);
   });
 
   it("reads a refused statfs as unknown, never as an empty disk", () => {
@@ -100,7 +100,7 @@ describe("overallLevel", () => {
   });
 
   it("is none when nothing watched could be read", () => {
-    expect(overallLevel(toReading(sample({ diskUsedBytes: null }), 4))).toBe(HOST_LEVEL.none);
+    expect(overallLevel(toReading(sample({ diskUsedBytes: null, memTotalBytes: 0n }), 4))).toBe(HOST_LEVEL.none);
   });
 });
 

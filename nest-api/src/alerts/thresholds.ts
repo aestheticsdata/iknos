@@ -107,6 +107,24 @@ export const HOST_SAMPLE_FRESH_MS = 10 * 60_000;
 /** A five-minute `for`. Disk crossing a line and coming back is a log rotation, not an incident. */
 export const DISK_FOR_MS = 5 * 60_000;
 
+/* ── memory_usage ───────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * On a 31 GB server, 75 % leaves about 8 GB available (two CI jobs), and 90 % about 3 GB (one, barely).
+ * The panel colours its memory gauge by `memoryLevel`, so it and the rule cannot disagree.
+ */
+export const MEMORY_WARN_PCT = 75;
+export const MEMORY_CRITICAL_PCT = 90;
+
+export function memoryLevel(pct: number): HostLevel {
+  if (pct > MEMORY_CRITICAL_PCT) return HOST_LEVEL.critical;
+  if (pct > MEMORY_WARN_PCT) return HOST_LEVEL.warning;
+  return HOST_LEVEL.ok;
+}
+
+/** Longer than a build's peak: a line crossed for a minute is a CI job, not a shortage. */
+export const MEMORY_FOR_MS = 5 * 60_000;
+
 /* ── error_rate / latency_p95 ───────────────────────────────────────────────────────────────── */
 
 /** The range both metric rules ask `SignalsService` for. */

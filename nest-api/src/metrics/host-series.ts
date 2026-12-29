@@ -1,4 +1,4 @@
-import { diskLevel } from "@alerts/thresholds";
+import { diskLevel, memoryLevel } from "@alerts/thresholds";
 import { HOST_LEVEL, type HostGauge, type HostLevel, type HostReading } from "@contracts/host";
 
 import type { SignalPoint } from "@contracts/service-signals";
@@ -26,9 +26,9 @@ function percentOf(used: bigint | null, total: bigint | null): number | null {
 }
 
 /**
- * A used/total pair as a gauge, levelled by `levelOf` — or `none` when no alert rule watches it.
+ * A used/total pair as a gauge, levelled by `levelOf`.
  */
-function gauge(used: bigint | null, total: bigint | null, levelOf: ((pct: number) => HostLevel) | null): HostGauge {
+function gauge(used: bigint | null, total: bigint | null, levelOf: (pct: number) => HostLevel): HostGauge {
   const pct = percentOf(used, total);
   if (pct === null) return { pct: null, usedBytes: null, totalBytes: null, level: HOST_LEVEL.unknown };
 
@@ -38,22 +38,21 @@ function gauge(used: bigint | null, total: bigint | null, levelOf: ((pct: number
     totalBytes: Number(total),
     // Levelled before rounding, exactly as the rule sees it: 85.04 % is past the line, and
     // rounding first would print it as a green 85.0.
-    level: levelOf === null ? HOST_LEVEL.none : levelOf(pct),
+    level: levelOf(pct),
   };
 }
 
 /**
  * The newest row as the panel's headline values.
  *
- * Only the disk is levelled: it is the only gauge an alert rule watches (`disk_space`, IKN-10),
- * and colouring CPU or memory on numbers no alert shares is the disagreement the ticket exists to
- * rule out.
+ * The disk and the memory are levelled, on the lines of their alert rules (`disk_space`, IKN-10, and
+ * `memory_usage`, IKN-155). The CPU is not: no alert watches it, and a colour would claim one does.
  */
 export function toReading(row: HostSampleRow, cores: number): HostReading {
   return {
     cpuPct: row.cpuPct === null ? null : round1(row.cpuPct),
     cpuLevel: row.cpuPct === null ? HOST_LEVEL.unknown : HOST_LEVEL.none,
-    memory: gauge(row.memUsedBytes, row.memTotalBytes, null),
+    memory: gauge(row.memUsedBytes, row.memTotalBytes, memoryLevel),
     disk: gauge(row.diskUsedBytes, row.diskTotalBytes, diskLevel),
     load1: round2(row.load1),
     load5: round2(row.load5),
