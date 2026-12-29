@@ -924,6 +924,25 @@ const SERVICES: {
     metricsUrl: "http://127.0.0.1:9701/metrics",
     healthUrl: "http://127.0.0.1:9701/health",
   },
+  /*
+   * Mintwell: the fictional central bank of the demos, on ks-5-canada under pm2 (AER-11). `mintwell.access.log` carries the
+   * `/api/` requests too, so it sits on the front's row. nginx sends neither `/health` nor `/metrics` to the API.
+   */
+  {
+    name: "mintwell-front",
+    pm2Name: "mintwell-web",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "https://mintwell.1991computer.com/",
+    logGlob: "/var/log/nginx/mintwell.access.log",
+  },
+  {
+    name: "mintwell-api",
+    pm2Name: "mintwell-api",
+    host: KS_5,
+    metricsUrl: "http://127.0.0.1:9900/metrics",
+    healthUrl: "http://127.0.0.1:9900/health",
+  },
   // The two that arrive with IKN-52. Their lines were already being tailed — the glob does not
   // consult this table — so what these rows unlock is reaching them: the rail is the only way in.
   //
