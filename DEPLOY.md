@@ -305,6 +305,20 @@ simply has none.
 The seed's upsert leaves existing rows alone, so on ks-b a new `hosts` or `logGlob` value is an
 `UPDATE service SET …` by hand, as worldweathr's health URL was.
 
+### A new row reaches production by hand
+
+No deploy runs the seed: a row merged into `nest-api/prisma/seed.ts` is not in the registry yet. Once the release is out, on
+ks-5-canada, which holds the database of both hosts:
+
+```bash
+cd /var/www/iknos/nest-api
+export DATABASE_URL=$(node -p "require('/var/www/iknos/ecosystem.config.js').apps.find(a => a.name === 'iknos-api').env_production.DATABASE_URL")
+pnpm seed
+```
+
+It adds the missing rows and leaves the others alone, but **removes every row `seed.ts` does not have**. The collectors read
+the registry at each cycle, so nothing is restarted.
+
 ### What this can and cannot see
 
 - **The live file only.** logrotate's gzipped generations are out of scope: a tailer follows
