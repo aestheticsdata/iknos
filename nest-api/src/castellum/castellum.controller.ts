@@ -1,0 +1,38 @@
+import { Public } from "@auth/public.decorator";
+import { timingSafeCompare } from "@common/timing-safe";
+import { parseEnv } from "@config/env.validation";
+import { Controller, Get, Req, ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
+import { CastellumService } from "./castellum.service";
+
+import type { ServiceStates } from "@contracts/castellum";
+import type { Request } from "express";
+
+const BEARER = /^Bearer (.+)$/;
+
+/**
+ * Castellum's read of the whole registry: is each service up, and what traffic it has (IKN-154).
+ *
+ * `@Public()` because Castellum has no Iknos session, and the bearer token stands in for one, as for
+ * `/api/sli`. Castellum's API is on ks-b, and nginx lets nobody else through.
+ */
+@ApiTags("castellum")
+@Controller("api/castellum")
+export class CastellumController {
+  private readonly token: string | null;
+
+  constructor(private readonly castellum: CastellumService) {
+    this.token = parseEnv({ ...process.env }).castellumToken;
+  }
+
+  /** Status, requests a minute, 5xx share and p95 of every service. What Iknos does not know is `null`. */
+  @Public()
+  @Get("services")
+  async services(@Req() req: Request): Promise<ServiceStates> {
+    if (!this.token) throw new ServiceUnavailableException("the Castellum route is not configured");
+    const presented = BEARER.exec(req.headers.authorization ?? "")?.[1] ?? "";
+    if (!timingSafeCompare(this.token, presented)) throw new UnauthorizedException();
+
+    return this.castellum.services();
+  }
+}

@@ -75,6 +75,13 @@ describe("parseEnv", () => {
     expect(parseEnv({ ...full, IKNOS_NGINX_SHARED_LOG: "" }).nginxSharedLog).toBeNull();
   });
 
+  it("reads a blank Castellum token as not configured, and refuses a short one (IKN-154)", () => {
+    expect(parseEnv(full).castellumToken).toBeNull();
+    expect(parseEnv({ ...full, IKNOS_CASTELLUM_TOKEN: "" }).castellumToken).toBeNull();
+    expect(parseEnv({ ...full, IKNOS_CASTELLUM_TOKEN: "t".repeat(24) }).castellumToken).toBe("t".repeat(24));
+    expect(() => parseEnv({ ...full, IKNOS_CASTELLUM_TOKEN: "short" })).toThrow(/IKNOS_CASTELLUM_TOKEN/);
+  });
+
   it("caps OTLP requests at 120 a minute per token and 240 per address unless told otherwise (IKN-87)", () => {
     expect(parseEnv(full).otlpTokenRatePerMinute).toBe(120);
     expect(parseEnv(full).otlpIpRatePerMinute).toBe(240);

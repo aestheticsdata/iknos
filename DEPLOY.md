@@ -305,6 +305,20 @@ simply has none.
 The seed's upsert leaves existing rows alone, so on ks-b a new `hosts` or `logGlob` value is an
 `UPDATE service SET …` by hand, as worldweathr's health URL was.
 
+### A new row reaches production by hand
+
+No deploy runs the seed: a row merged into `nest-api/prisma/seed.ts` is not in the registry yet. Once the release is out, on
+ks-5-canada, which holds the database of both hosts:
+
+```bash
+cd /var/www/iknos/nest-api
+export DATABASE_URL=$(node -p "require('/var/www/iknos/ecosystem.config.js').apps.find(a => a.name === 'iknos-api').env_production.DATABASE_URL")
+pnpm seed
+```
+
+It adds the missing rows and leaves the others alone, but **removes every row `seed.ts` does not have**. The collectors read
+the registry at each cycle, so nothing is restarted.
+
 ### What this can and cannot see
 
 - **The live file only.** logrotate's gzipped generations are out of scope: a tailer follows
@@ -488,4 +502,27 @@ network. One value, generated on the box, goes in `/var/www/iknos/ecosystem.conf
 `pm2 startOrReload <file> --env production --update-env` in each. Without it the routes answer 503 and
 Itinera's panel says Iknos is not connected. `deploy/nginx/iknos.conf` refuses `/api/itinera` from
 outside.
+
+## Castellum's read (IKN-154)
+
+`GET /api/castellum/services` answers one row per service of the registry: `status`, `checkedAt`, and three figures over
+the last 10 minutes. What Iknos does not know is `null`, never 0.
+
+- **`up`**: the last health probe is under 90 seconds old and got a 2xx. Without a current probe, the last `/metrics`
+  scrape that worked is under 90 seconds old.
+- **`down`**: the last health probe is under 90 seconds old and failed.
+- **`unknown`**: neither is that recent. Nothing checks the service, its scrape fails, or its collector stopped.
+- **`checkedAt`**: the last probe or successful scrape, `null` after a day without either. A log line does not count: nginx
+  writes one for a service that is down.
+- **The figures** come from the app's own `http_requests_total` when it publishes one, as in the service view, and from the
+  nginx access lines for the other sites. A front's lines can include its API's requests, when they share a vhost.
+
+Castellum's API is on ks-b and calls the public URL. Three steps, once the release is out:
+
+1. On ks-5-canada, a new value (`openssl rand -base64 24`) in `/var/www/iknos/ecosystem.config.js` as
+   `IKNOS_CASTELLUM_TOKEN`, then `pm2 startOrReload <file> --env production --update-env`. The same value goes to Castellum's
+   API. Without it the route answers 503.
+2. `deploy/nginx/iknos.conf` installed on ks-5-canada, as any vhost change: it lets ks-b's two addresses through, nobody else.
+3. From anywhere but ks-b, `curl -s -o /dev/null -w '%{http_code}\n' https://iknos.1991computer.com/api/castellum/services`
+   answers 403.
 
