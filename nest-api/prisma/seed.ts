@@ -877,6 +877,26 @@ const SERVICES: {
     metricsUrl: "http://127.0.0.1:9500/metrics",
     healthUrl: "http://127.0.0.1:9500/health",
   },
+  /*
+   * Clearcent: the fictional payment processor of the demos, on ks-5-canada under pm2 (IKN-154). `clearcent.access.log`
+   * is in the `main` format and carries the `/api/` requests too, so it sits on the front's row. nginx answers 404 on
+   * `/health` and does not send `/metrics` to the API: both are asked on the server itself.
+   */
+  {
+    name: "clearcent-front",
+    pm2Name: "clearcent-front",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:3045/health",
+    logGlob: "/var/log/nginx/clearcent.access.log",
+  },
+  {
+    name: "clearcent-api",
+    pm2Name: "clearcent-api",
+    host: KS_5,
+    metricsUrl: "http://127.0.0.1:9600/metrics",
+    healthUrl: "http://127.0.0.1:9600/health",
+  },
   // The two that arrive with IKN-52. Their lines were already being tailed — the glob does not
   // consult this table — so what these rows unlock is reaching them: the rail is the only way in.
   //

@@ -1,6 +1,6 @@
 import { hostname } from "node:os";
 import { plainToInstance } from "class-transformer";
-import { IsIn, IsInt, IsOptional, IsString, Max, Min, MinLength, validateSync } from "class-validator";
+import { IsIn, IsInt, IsOptional, IsString, Max, Min, MinLength, ValidateIf, validateSync } from "class-validator";
 import { ROLE } from "./role";
 import { DEFAULT_KAFKA_BROKER, INGEST_TRANSPORT } from "./transport";
 
@@ -186,6 +186,17 @@ class EnvironmentVariables {
   IKNOS_ITINERA_TOKEN?: string;
 
   /**
+   * The bearer token Castellum's API presents on `GET /api/castellum/services` (IKN-154). Optional:
+   * absent or blank, the route answers 503. A secret, held only by Castellum's API on ks-b.
+   */
+  @ValidateIf((env: EnvironmentVariables) => Boolean(env.IKNOS_CASTELLUM_TOKEN?.trim()))
+  @IsString()
+  @MinLength(24, {
+    message: "IKNOS_CASTELLUM_TOKEN must be at least 24 characters — generate one with `openssl rand -base64 24`",
+  })
+  IKNOS_CASTELLUM_TOKEN?: string;
+
+  /**
    * The name the host badge shows, and the scope a host-wide alert opens under (IKN-65).
    *
    * **Optional, and `os.hostname()` when unset** — so a laptop with nothing configured says its own
@@ -323,6 +334,8 @@ export type Config = {
   sliToken: string | null;
   /** IKN-124. `null` when unset — `/api/itinera/*` then answers 503. */
   itineraToken: string | null;
+  /** IKN-154. `null` when unset or blank — `/api/castellum/services` then answers 503. */
+  castellumToken: string | null;
   /** IKN-65. `IKNOS_HOST_LABEL`, else the machine's own hostname — never empty. */
   hostLabel: string;
   /** IKN-122. `central` unless `IKNOS_ROLE` says otherwise. */
@@ -395,6 +408,7 @@ export function parseEnv(source: Record<string, unknown>): Config {
       .filter((origin) => origin !== ""),
     sliToken: parsed.IKNOS_SLI_TOKEN ?? null,
     itineraToken: parsed.IKNOS_ITINERA_TOKEN ?? null,
+    castellumToken: parsed.IKNOS_CASTELLUM_TOKEN?.trim() || null,
     // `||`, not `??`: a label set to blank is a mistake in a config file, not a request for no name.
     hostLabel: parsed.IKNOS_HOST_LABEL?.trim() || hostname(),
     role: parsed.IKNOS_ROLE ?? ROLE.central,

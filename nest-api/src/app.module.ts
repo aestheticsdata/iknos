@@ -16,6 +16,7 @@ import { ConfigModule } from "@nestjs/config";
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { OtlpModule } from "@otlp/otlp.module";
 import { RedisModule } from "@redis/redis.module";
+import { CastellumModule } from "@src/castellum/castellum.module";
 import { ItineraModule } from "@src/itinera/itinera.module";
 import { ScrapeModule } from "@src/scrape/scrape.module";
 import { SliModule } from "@src/sli/sli.module";
@@ -34,6 +35,7 @@ import { HealthController } from "./health.controller";
  * (IKN-10, IKN-15) are in. M3 is complete; on-demand whois for client addresses (IKN-73) is M4.
  * OTLP traces from the Officina apps, with their per-application write tokens, are IKN-87. The
  * request indicators Zeus reads around a deploy (`GET /api/sli`) are IKN-88.
+ * Castellum's read of every service's health and traffic is IKN-154.
  */
 @Module({
   imports: [
@@ -75,6 +77,7 @@ import { HealthController } from "./health.controller";
     OtlpModule,
     SliModule,
     ItineraModule,
+    CastellumModule,
   ],
   controllers: [HealthController],
   providers: [

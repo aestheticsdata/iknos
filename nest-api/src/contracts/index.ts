@@ -39,6 +39,7 @@ export type {
 export type { AlertHistory, AlertTransition } from "./alert-history";
 export type { AlertCounts, AlertPage } from "./alert-page";
 export type { AlertRow, AlertState, Severity } from "./alert-row";
+export type { ServiceState, ServiceStates, ServiceStatus, TrafficFigures } from "./castellum";
 export type {
   CollectorFile,
   CollectorStatus,
