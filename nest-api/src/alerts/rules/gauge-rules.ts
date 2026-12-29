@@ -82,6 +82,8 @@ async function observeGauge(
 export const TRIAL_BALANCE_GAUGE = "concordis_trial_balance_difference_minor";
 export const OUTBOX_LAG_GAUGE = "concordis_outbox_lag_seconds";
 export const CARTWELL_OUTBOX_LAG_GAUGE = "cartwell_outbox_lag_seconds";
+export const TRADEWELL_OUTBOX_LAG_GAUGE = "tradewell_outbox_lag_seconds";
+export const TRADEWELL_TRIAL_BALANCE_GAUGE = "tradewell_ledger_trial_balance_difference_cents";
 export const MESSAGES_SET_ASIDE_GAUGE = "cartwell_messages_set_aside";
 
 /**
@@ -96,12 +98,12 @@ export const trialBalance: Rule = {
   key: "trial_balance",
   severity: "critical",
   title: "Trial balance not zero",
-  expr: `${TRIAL_BALANCE_GAUGE} != 0`,
+  expr: "trial_balance_difference != 0",
   forMs: TRIAL_BALANCE_FOR_MS,
   threshold: 0,
   // Cents, which no unit here spells; the expression names the gauge, and the gauge says cents.
   unit: null,
-  evaluate: (ctx) => observeGauge(ctx, TRIAL_BALANCE_GAUGE, (value) => value !== 0),
+  evaluate: (ctx) => observeGauge(ctx, [TRIAL_BALANCE_GAUGE, TRADEWELL_TRIAL_BALANCE_GAUGE], (value) => value !== 0),
 };
 
 /**
@@ -121,7 +123,11 @@ export const outboxLag: Rule = {
   // Seconds, which no unit here spells; the expression carries the `s`.
   unit: null,
   evaluate: (ctx) =>
-    observeGauge(ctx, [OUTBOX_LAG_GAUGE, CARTWELL_OUTBOX_LAG_GAUGE], (value) => value > OUTBOX_LAG_SECONDS),
+    observeGauge(
+      ctx,
+      [OUTBOX_LAG_GAUGE, CARTWELL_OUTBOX_LAG_GAUGE, TRADEWELL_OUTBOX_LAG_GAUGE],
+      (value) => value > OUTBOX_LAG_SECONDS,
+    ),
 };
 
 /**
@@ -143,6 +149,11 @@ export const CHAIN_FINDINGS_GAUGE = "concordis_chain_findings";
 export const CHAIN_CHECK_AGE_GAUGE = "concordis_chain_check_age_seconds";
 export const CHAIN_WAITING_GAUGE = "concordis_chain_waiting_records";
 
+/** The ledger of Tradewell (GLD-14) checks its chains the same way, every ten minutes too. */
+export const TRADEWELL_CHAIN_FINDINGS_GAUGE = "tradewell_ledger_chain_findings";
+export const TRADEWELL_CHAIN_CHECK_AGE_GAUGE = "tradewell_ledger_chain_check_age_seconds";
+export const TRADEWELL_CHAIN_WAITING_GAUGE = "tradewell_ledger_chain_waiting_records";
+
 /**
  * The history of a ledger no longer matches its fingerprints (PNW-25): somebody changed, removed or
  * added a record behind the application's back. Critical: nothing in the application does that.
@@ -151,11 +162,11 @@ export const chainBroken: Rule = {
   key: "chain_broken",
   severity: "critical",
   title: "Ledger history changed",
-  expr: `${CHAIN_FINDINGS_GAUGE} > 0`,
+  expr: "chain_findings > 0",
   forMs: CHAIN_BROKEN_FOR_MS,
   threshold: 0,
   unit: "count",
-  evaluate: (ctx) => observeGauge(ctx, CHAIN_FINDINGS_GAUGE, (value) => value > 0),
+  evaluate: (ctx) => observeGauge(ctx, [CHAIN_FINDINGS_GAUGE, TRADEWELL_CHAIN_FINDINGS_GAUGE], (value) => value > 0),
 };
 
 /** The chains are no longer checked, so `chain_broken` would stay quiet whatever happened. */
@@ -163,12 +174,17 @@ export const chainUnchecked: Rule = {
   key: "chain_unchecked",
   severity: "warning",
   title: "Ledger history no longer checked",
-  expr: `${CHAIN_CHECK_AGE_GAUGE} > ${CHAIN_CHECK_AGE_SECONDS}s`,
+  expr: `chain_check_age > ${CHAIN_CHECK_AGE_SECONDS}s`,
   forMs: CHAIN_UNCHECKED_FOR_MS,
   threshold: CHAIN_CHECK_AGE_SECONDS,
   // Seconds, which no unit here spells; the expression carries the `s`.
   unit: null,
-  evaluate: (ctx) => observeGauge(ctx, CHAIN_CHECK_AGE_GAUGE, (value) => value > CHAIN_CHECK_AGE_SECONDS),
+  evaluate: (ctx) =>
+    observeGauge(
+      ctx,
+      [CHAIN_CHECK_AGE_GAUGE, TRADEWELL_CHAIN_CHECK_AGE_GAUGE],
+      (value) => value > CHAIN_CHECK_AGE_SECONDS,
+    ),
 };
 
 /** Records that no fingerprint covers yet: until they are linked, a change to them does not show. */
@@ -176,11 +192,11 @@ export const chainUnlinked: Rule = {
   key: "chain_unlinked",
   severity: "warning",
   title: "Ledger records not fingerprinted",
-  expr: `${CHAIN_WAITING_GAUGE} > 0`,
+  expr: "chain_waiting_records > 0",
   forMs: CHAIN_UNLINKED_FOR_MS,
   threshold: 0,
   unit: "count",
-  evaluate: (ctx) => observeGauge(ctx, CHAIN_WAITING_GAUGE, (value) => value > 0),
+  evaluate: (ctx) => observeGauge(ctx, [CHAIN_WAITING_GAUGE, TRADEWELL_CHAIN_WAITING_GAUGE], (value) => value > 0),
 };
 
 /**

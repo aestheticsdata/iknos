@@ -897,6 +897,33 @@ const SERVICES: {
     metricsUrl: "http://127.0.0.1:9600/metrics",
     healthUrl: "http://127.0.0.1:9600/health",
   },
+  /*
+   * Tradewell: the fictional bank for companies of the demos, on ks-5-canada under pm2 (GLD-14). Three processes: the site,
+   * the API and the ledger, which has a database of its own. `tradewell.access.log` is in the `main` format and carries the
+   * `/api/` requests too, so it sits on the front's row. nginx sends neither `/health` nor `/metrics` to the API.
+   */
+  {
+    name: "tradewell-front",
+    pm2Name: "tradewell-web",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:3046/health",
+    logGlob: "/var/log/nginx/tradewell.access.log",
+  },
+  {
+    name: "tradewell-api",
+    pm2Name: "tradewell-api",
+    host: KS_5,
+    metricsUrl: "http://127.0.0.1:9700/metrics",
+    healthUrl: "http://127.0.0.1:9700/health",
+  },
+  {
+    name: "tradewell-ledger",
+    pm2Name: "tradewell-ledger",
+    host: KS_5,
+    metricsUrl: "http://127.0.0.1:9701/metrics",
+    healthUrl: "http://127.0.0.1:9701/health",
+  },
   // The two that arrive with IKN-52. Their lines were already being tailed — the glob does not
   // consult this table — so what these rows unlock is reaching them: the rail is the only way in.
   //

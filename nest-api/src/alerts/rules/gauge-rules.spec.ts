@@ -133,3 +133,24 @@ describe("kafka_dead_letters", () => {
     expect(reconcile(kafkaDeadLetters, one, null, T0)).toMatchObject({ kind: "open", state: "firing" });
   });
 });
+
+describe("the names a rule asks for", () => {
+  it("include Tradewell's beside Concordis's", async () => {
+    const asked: unknown[] = [];
+    const $queryRaw = async (_text: unknown, ...values: { values?: unknown[] }[]) => {
+      asked.push(...values.flatMap((value) => value.values ?? []));
+      return [];
+    };
+    const prisma = { $queryRaw } as unknown as PrismaService;
+    for (const rule of [trialBalance, outboxLag, chainBroken, chainUnchecked, chainUnlinked]) {
+      await rule.evaluate({ prisma, now: T0, targets: [ledger], signals: async () => null });
+    }
+    expect(asked.filter((name) => String(name).startsWith("tradewell_"))).toEqual([
+      "tradewell_ledger_trial_balance_difference_cents",
+      "tradewell_outbox_lag_seconds",
+      "tradewell_ledger_chain_findings",
+      "tradewell_ledger_chain_check_age_seconds",
+      "tradewell_ledger_chain_waiting_records",
+    ]);
+  });
+});
