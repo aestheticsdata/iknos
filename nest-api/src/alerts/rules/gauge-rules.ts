@@ -81,7 +81,6 @@ async function observeGauge(
 }
 
 export const TRIAL_BALANCE_GAUGE = "concordis_trial_balance_difference_minor";
-export const OUTBOX_LAG_GAUGE = "concordis_outbox_lag_seconds";
 export const CARTWELL_OUTBOX_LAG_GAUGE = "cartwell_outbox_lag_seconds";
 export const TRADEWELL_OUTBOX_LAG_GAUGE = "tradewell_outbox_lag_seconds";
 export const EVENSUM_OUTBOX_LAG_GAUGE = "evensum_outbox_lag_seconds";
@@ -110,11 +109,10 @@ export const trialBalance: Rule = {
 };
 
 /**
- * Messages waiting too long in a transactional outbox: the relay to the bank has stopped.
+ * Messages waiting too long in a transactional outbox: the relay has stopped, or whoever it writes to is down.
  *
- * The demo lets a visitor take the bank down on purpose, and the outbox is what makes that safe —
- * messages wait and go once the bank is back. So the threshold is well past any fault a visitor
- * plays with, and the `for` waits again on top of it.
+ * Messages wait and go once the other side is back, so a restart is nothing. The threshold is well
+ * past one, and the `for` waits again on top of it.
  */
 export const outboxLag: Rule = {
   key: "outbox_lag",
@@ -128,7 +126,7 @@ export const outboxLag: Rule = {
   evaluate: (ctx) =>
     observeGauge(
       ctx,
-      [OUTBOX_LAG_GAUGE, CARTWELL_OUTBOX_LAG_GAUGE, TRADEWELL_OUTBOX_LAG_GAUGE, EVENSUM_OUTBOX_LAG_GAUGE],
+      [CARTWELL_OUTBOX_LAG_GAUGE, TRADEWELL_OUTBOX_LAG_GAUGE, EVENSUM_OUTBOX_LAG_GAUGE],
       (value) => value > OUTBOX_LAG_SECONDS,
     ),
 };

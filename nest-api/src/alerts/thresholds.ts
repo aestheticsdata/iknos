@@ -172,8 +172,8 @@ export const GAUGE_FRESH_MS = 2 * 60_000;
 export const TRIAL_BALANCE_FOR_MS = 60_000;
 
 /**
- * Fifteen minutes with a message unsent. Concordis's demo lets a visitor take its bank down, and
- * the outbox holds messages until it is back — a fault played with is minutes, not a quarter-hour.
+ * Fifteen minutes with a message unsent. The outbox holds messages while the other side restarts,
+ * and that is minutes, not a quarter-hour.
  */
 export const OUTBOX_LAG_SECONDS = 15 * 60;
 
