@@ -185,6 +185,14 @@ export const OUTBOX_LAG_FOR_MS = 5 * 60_000;
 /** At once: the gauge counts what was given up for good, so waiting would only delay the news. */
 export const MESSAGES_SET_ASIDE_FOR_MS = 0;
 
+/* ── reader_lag (EVS-10) ─────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Longer than a reader takes to handle an event, its retries included. The threshold is zero: a clearing house has little
+ * traffic, and one event that nobody reads can be a settlement that no bank is told of.
+ */
+export const READER_LAG_FOR_MS = 5 * 60_000;
+
 /* ── chain_broken / chain_unchecked / chain_unlinked (PNW-25) ────────────────────────────────── */
 
 /** Two scrapes, as for the trial balance: one reading is not yet a pattern. */

@@ -7,6 +7,7 @@ import {
   kafkaWriterLag,
   messagesSetAside,
   outboxLag,
+  readerLag,
   trialBalance,
 } from "./gauge-rules";
 import { healthDown } from "./health-down";
@@ -42,6 +43,7 @@ export const rulesFor = (host: string): Rule[] => [
   errorRate,
   latencyP95,
   outboxLag,
+  readerLag,
   messagesSetAside,
   chainUnchecked,
   chainUnlinked,

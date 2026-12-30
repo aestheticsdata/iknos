@@ -9,6 +9,7 @@ import {
   kafkaWriterLag,
   messagesSetAside,
   outboxLag,
+  readerLag,
   trialBalance,
 } from "./gauge-rules";
 
@@ -125,6 +126,15 @@ describe("kafka_writer_lag", () => {
   });
 });
 
+describe("reader_lag", () => {
+  it("waits five minutes on the first event that nobody reads", async () => {
+    const [none] = await observe(readerLag, [{ service: ledger.name, value: 0 }]);
+    const [one] = await observe(readerLag, [{ service: ledger.name, value: 1 }]);
+    expect(none.breached).toBe(false);
+    expect(reconcile(readerLag, one, null, T0)).toMatchObject({ kind: "open", state: "pending" });
+  });
+});
+
 describe("kafka_dead_letters", () => {
   it("fires on the first record in the dead-letter topic", async () => {
     const [none] = await observe(kafkaDeadLetters, [{ service: ledger.name, value: 0 }]);
@@ -159,11 +169,12 @@ describe("the names a rule asks for", () => {
     ]);
   });
 
-  it("include Evensum's, for its outbox and its messages set aside", async () => {
-    const asked = await askedBy([outboxLag, messagesSetAside]);
+  it("include Evensum's, for its outbox, its messages set aside and its readers", async () => {
+    const asked = await askedBy([outboxLag, messagesSetAside, readerLag]);
     expect(asked.filter((name) => name.startsWith("evensum_"))).toEqual([
       "evensum_outbox_lag_seconds",
       "evensum_messages_set_aside",
+      "evensum_reader_lag_messages",
     ]);
   });
 });
