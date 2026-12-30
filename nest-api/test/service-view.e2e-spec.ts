@@ -205,16 +205,18 @@ describe("GET /api/services/:service/signals", () => {
      * cut on a bucket boundary rather than overlapping or leaving a hole.
      *
      * Driven through a hand-built `SignalsService` rather than over HTTP, and that is a safety
-     * property rather than convenience. The cliff sits at `now − IKNOS_METRIC_RETENTION_DAYS`, so
+     * property rather than convenience. The cliff sits where `IKNOS_METRIC_RETENTION_DAYS` puts it, so
      * moving it into a window this suite can seed would mean setting that variable — which
      * `MaintenanceModule` reads as well, and which its boot-time pass turns into `DROP PARTITION`.
      * A test that narrowed it to put the seam somewhere convenient would delete every sample older
      * than the seam from the developer's own database on the way in. It did, once.
      *
-     * Constructed directly, the window is an argument: six hours, with a twelve-hour range around
-     * it, so both halves land inside a partition that already exists and nothing is dropped.
+     * Constructed directly, both the days kept and the clock are arguments. One day kept, read at
+     * six in the morning: the purge has left what came since midnight (IKN-159), so a twelve-hour
+     * range has six hours on each side of the seam, and nothing is dropped.
      */
     const now = new Date();
+    now.setUTCHours(6, 0, 0, 0);
     const to = now;
     const from = new Date(now.getTime() - 12 * 3_600_000);
     const hour = 3_600_000;
@@ -255,8 +257,7 @@ describe("GET /api/services/:service/signals", () => {
     await prisma.metricRollup.createMany({ data: rollups });
     await prisma.metricSample.createMany({ data: raw });
 
-    // A quarter of a day, so the seam falls six hours back — inside the window seeded above.
-    const signals = new SignalsService(prisma, 0.25);
+    const signals = new SignalsService(prisma, 1);
     const body = await signals.signals(SCRAPED, from, to, now);
 
     expect(body.source).toBe("mixed");
@@ -264,7 +265,7 @@ describe("GET /api/services/:service/signals", () => {
     expect(body.bucketMs % hour).toBe(0);
 
     const known = body.throughput.points.filter((point) => point.v !== null);
-    expect(known.length).toBeGreaterThan(0);
+    expect(known).toHaveLength(12);
     // Sixty requests an hour throughout, on both sides of the seam and across it. A bucket served
     // twice would read double here, and one served by neither would be missing from `known`.
     for (const point of known) expect(point.v).toBeCloseTo(60 / 3600, 4);

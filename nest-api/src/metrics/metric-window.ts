@@ -1,4 +1,5 @@
 import { chooseBucketMs } from "@logs/histogram.service";
+import { keptFrom } from "@maintenance/partitions";
 
 import type { MetricSource } from "@contracts/service-signals";
 
@@ -88,13 +89,12 @@ export function planSource(input: PlanInput): SourcePlan {
   /*
    * The oldest instant raw samples can still be relied on.
    *
-   * Deliberately derived from the retention setting rather than from a `MIN(ts)` probe of the
-   * table: the partition drop happens at three in the morning, so for most of the day the table
-   * still holds a few hours it is about to lose, and a plan built on what happens to be there
-   * would answer differently at 02:59 and at 03:01 for the same question. The policy is the
-   * contract; the rows are its current approximation.
+   * Derived from the purge's own rule rather than from a `MIN(ts)` probe of the table, which would
+   * be one more scan. The purge drops whole days and counts today as one of those it keeps, so the
+   * window is not `rawWindowDays` times 24 hours: read that way, a `24h` chart at a one-day
+   * retention was empty before midnight, although the rollups had those hours (IKN-159).
    */
-  const rawStartMs = +now - rawWindowDays * 86_400_000;
+  const rawStartMs = +keptFrom(now, rawWindowDays);
   const touchesRollup = fromMs < rawStartMs;
 
   /*
