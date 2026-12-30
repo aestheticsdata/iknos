@@ -2,8 +2,9 @@ import { logger } from "@common/logger";
 import { PrismaService } from "@db/prisma.service";
 import { Prisma } from "@generated/prisma/client";
 import { HEALTH_WINDOW_MS } from "@logs/service-rail";
+import { isExecutionTimeout } from "@metrics/metric-samples";
 import { PROCESS_START, REQUESTS_TOTAL } from "@metrics/signal-series";
-import { SignalsService } from "@metrics/signals.service";
+import { SIGNALS_MAX_EXECUTION_MS, SIGNALS_TOO_SLOW, SignalsService } from "@metrics/signals.service";
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
 import { isSite } from "@traffic/sites";
 import {
@@ -12,11 +13,21 @@ import {
   healthOf,
   isLogRead,
   NO_FIGURES,
+  pointsFromAccessLog,
+  pointsFromSignals,
+  seriesGrid,
   TRAFFIC_WINDOW_MS,
 } from "./castellum-rules";
 
-import type { ServiceState, ServiceStates, TrafficFigures } from "@contracts/castellum";
-import type { AccessCounts, LastProbe, ReadFile, RegistryRow } from "./interfaces/castellum-types";
+import type { ServiceSeries, ServiceState, ServiceStates, TrafficFigures } from "@contracts/castellum";
+import type {
+  AccessCounts,
+  AccessSeries,
+  LastProbe,
+  ReadFile,
+  RegistryRow,
+  SeriesGrid,
+} from "./interfaces/castellum-types";
 
 type ProbeRow = { service: string; ts: Date; ok: boolean | number };
 type ScrapeRow = { service: string; ts: Date };
@@ -26,6 +37,10 @@ type AccessRow = {
   errors5xx: bigint | number | string;
   p95Ms: number | null;
 };
+
+type IntervalRow = Omit<AccessRow, "service"> & { bucket: bigint | number };
+
+const DAY_MS = 86_400_000;
 
 const NO_REQUEST: AccessCounts = { requests: 0, errors5xx: 0, p95Ms: null };
 
@@ -51,6 +66,28 @@ export class CastellumService {
       this.running = null;
     });
     return this.running;
+  }
+
+  /**
+   * One service over the last days, from the source its current figures come from (IKN-158). `null` for a name the
+   * registry does not have or has paused. A service nobody counts has a series without points.
+   */
+  async series(name: string, days: number): Promise<ServiceSeries | null> {
+    const row = await this.prisma.service.findFirst({
+      where: { name, enabled: true },
+      select: { logGlob: true, hosts: true },
+    });
+    if (!row) return null;
+    const to = new Date();
+    const from = new Date(to.getTime() - days * DAY_MS);
+    const period = { service: name, from: from.toISOString(), to: to.toISOString() };
+    if ((await this.publishers([name])).has(name)) {
+      const signals = await this.signals.signals(name, from, to, to);
+      return { ...period, bucketMs: signals.bucketMs, points: pointsFromSignals(signals) };
+    }
+    const grid = seriesGrid(from, to);
+    const points = isSite(row) ? pointsFromAccessLog(grid, await this.accessSeries(name, grid, to)) : [];
+    return { ...period, bucketMs: grid.bucketMs, points };
   }
 
   private async read(now: Date): Promise<ServiceStates> {
@@ -149,18 +186,52 @@ export class CastellumService {
                  AND status_code IS NOT NULL
                  AND ts >= ${from} AND ts < ${to}) ranked
        GROUP BY service`;
-    return new Map(
-      rows.map((row) => [
-        row.service,
-        {
-          requests: Number(row.requests),
-          errors5xx: Number(row.errors5xx),
-          p95Ms: row.p95Ms === null ? null : Number(row.p95Ms),
-        },
-      ]),
-    );
+    return new Map(rows.map((row) => [row.service, countsOf(row)]));
+  }
+
+  /** The same count as `accessCounts`, for one site and by interval, and when its collector was at work. */
+  private async accessSeries(service: string, { from, bucketMs }: SeriesGrid, to: Date): Promise<AccessSeries> {
+    const limit = Prisma.raw(`/*+ MAX_EXECUTION_TIME(${SIGNALS_MAX_EXECUTION_MS}) */`);
+    const bucket = Prisma.sql`FLOOR(TIMESTAMPDIFF(MICROSECOND, ${from}, ts) / ${bucketMs * 1000})`;
+    try {
+      const [rows, probed] = await Promise.all([
+        this.prisma.$queryRaw<IntervalRow[]>`
+          SELECT ${limit} bucket,
+                 COUNT(*) AS requests,
+                 SUM(status_code >= 500) AS errors5xx,
+                 MIN(CASE WHEN place >= timed * 0.95 THEN duration_ms END) AS p95Ms
+            FROM (SELECT bucket, status_code, duration_ms,
+                         COUNT(duration_ms) OVER (PARTITION BY bucket) AS timed,
+                         ROW_NUMBER() OVER (PARTITION BY bucket ORDER BY duration_ms IS NULL, duration_ms) AS place
+                    FROM (SELECT ${bucket} AS bucket, status_code, duration_ms
+                            FROM log_entry
+                           WHERE service = ${service}
+                             AND logger = 'nginx.access'
+                             AND status_code IS NOT NULL
+                             AND ts >= ${from} AND ts < ${to}) lines_of) ranked
+           GROUP BY bucket`,
+        this.prisma.$queryRaw<{ bucket: bigint | number }[]>`
+          SELECT ${limit} DISTINCT ${bucket} AS bucket
+            FROM health_check
+           WHERE service = ${service} AND ts >= ${from} AND ts < ${to}`,
+      ]);
+      return {
+        counts: new Map(rows.map((row) => [Number(row.bucket), countsOf(row)])),
+        watched: new Set(probed.map((row) => Number(row.bucket))),
+      };
+    } catch (err) {
+      // As for the metric scans: a read cut short is a 503, never a flat line.
+      if (isExecutionTimeout(err)) throw new ServiceUnavailableException(SIGNALS_TOO_SLOW);
+      throw err;
+    }
   }
 }
+
+const countsOf = ({ requests, errors5xx, p95Ms }: Omit<AccessRow, "service">): AccessCounts => ({
+  requests: Number(requests),
+  errors5xx: Number(errors5xx),
+  p95Ms: p95Ms === null ? null : Number(p95Ms),
+});
 
 /** A site only, and never a paused one: nobody reads its log. */
 function countedByNginx(
