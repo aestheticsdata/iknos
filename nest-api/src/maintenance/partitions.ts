@@ -103,3 +103,16 @@ export function plan(existing: string[], today: Date, retentionDays: number, day
 
   return { toCreate, toDrop };
 }
+
+/** The nightly pass, as a delay after midnight UTC. */
+const PURGE_DELAY_MS = Number(PURGE_AT.slice(0, 2)) * 60 * 60 * 1000;
+
+/**
+ * The oldest instant a table kept `retentionDays` still holds: the start of a day, never "that many times 24 hours ago".
+ *
+ * `plan` counts today as one of the days it keeps, so at one day the pass of 03:00 leaves what came since midnight. Until
+ * that pass, the day it is about to drop is still there, and a window of a few minutes across midnight is still whole.
+ */
+export function keptFrom(now: Date, retentionDays: number): Date {
+  return new Date(startOfDay(new Date(now.getTime() - PURGE_DELAY_MS)) - (retentionDays - 1) * DAY_MS);
+}
