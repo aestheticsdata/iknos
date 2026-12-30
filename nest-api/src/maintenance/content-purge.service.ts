@@ -1,7 +1,6 @@
 import { logger } from "@common/logger";
 import { PrismaService } from "@db/prisma.service";
 import { Injectable } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
 
 import type { BeforeApplicationShutdown, OnApplicationBootstrap } from "@nestjs/common";
 import type { ContentPurgeReport } from "./interfaces/content-purge-types";
@@ -49,9 +48,9 @@ export class ContentPurgeService implements OnApplicationBootstrap, BeforeApplic
     this.stopping = true;
   }
 
-  @Cron("17 * * * *")
-  async hourly(): Promise<void> {
-    await this.safePurge();
+  /** The scheduled pass (`MaintenanceCrons`); `null` when it failed. */
+  hourly(): Promise<ContentPurgeReport | null> {
+    return this.safePurge();
   }
 
   /** One pass; a second caller joins the one in flight rather than racing it over the same rows. */
@@ -65,11 +64,12 @@ export class ContentPurgeService implements OnApplicationBootstrap, BeforeApplic
   }
 
   /** The scheduled entry points log a failure and carry on — expired content waits an hour more. */
-  private async safePurge(): Promise<void> {
+  private async safePurge(): Promise<ContentPurgeReport | null> {
     try {
-      await this.purge();
+      return await this.purge();
     } catch (error) {
       logger.error({ err: error }, "span content purge failed; expired content stays unread until the next pass");
+      return null;
     }
   }
 

@@ -2,7 +2,6 @@ import { logger } from "@common/logger";
 import { PrismaService } from "@db/prisma.service";
 import { Prisma } from "@generated/prisma/client";
 import { Injectable } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
 import { dayChunks, type HourRange, pendingHours } from "./rollup-plan";
 
 import type { BeforeApplicationShutdown } from "@nestjs/common";
@@ -86,10 +85,9 @@ export class RollupService implements BeforeApplicationShutdown {
     this.stopping = true;
   }
 
-  /** `:07`, the minute the storage panel already announces (`hourly rollup +00:07`). */
-  @Cron("7 * * * *")
-  async hourly(): Promise<void> {
-    await this.safeCatchUp();
+  /** The scheduled pass (`MaintenanceCrons`); `null` when it failed. */
+  hourly(): Promise<RollupReport | null> {
+    return this.safeCatchUp();
   }
 
   /**
@@ -106,11 +104,12 @@ export class RollupService implements BeforeApplicationShutdown {
   }
 
   /** The scheduled entry points log a failure and carry on — the API outlives its maintenance. */
-  private async safeCatchUp(): Promise<void> {
+  private async safeCatchUp(): Promise<RollupReport | null> {
     try {
-      await this.catchUp();
+      return await this.catchUp();
     } catch (error) {
       logger.error({ err: error }, "metric rollup failed; raw partitions will be kept until it succeeds");
+      return null;
     }
   }
 

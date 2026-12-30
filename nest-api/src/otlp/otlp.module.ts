@@ -1,5 +1,6 @@
 import { AuthModule } from "@auth/auth.module";
 import { Module } from "@nestjs/common";
+import { ZeusModule } from "@src/zeus/zeus.module";
 import { OtlpController } from "./otlp.controller";
 import { AiRunsService } from "./runs/ai-runs.service";
 import { TestSetsController } from "./sets/test-sets.controller";
@@ -20,8 +21,8 @@ import { TracesService } from "./traces.service";
  * `TokenRegistry` is exported for `main.ts`, whose CORS middleware asks it which origins exist.
  */
 @Module({
-  // For `RateLimitService`; `PrismaModule` and `RedisModule` are global.
-  imports: [AuthModule],
+  // For `RateLimitService`, and the count of the calls to Spira; `PrismaModule` and `RedisModule` are global.
+  imports: [AuthModule, ZeusModule],
   controllers: [OtlpController, TracesController, TestSetsController],
   providers: [TokenRegistry, SpanWriter, TracesService, AiRunsService, GateTicketsService, TestSetsService],
   exports: [TokenRegistry],
