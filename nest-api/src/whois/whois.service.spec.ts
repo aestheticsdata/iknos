@@ -1,8 +1,10 @@
 import { WHOIS_REASON, WHOIS_STATUS } from "@contracts/whois";
 import { BadRequestException } from "@nestjs/common";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { WHOIS_PREFIX, WHOIS_TTL_SECONDS, WhoisService } from "./whois.service";
 
+import type { ExternalCalls } from "@src/zeus/external-calls";
+import type { Mock } from "vitest";
 import type { WhoisCache, WhoisFetch } from "./interfaces/whois-types";
 
 const FOUND = JSON.stringify({
@@ -13,7 +15,13 @@ const FOUND = JSON.stringify({
   connection: { asn: 24940, org: "Hetzner Online GmbH", isp: "Hetzner Online GmbH", domain: "hetzner.com" },
 });
 
-type Rig = { service: WhoisService; calls: string[]; store: Map<string, string>; ttls: number[] };
+type Rig = {
+  service: WhoisService;
+  calls: string[];
+  store: Map<string, string>;
+  ttls: number[];
+  record: Mock<ExternalCalls["record"]>;
+};
 
 type RigOptions = { answer?: () => Promise<{ status: number; body: string }>; cache?: WhoisCache; timeoutMs?: number };
 
@@ -42,7 +50,14 @@ function rig({ answer, cache, timeoutMs }: RigOptions = {}): Rig {
     },
   };
 
-  return { service: new WhoisService(cache ?? mapCache, fetchImpl, timeoutMs), calls, store, ttls };
+  const record = vi.fn<ExternalCalls["record"]>();
+  const service = new WhoisService({
+    cache: cache ?? mapCache,
+    fetchImpl,
+    calls: { record } as unknown as ExternalCalls,
+    timeoutMs,
+  });
+  return { service, calls, store, ttls, record };
 }
 
 describe("WhoisService", () => {
@@ -145,6 +160,27 @@ describe("WhoisService", () => {
 
     expect(answer.reason).toBe(WHOIS_REASON.unavailable);
     expect(performance.now() - startedAt).toBeLessThan(150);
+  });
+
+  it("counts the provider's calls for Zeus, never a cached or a private address (IKN-157)", async () => {
+    const { service, record } = rig();
+    await service.lookup("203.0.113.9");
+    await service.lookup("203.0.113.9");
+    await service.lookup("10.0.0.1");
+    expect(record).toHaveBeenCalledExactlyOnceWith({ api: "ipwho.is", startedAt: expect.any(Date), failure: null });
+  });
+
+  it.each([
+    ["HTTP 429", async () => ({ status: 429, body: "" })],
+    ["TypeError", async () => Promise.reject(new TypeError("fetch failed for 203.0.113.9"))],
+    ["SyntaxError", async () => ({ status: 200, body: "<html>203.0.113.9</html>" })],
+    ["unrecognised body", async () => ({ status: 200, body: "{}" })],
+    // The provider has nothing for this address: an answer, not a failure.
+    [null, async () => ({ status: 200, body: JSON.stringify({ success: false, message: "Reserved range" }) })],
+  ])("tells Zeus a failure as %s, without the address", async (failure, answer) => {
+    const { service, record } = rig({ answer });
+    await service.lookup("203.0.113.9");
+    expect(record).toHaveBeenCalledExactlyOnceWith({ api: "ipwho.is", startedAt: expect.any(Date), failure });
   });
 
   it("still answers when the cache is down", async () => {

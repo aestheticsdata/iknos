@@ -526,3 +526,45 @@ Castellum's API is on ks-b and calls the public URL. Three steps, once the relea
 3. From anywhere but ks-b, `curl -s -o /dev/null -w '%{http_code}\n' https://iknos.1991computer.com/api/castellum/services`
    answers 403.
 
+## Reports to Zeus (IKN-157)
+
+The central API tells Zeus about each run of its crons, when it ends, and about its calls to outside services. All of it
+goes under the app name `iknos`.
+
+| Cron | Schedule | What it does | `skipped` when |
+|---|---|---|---|
+| `partition-maintenance` | `0 3 * * *` | creates the days ahead, drops the expired ones | no partition to create or drop |
+| `metric-rollup` | `7 * * * *` | hourly aggregates of the raw metrics | no finished hour left to roll up |
+| `span-content-purge` | `17 * * * *` | deletes the expired content of OTLP spans | nothing expired |
+
+`partition-maintenance` is `failed` too when the rollup it waits on fails, since the raw days then stay. The same passes
+also run after each boot: those are not scheduled, so they are not reported.
+
+| Service | Called for | A failure is |
+|---|---|---|
+| `ipwho.is` | the whois of an address, on a click | a status other than 200, a timeout, an unreadable body. "Nothing for this address" is an answer |
+| `spira` | the AI quality screen's tickets | a status other than 2xx, a timeout. A 404 on a ticket read back is an answer: it was deleted |
+
+The calls are counted and sent every five minutes and at shutdown. A failure is also sent at once, ten a minute at most.
+No address, ticket or error message is sent, only counts, statuses and error codes.
+
+The collector on ks-b (`iknos-collector`) has none of these crons or calls, so it reports nothing and needs no setting.
+
+One step, on ks-5-canada. The token is already there, for the deploy reports. In `/var/www/iknos/ecosystem.config.js`, add
+beside `ZEUS_INGEST_TOKEN`:
+
+```js
+  ZEUS_INGEST_URL: "https://zeus.1991computer.com/api/cron-runs",
+```
+
+then:
+
+```bash
+pm2 startOrReload /var/www/iknos/ecosystem.config.js --env production --update-env
+```
+
+Without it the API runs the same and sends nothing. Afterwards, `metric-rollup` appears on Zeus's `/cron` page at the next
+`:07`. If it does not, `pm2 logs iknos-api` has one line starting with `Zeus takes no report`.
+
+No cron pins a time zone: they fire in the server's, and Zeus reads the schedules in UTC. If `date +%Z` on ks-5-canada is
+not `UTC`, `partition-maintenance` will show as overdue at the wrong hour.

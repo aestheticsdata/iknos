@@ -2,6 +2,7 @@ import { parseEnv } from "@config/env.validation";
 import { TICKETING_BLOCK } from "@contracts/ai-runs";
 import { PrismaService } from "@db/prisma.service";
 import { Injectable, ServiceUnavailableException } from "@nestjs/common";
+import { ExternalCalls } from "@src/zeus/external-calls";
 import { SpiraClient } from "./spira-client";
 import { ticketDescription, ticketTitle } from "./ticket-text";
 
@@ -20,11 +21,14 @@ export class GateTicketsService {
   private readonly spira: SpiraClient | null;
   private readonly spiraUrl: string;
 
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    calls: ExternalCalls,
+  ) {
     const config = parseEnv({ ...process.env });
     this.spiraUrl = config.spiraUrl;
     this.spira =
-      config.spiraToken === null ? null : new SpiraClient({ url: config.spiraUrl, token: config.spiraToken });
+      config.spiraToken === null ? null : new SpiraClient({ url: config.spiraUrl, token: config.spiraToken }, calls);
   }
 
   async ticketing(service: string): Promise<Ticketing> {

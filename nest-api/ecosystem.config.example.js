@@ -111,9 +111,14 @@ const prodConfig = {
 
   // Deploy reports to Zeus, read by Operon's deploy from this file (IKN-122): Zeus is on ks-b, so
   // its public URL, which lets ks-5-canada through (ZEU-141). The token is Zeus's own
-  // ZEUS_INGEST_TOKEN. Not read by the API.
+  // ZEUS_INGEST_TOKEN; the API reads it too, for its own reports just below.
   ZEUS_DEPLOY_INGEST_URL: "https://zeus.1991computer.com/api/deploy-reports",
   ZEUS_INGEST_TOKEN: "CHANGE-ME",
+  // IKN-157 — what the API itself reports: each run of its crons, and its calls to ipwho.is and Spira.
+  // The full address of cron-runs; the other reports go to its neighbours. Without it or the token,
+  // nothing is sent. The name is the one in Zeus's registry.
+  ZEUS_INGEST_URL: "https://zeus.1991computer.com/api/cron-runs",
+  ZEUS_APP_NAME: "iknos",
 
   // OTLP trace ingestion (IKN-87) — both optional, shown at their defaults. Requests a minute per
   // write token, and per client address whatever token it presents. The tokens themselves are

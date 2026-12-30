@@ -93,6 +93,26 @@ describe("parseEnv", () => {
     );
   });
 
+  it("reports to Zeus only with an address and a token, blank being none (IKN-157)", () => {
+    expect(parseEnv(full)).toMatchObject({ zeusIngestUrl: null, zeusIngestToken: null });
+    const blank = { ZEUS_INGEST_URL: "", ZEUS_INGEST_TOKEN: "", ZEUS_APP_NAME: "" };
+    expect(parseEnv({ ...full, ...blank })).toMatchObject({
+      zeusIngestUrl: null,
+      zeusIngestToken: null,
+      zeusAppName: "iknos",
+    });
+    const url = "http://127.0.0.1:6600/api/cron-runs";
+    expect(parseEnv({ ...full, ZEUS_INGEST_URL: url }).zeusIngestUrl).toBe(url);
+    expect(() => parseEnv({ ...full, ZEUS_INGEST_URL: "cron-runs" })).toThrow(/ZEUS_INGEST_URL/);
+  });
+
+  it("names a collector iknos-collector in Zeus, never iknos (IKN-157)", () => {
+    expect(parseEnv(full).zeusAppName).toBe("iknos");
+    expect(parseEnv({ ...full, IKNOS_ROLE: "collector" }).zeusAppName).toBe("iknos-collector");
+    expect(parseEnv({ ...full, ZEUS_APP_NAME: "iknos-dev" }).zeusAppName).toBe("iknos-dev");
+    expect(() => parseEnv({ ...full, ZEUS_APP_NAME: "Iknos API" })).toThrow(/ZEUS_APP_NAME/);
+  });
+
   it("rejects an unknown log level", () => {
     expect(() => parseEnv({ ...full, IKNOS_LOG_LEVEL: "verbose" })).toThrow(/IKNOS_LOG_LEVEL/);
   });

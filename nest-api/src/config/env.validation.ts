@@ -1,6 +1,18 @@
 import { hostname } from "node:os";
 import { plainToInstance } from "class-transformer";
-import { IsIn, IsInt, IsOptional, IsString, Max, Min, MinLength, ValidateIf, validateSync } from "class-validator";
+import {
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUrl,
+  Matches,
+  Max,
+  Min,
+  MinLength,
+  ValidateIf,
+  validateSync,
+} from "class-validator";
 import { ROLE } from "./role";
 import { DEFAULT_KAFKA_BROKER, INGEST_TRANSPORT } from "./transport";
 
@@ -25,6 +37,9 @@ export const DEFAULT_SPIRA_URL = "https://spira.1991computer.com";
 
 /** IKN-87 v2 — see `IKNOS_CONTENT_MAX_RETENTION_DAYS` below. */
 export const DEFAULT_CONTENT_MAX_RETENTION_DAYS = 30;
+
+/** IKN-157. What each role is called in Zeus's registry — see `ZEUS_APP_NAME` below. */
+const ZEUS_NAME: Record<Role, string> = { [ROLE.central]: "iknos", [ROLE.collector]: "iknos-collector" };
 
 /**
  * Boot-time contract. Every variable the API needs is declared here, and a missing or malformed
@@ -308,6 +323,28 @@ class EnvironmentVariables {
   @IsOptional()
   @IsString()
   IKNOS_SPIRA_TOKEN?: string;
+
+  /**
+   * Zeus, the fleet's console: the API reports its scheduled runs and its calls to outside services
+   * there (IKN-157). All optional: without the address or the token, nothing is sent. The address is
+   * the full one of `cron-runs`; the other reports go to its neighbours. There is no default on
+   * purpose, so that a laptop never reports.
+   */
+  @ValidateIf((env: EnvironmentVariables) => Boolean(env.ZEUS_INGEST_URL?.trim()))
+  @IsUrl(
+    { protocols: ["http", "https"], require_protocol: true, require_tld: false },
+    { message: "ZEUS_INGEST_URL must be the full address of Zeus's cron-runs" },
+  )
+  ZEUS_INGEST_URL?: string;
+
+  @IsOptional()
+  @IsString()
+  ZEUS_INGEST_TOKEN?: string;
+
+  /** The name in Zeus's registry. Unset, the role decides: `iknos`, or `iknos-collector`. */
+  @ValidateIf((env: EnvironmentVariables) => Boolean(env.ZEUS_APP_NAME?.trim()))
+  @Matches(/^[a-z0-9][a-z0-9-]{0,63}$/, { message: "ZEUS_APP_NAME must be a name of Zeus's registry, like iknos" })
+  ZEUS_APP_NAME?: string;
 }
 
 /** What the rest of the application injects. Nothing outside this file reads `process.env`. */
@@ -357,6 +394,12 @@ export type Config = {
   spiraUrl: string;
   /** IKN-96. `null` when unset — no ticket can be created. */
   spiraToken: string | null;
+  /** IKN-157. The full address of Zeus's `cron-runs`. `null` when unset or blank — nothing is reported. */
+  zeusIngestUrl: string | null;
+  /** IKN-157. `null` when unset or blank — nothing is reported. */
+  zeusIngestToken: string | null;
+  /** IKN-157. The name this process reports under. */
+  zeusAppName: string;
 };
 
 /**
@@ -389,6 +432,8 @@ export function parseEnv(source: Record<string, unknown>): Config {
     throw new Error(`Invalid environment.\n${details}\n\nSee nest-api/.env.example.`);
   }
 
+  const role = parsed.IKNOS_ROLE ?? ROLE.central;
+
   return {
     databaseUrl: parsed.DATABASE_URL,
     redisUrl: parsed.REDIS_URL,
@@ -411,7 +456,7 @@ export function parseEnv(source: Record<string, unknown>): Config {
     castellumToken: parsed.IKNOS_CASTELLUM_TOKEN?.trim() || null,
     // `||`, not `??`: a label set to blank is a mistake in a config file, not a request for no name.
     hostLabel: parsed.IKNOS_HOST_LABEL?.trim() || hostname(),
-    role: parsed.IKNOS_ROLE ?? ROLE.central,
+    role,
     nginxSharedLog: sharedLog(parsed.IKNOS_NGINX_SHARED_LOG),
     ingestTransport: parsed.IKNOS_INGEST_TRANSPORT ?? INGEST_TRANSPORT.direct,
     openapiEnabled: parsed.IKNOS_OPENAPI_ENABLED !== "false",
@@ -422,6 +467,9 @@ export function parseEnv(source: Record<string, unknown>): Config {
     spiraUrl: (parsed.IKNOS_SPIRA_URL?.trim() || DEFAULT_SPIRA_URL).replace(/\/+$/, ""),
     // `||`: a token set to blank is "not configured", like the SLI token.
     spiraToken: parsed.IKNOS_SPIRA_TOKEN?.trim() || null,
+    zeusIngestUrl: parsed.ZEUS_INGEST_URL?.trim() || null,
+    zeusIngestToken: parsed.ZEUS_INGEST_TOKEN?.trim() || null,
+    zeusAppName: parsed.ZEUS_APP_NAME?.trim() || ZEUS_NAME[role],
   };
 }
 

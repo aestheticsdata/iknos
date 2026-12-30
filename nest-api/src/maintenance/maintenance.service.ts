@@ -3,7 +3,6 @@ import { DEFAULT_ROLLUP_RETENTION_DAYS } from "@config/env.validation";
 import { PrismaService } from "@db/prisma.service";
 import { Prisma } from "@generated/prisma/client";
 import { Injectable } from "@nestjs/common";
-import { Cron, CronExpression } from "@nestjs/schedule";
 import { assertDayPartition, boundaryOf, DAYS_AHEAD, dateOf, FUTURE_PARTITION, plan } from "./partitions";
 
 import type { OnApplicationBootstrap } from "@nestjs/common";
@@ -107,8 +106,15 @@ export type MaintenanceOptions = {
 export type MaintenanceReport = {
   created: string[];
   dropped: string[];
+  /** Expired raw partitions that stayed, because their hours are not rolled up. */
+  kept: string[];
+  /** The rollup the pass waits on failed: logged, and the pass went on without it. */
+  rollupFailed: boolean;
   durationMs: number;
 };
+
+/** The expired raw partitions, once the rollups have been asked about them. */
+type RolledUpDrop = Pick<MaintenanceReport, "kept" | "rollupFailed"> & { allowed: string[] };
 
 /**
  * What `GET /api/collector/storage` serves (IKN-24), as ISO dates rather than partition names —
@@ -178,10 +184,9 @@ export class MaintenanceService implements OnApplicationBootstrap {
     void this.safeRun(PASS.scheduled);
   }
 
-  // Kept in step with `PURGE_AT`, which is what the storage panel tells the reader (IKN-24).
-  @Cron(CronExpression.EVERY_DAY_AT_3AM)
-  async daily(): Promise<void> {
-    await this.safeRun(PASS.scheduled);
+  /** The scheduled pass (`MaintenanceCrons`); `null` when it failed. */
+  daily(): Promise<MaintenanceReport | null> {
+    return this.safeRun(PASS.scheduled);
   }
 
   window(): StorageWindow {
@@ -196,11 +201,12 @@ export class MaintenanceService implements OnApplicationBootstrap {
    * The scheduled entry point. Swallows failures on purpose — see the class comment — but says
    * so loudly enough that the line is findable in Iknos itself.
    */
-  private async safeRun(pass: Pass): Promise<void> {
+  private async safeRun(pass: Pass): Promise<MaintenanceReport | null> {
     try {
-      await this.run(pass);
+      return await this.run(pass);
     } catch (error) {
       logger.error({ err: error }, "partition maintenance failed; ingestion continues into p_future");
+      return null;
     }
   }
 
@@ -227,6 +233,8 @@ export class MaintenanceService implements OnApplicationBootstrap {
 
     const created: string[] = [];
     const dropped: string[] = [];
+    const kept: string[] = [];
+    let rollupFailed = false;
     const perTable: Record<string, { created: string[]; dropped: string[] }> = {};
     let logExisting: string[] = [];
     let logCreated: string[] = [];
@@ -240,7 +248,13 @@ export class MaintenanceService implements OnApplicationBootstrap {
 
       const planned = plan(existing, new Date(), this.retentionFor(table), this.daysAhead);
       const toCreate = planned.toCreate;
-      const toDrop = table === ROLLED_UP_TABLE ? await this.rolledUpOnly(planned.toDrop, pass) : planned.toDrop;
+      let toDrop = planned.toDrop;
+      if (table === ROLLED_UP_TABLE) {
+        const gated = await this.rolledUpOnly(planned.toDrop, pass);
+        toDrop = gated.allowed;
+        kept.push(...gated.kept);
+        rollupFailed = gated.rollupFailed;
+      }
       for (const name of toCreate) await this.create(table, name);
       for (const name of toDrop) await this.drop(table, name);
 
@@ -276,7 +290,7 @@ export class MaintenanceService implements OnApplicationBootstrap {
       "partition maintenance",
     );
 
-    return { created: toCreate, dropped: toDrop, durationMs };
+    return { created: toCreate, dropped: toDrop, kept, rollupFailed, durationMs };
   }
 
   /**
@@ -301,18 +315,18 @@ export class MaintenanceService implements OnApplicationBootstrap {
    * the raw days stay, the table grows, and the log line says why, which beats a long chart with a
    * permanent hole in it. Without a gate (the tests not about rollups) everything planned goes.
    */
-  private async rolledUpOnly(toDrop: string[], pass: Pass): Promise<string[]> {
-    if (this.rollups === null || toDrop.length === 0) return toDrop;
+  private async rolledUpOnly(toDrop: string[], pass: Pass): Promise<RolledUpDrop> {
+    if (this.rollups === null || toDrop.length === 0) return { allowed: toDrop, kept: [], rollupFailed: false };
     // The boot pass is awaited by the boot, and a catch-up can take a minute: the raw days wait for
     // the gated pass that follows it in the background rather than holding `/health` hostage.
-    if (pass === PASS.boot) return [];
+    if (pass === PASS.boot) return { allowed: [], kept: toDrop, rollupFailed: false };
 
     let through: Date | null = null;
     try {
       ({ through } = await this.rollups.catchUp());
     } catch (error) {
       logger.error({ err: error }, "metric rollup failed; keeping every raw partition");
-      return [];
+      return { allowed: [], kept: toDrop, rollupFailed: true };
     }
 
     const allowed = toDrop.filter((name) => {
@@ -322,7 +336,7 @@ export class MaintenanceService implements OnApplicationBootstrap {
     const kept = toDrop.filter((name) => !allowed.includes(name));
     if (kept.length > 0) logger.warn({ kept, through }, "raw partitions kept: their hours are not rolled up yet");
 
-    return allowed;
+    return { allowed, kept, rollupFailed: false };
   }
 
   /**

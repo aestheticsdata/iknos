@@ -1,3 +1,7 @@
+import { errorCode } from "@src/zeus/error-code";
+import { EXTERNAL_API } from "@src/zeus/zeus-names";
+
+import type { ExternalCalls } from "@src/zeus/external-calls";
 import type { SpiraConfig, SpiraIssue, SpiraIssueDraft } from "../interfaces/ticket-types";
 
 /**
@@ -23,7 +27,10 @@ export class SpiraError extends Error {
 }
 
 export class SpiraClient {
-  constructor(private readonly config: SpiraConfig) {}
+  constructor(
+    private readonly config: SpiraConfig,
+    private readonly calls: ExternalCalls,
+  ) {}
 
   /** The issue's page in Spira's web app. */
   issueUrl(identifier: string): string {
@@ -38,7 +45,20 @@ export class SpiraClient {
     return this.send<SpiraIssue>(`/issues/${encodeURIComponent(identifier)}`, { method: "GET" });
   }
 
+  /** The call, counted for Zeus (IKN-157). */
   private async send<T>(path: string, init: RequestInit): Promise<T> {
+    const startedAt = new Date();
+    try {
+      const answer = await this.request<T>(path, init);
+      this.calls.record({ api: EXTERNAL_API.spira, startedAt, failure: null });
+      return answer;
+    } catch (error) {
+      this.calls.record({ api: EXTERNAL_API.spira, startedAt, failure: failureOf(error, init) });
+      throw error;
+    }
+  }
+
+  private async request<T>(path: string, init: RequestInit): Promise<T> {
     const response = await fetch(`${this.config.url}/api${path}`, {
       ...init,
       headers: {
@@ -57,4 +77,13 @@ export class SpiraClient {
     }
     return (await response.json()) as T;
   }
+}
+
+/**
+ * Why a call failed, for Zeus: the status or the code, never the message, which quotes Spira's answer.
+ * A ticket read back as a 404 was deleted in Spira: an answer, not a failure.
+ */
+function failureOf(error: unknown, { method }: RequestInit): string | null {
+  if (!(error instanceof SpiraError)) return errorCode(error);
+  return error.status === 404 && method === "GET" ? null : `HTTP ${error.status}`;
 }

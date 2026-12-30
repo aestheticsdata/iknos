@@ -2,8 +2,10 @@ import { parseEnv } from "@config/env.validation";
 import { PrismaService } from "@db/prisma.service";
 import { Module } from "@nestjs/common";
 import { ScheduleModule } from "@nestjs/schedule";
+import { ZeusModule } from "@src/zeus/zeus.module";
 import { ContentPurgeService } from "./content-purge.service";
 import { MaintenanceService } from "./maintenance.service";
+import { MaintenanceCrons } from "./maintenance-crons.service";
 import { RollupService } from "./rollup.service";
 
 /**
@@ -17,14 +19,17 @@ import { RollupService } from "./rollup.service";
  * `MaintenanceService` is built by a factory for the same reason `IngestService` is — its first
  * parameter is a plain number out of the validated environment, not an injectable.
  *
+ * The crons themselves are in `MaintenanceCrons`, which reports each run to Zeus (IKN-157).
+ *
  * Exported for IKN-24, which serves `window()` over HTTP.
  *
  * `ContentPurgeService` (IKN-87 v2) is the one retention here that is not a partition drop: OTLP
  * span content expires per batch, so it is deleted by `expires_at`, hourly, beside the rest.
  */
 @Module({
-  imports: [ScheduleModule.forRoot()],
+  imports: [ScheduleModule.forRoot(), ZeusModule],
   providers: [
+    MaintenanceCrons,
     ContentPurgeService,
     {
       provide: RollupService,
