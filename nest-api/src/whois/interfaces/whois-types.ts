@@ -1,3 +1,6 @@
+import type { IpWhois } from "@contracts/whois";
+import type { ExternalCalls } from "@src/zeus/external-calls";
+
 /** The slice of `fetch` the lookup uses — injectable, so tests never open a socket. */
 export type WhoisFetch = (url: string, init: RequestInit) => Promise<WhoisResponse>;
 
@@ -16,3 +19,14 @@ export type WhoisCache = {
 };
 
 export type WhoisCacheEntry = { key: string; value: string; ttlSeconds: number };
+
+/** What the lookup is built with. `timeoutMs` is `WHOIS_TIMEOUT_MS` unless a spec shortens it. */
+export type WhoisOptions = {
+  cache: WhoisCache;
+  fetchImpl: WhoisFetch;
+  calls: ExternalCalls;
+  timeoutMs?: number;
+};
+
+/** What the provider's answer comes to, and why the call failed when it did — a status or a code, for Zeus. */
+export type ProviderAnswer = { whois: IpWhois; failure: string | null };

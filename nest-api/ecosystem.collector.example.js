@@ -32,6 +32,9 @@ const prodConfig = {
   // Unused by a collector, required by the boot's validation. Any 64 characters.
   IKNOS_COOKIE_SECRET: "CHANGE-ME-openssl-rand-base64-48",
   IKNOS_RETENTION_DAYS: "14",
+
+  // No ZEUS_* here (IKN-157): a collector runs no cron and calls no outside service, so it has nothing
+  // to report. If it ever does, its name in Zeus is `iknos-collector`, which IKNOS_ROLE already gives.
 };
 
 module.exports = {

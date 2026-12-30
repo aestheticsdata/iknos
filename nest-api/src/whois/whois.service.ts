@@ -1,9 +1,12 @@
 import { WHOIS_REASON, WHOIS_STATUS } from "@contracts/whois";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
+import { errorCode } from "@src/zeus/error-code";
+import { EXTERNAL_API } from "@src/zeus/zeus-names";
 import { fromIpwho, ipwhoUrl, isPrivateIp, normalizeIp, unknownWhois } from "./ipwho";
 
 import type { IpWhois } from "@contracts/whois";
-import type { WhoisCache, WhoisFetch } from "./interfaces/whois-types";
+import type { ExternalCalls } from "@src/zeus/external-calls";
+import type { ProviderAnswer, WhoisCache, WhoisFetch, WhoisOptions } from "./interfaces/whois-types";
 
 /** Shared Redis: namespaced like every other key Iknos writes. */
 export const WHOIS_PREFIX = "iknos:whois:";
@@ -39,11 +42,17 @@ export class WhoisService {
   private readonly logger = new Logger(WhoisService.name);
   private readonly inFlight = new Map<string, Promise<IpWhois>>();
 
-  constructor(
-    private readonly cache: WhoisCache,
-    private readonly fetchImpl: WhoisFetch,
-    private readonly timeoutMs: number = WHOIS_TIMEOUT_MS,
-  ) {}
+  private readonly cache: WhoisCache;
+  private readonly fetchImpl: WhoisFetch;
+  private readonly calls: ExternalCalls;
+  private readonly timeoutMs: number;
+
+  constructor({ cache, fetchImpl, calls, timeoutMs = WHOIS_TIMEOUT_MS }: WhoisOptions) {
+    this.cache = cache;
+    this.fetchImpl = fetchImpl;
+    this.calls = calls;
+    this.timeoutMs = timeoutMs;
+  }
 
   async lookup(raw: string): Promise<IpWhois> {
     const ip = normalizeIp(raw);
@@ -80,27 +89,34 @@ export class WhoisService {
   }
 
   private async ask(ip: string): Promise<IpWhois> {
-    const answer = await this.fetchAnswer(ip);
+    const startedAt = new Date();
+    const { whois: answer, failure } = await this.fetchAnswer(ip);
+    // Counted for Zeus (IKN-157), without the address.
+    this.calls.record({ api: EXTERNAL_API.ipwho, startedAt, failure });
     // `unavailable` is the provider's state at this moment, not the address's — caching it would
     // turn one rate-limited minute into a month of "unknown".
     if (answer.reason !== WHOIS_REASON.unavailable) await this.store(answer);
     return answer;
   }
 
-  private async fetchAnswer(ip: string): Promise<IpWhois> {
+  private async fetchAnswer(ip: string): Promise<ProviderAnswer> {
     try {
       const response = await this.fetchImpl(ipwhoUrl(ip), { signal: AbortSignal.timeout(this.timeoutMs) });
       if (response.status !== 200) {
         this.logger.warn(`whois provider answered ${response.status} for ${ip}`);
-        return unknownWhois(ip, WHOIS_REASON.unavailable);
+        return { whois: unknownWhois(ip, WHOIS_REASON.unavailable), failure: `HTTP ${response.status}` };
       }
       const body = (await response.text()).slice(0, MAX_BODY_CHARS);
       const answer = fromIpwho(ip, JSON.parse(body), new Date());
-      if (answer === null) this.logger.warn(`whois provider answered an unrecognised body for ${ip}`);
-      return answer ?? unknownWhois(ip, WHOIS_REASON.unavailable);
+      if (answer === null) {
+        this.logger.warn(`whois provider answered an unrecognised body for ${ip}`);
+        return { whois: unknownWhois(ip, WHOIS_REASON.unavailable), failure: "unrecognised body" };
+      }
+      // `refused` included: the provider answered, and what it said is about the address.
+      return { whois: answer, failure: null };
     } catch (error) {
       this.logger.warn(`whois lookup failed for ${ip}: ${error instanceof Error ? error.message : String(error)}`);
-      return unknownWhois(ip, WHOIS_REASON.unavailable);
+      return { whois: unknownWhois(ip, WHOIS_REASON.unavailable), failure: errorCode(error) };
     }
   }
 

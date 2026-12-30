@@ -20,3 +20,13 @@ export type LogSource = { host: string; logGlob: string | null };
 
 /** A registry row, as far as this read needs it. */
 export type RegistryRow = LogSource & { name: string; hosts: string | null; enabled: boolean };
+
+/** The intervals of a series read from the access lines: where they start, how wide, how many. */
+export type SeriesGrid = { from: Date; bucketMs: number; buckets: number };
+
+/** What the access lines and the health probes say of a site, by interval. */
+export type AccessSeries = {
+  counts: ReadonlyMap<number, AccessCounts>;
+  /** The intervals during which the site's collector was at work: it probed the site. */
+  watched: ReadonlySet<number>;
+};

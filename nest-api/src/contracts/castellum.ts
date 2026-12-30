@@ -41,3 +41,22 @@ export type ServiceStates = {
   /** Every row of the registry, by name. A paused one is `unknown`, without figures. */
   services: ServiceState[];
 };
+
+/** The periods a series can be asked for, in days: `GET /api/castellum/services/:service/series?days=` (IKN-158). */
+export const SERIES_DAYS = { least: 1, most: 30 } as const;
+
+/** One interval of a series. A figure nobody measured is `null`, as everywhere in this file. */
+export type SeriesPoint = TrafficFigures & {
+  /** The start of the interval. */
+  at: string;
+};
+
+export type ServiceSeries = {
+  service: string;
+  from: string;
+  to: string;
+  /** How wide an interval is. */
+  bucketMs: number;
+  /** One for each interval of the period, in order, without holes. */
+  points: SeriesPoint[];
+};

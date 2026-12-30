@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 import { RedisService } from "@redis/redis.service";
+import { ExternalCalls } from "@src/zeus/external-calls";
+import { ZeusModule } from "@src/zeus/zeus.module";
 import { WhoisController } from "./whois.controller";
 import { WhoisService } from "./whois.service";
 
@@ -13,12 +15,14 @@ import type { WhoisCache } from "./interfaces/whois-types";
  * `RedisModule` is global, so the client is simply injected.
  */
 @Module({
+  imports: [ZeusModule],
   controllers: [WhoisController],
   providers: [
     {
       provide: WhoisService,
-      useFactory: (redis: RedisService) => new WhoisService(redisCache(redis), fetch),
-      inject: [RedisService],
+      useFactory: (redis: RedisService, calls: ExternalCalls) =>
+        new WhoisService({ cache: redisCache(redis), fetchImpl: fetch, calls }),
+      inject: [RedisService, ExternalCalls],
     },
   ],
   exports: [WhoisService],
