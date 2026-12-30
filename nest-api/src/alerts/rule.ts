@@ -33,6 +33,7 @@ export const RULE_KEYS = [
   "trial_balance",
   "outbox_lag",
   "messages_set_aside",
+  "reader_lag",
   "chain_broken",
   "chain_unchecked",
   "chain_unlinked",

@@ -4,7 +4,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildTestApp } from "./helpers";
 
-import type { ServiceState, ServiceStates } from "@contracts/castellum";
+import type { ServiceSeries, ServiceState, ServiceStates } from "@contracts/castellum";
 import type { LogRecord } from "@ingest/log-record";
 import type { INestApplication } from "@nestjs/common";
 
@@ -154,5 +154,30 @@ describe("GET /api/castellum/services", () => {
     for (const service of (body as ServiceStates).services) expect(Object.keys(service).sort()).toEqual(KEYS);
     expect(text).not.toMatch(/127\.0\.0\.1|203\.0\.113|secret-path|ECONNREFUSED|example\.net|\/e2e\//);
     expect(text).not.toContain(`"${HOST}"`);
+  });
+});
+
+describe("GET /api/castellum/services/:service/series", () => {
+  const read = (name: string) =>
+    request(app.getHttpServer())
+      .get(`/api/castellum/services/${name}/series?days=1`)
+      .set("Authorization", `Bearer ${TOKEN}`);
+
+  it("counts a site's lines by interval, and leaves the time nobody watched unknown", async () => {
+    const { body } = await read(NAMES.site).expect(200);
+    const { bucketMs, points } = body as ServiceSeries;
+    const requests = points.reduce((sum, { requestsPerMinute }) => sum + (requestsPerMinute ?? 0), 0);
+    expect(points).toHaveLength(48);
+    expect(requests * (bucketMs / 60_000)).toBeCloseTo(21, 0);
+    expect(points[0]).toMatchObject({ requestsPerMinute: null, errorRate: null, p95Ms: null });
+    expect(points.at(-1)).toMatchObject({ p95Ms: 190 });
+  });
+
+  it("reads an app's own counters, has no point for what nobody counts, and does not know every name", async () => {
+    const api = (await read(NAMES.api).expect(200)).body as ServiceSeries;
+    expect(api.points.some(({ requestsPerMinute }) => requestsPerMinute !== null)).toBe(true);
+    expect(((await read(NAMES.bare).expect(200)).body as ServiceSeries).points).toEqual([]);
+    await read(NAMES.paused).expect(404);
+    await read("nobody").expect(404);
   });
 });

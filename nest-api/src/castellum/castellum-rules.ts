@@ -2,9 +2,16 @@ import { METRIC_WINDOW_MS } from "@alerts/thresholds";
 import { SERVICE_STATUS } from "@contracts/castellum";
 import { STALE_AFTER_MS } from "@logs/service-rail";
 
-import type { ServiceState, TrafficFigures } from "@contracts/castellum";
+import type { SeriesPoint, ServiceState, TrafficFigures } from "@contracts/castellum";
 import type { SignalsResult } from "@metrics/signals.service";
-import type { AccessCounts, LastNews, LogSource, ReadFile } from "./interfaces/castellum-types";
+import type {
+  AccessCounts,
+  AccessSeries,
+  LastNews,
+  LogSource,
+  ReadFile,
+  SeriesGrid,
+} from "./interfaces/castellum-types";
 
 /** The figures cover the last 10 minutes, like the alert rules on the error rate and the p95. */
 export const TRAFFIC_WINDOW_MS = METRIC_WINDOW_MS;
@@ -60,3 +67,46 @@ export function isLogRead({ host, logGlob }: LogSource, files: ReadFile[], since
     (logGlob === null || ofHost.some((file) => file.filePath === logGlob))
   );
 }
+
+/** How many intervals a series read from the access lines has, whatever the period. */
+const SERIES_BUCKETS = 48;
+
+export const seriesGrid = (from: Date, to: Date): SeriesGrid => ({
+  from,
+  bucketMs: Math.ceil((to.getTime() - from.getTime()) / SERIES_BUCKETS),
+  buckets: SERIES_BUCKETS,
+});
+
+/** The app's own counters, interval by interval, in the units of `figuresFromSignals`. */
+export const pointsFromSignals = ({
+  throughput,
+  errorRate,
+  p95,
+}: Pick<SignalsResult, "throughput" | "errorRate" | "p95">): SeriesPoint[] =>
+  throughput.points.map(({ t, v }, index) => {
+    const failed = errorRate.points[index]?.v ?? null;
+    return {
+      at: t,
+      requestsPerMinute: round(v === null ? null : v * 60),
+      errorRate: failed === null ? null : failed / 100,
+      p95Ms: round(p95.points[index]?.v ?? null),
+    };
+  });
+
+/**
+ * The access lines, interval by interval. One without a line had no request only if the collector was at work, which a
+ * health probe of the site proves. Otherwise nobody counted, and the interval is `null`.
+ */
+export const pointsFromAccessLog = (
+  { from, bucketMs, buckets }: SeriesGrid,
+  { counts, watched }: AccessSeries,
+): SeriesPoint[] =>
+  Array.from({ length: buckets }, (_, index) => {
+    const count = counts.get(index) ?? (watched.has(index) ? { requests: 0, errors5xx: 0, p95Ms: null } : null);
+    return {
+      at: new Date(from.getTime() + index * bucketMs).toISOString(),
+      requestsPerMinute: count ? round(count.requests / (bucketMs / 60_000)) : null,
+      errorRate: count && count.requests > 0 ? count.errors5xx / count.requests : null,
+      p95Ms: count?.p95Ms ?? null,
+    };
+  });

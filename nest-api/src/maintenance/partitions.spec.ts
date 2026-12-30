@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertDayPartition, plan } from "./partitions";
+import { assertDayPartition, keptFrom, partitionName, plan } from "./partitions";
 
 const d = (s: string) => new Date(`${s}T00:00:00Z`);
 
@@ -89,5 +89,20 @@ describe("assertDayPartition", () => {
     expect(() => assertDayPartition("p_future")).toThrow(/not a day partition/);
     expect(() => assertDayPartition("log_entry; DROP TABLE log_entry")).toThrow(/not a day partition/);
     expect(() => assertDayPartition("p2026082")).toThrow(/not a day partition/);
+  });
+});
+
+describe("keptFrom", () => {
+  it.each([1, 3, 7])("starts where the nightly pass stops dropping, with %i day(s) kept", (days) => {
+    const night = new Date("2026-08-23T03:00:00.000Z");
+    const from = keptFrom(night, days);
+    const eve = new Date(from.getTime() - 1);
+
+    expect(plan([partitionName(eve), partitionName(from)], night, days, 0).toDrop).toEqual([partitionName(eve)]);
+  });
+
+  it("still counts on the day about to go until that pass has run", () => {
+    expect(keptFrom(new Date("2026-08-23T02:59:59.999Z"), 1)).toEqual(new Date("2026-08-22T00:00:00.000Z"));
+    expect(keptFrom(new Date("2026-08-23T03:00:00.000Z"), 1)).toEqual(new Date("2026-08-23T00:00:00.000Z"));
   });
 });

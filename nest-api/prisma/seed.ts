@@ -973,6 +973,26 @@ const SERVICES: {
     metricsUrl: "http://127.0.0.1:9802/metrics",
     healthUrl: "http://127.0.0.1:9802/health",
   },
+  /*
+   * Ledgermark: the screens of Tradewell's ledger, on ks-5-canada under pm2 (GLD-29). `ledgermark.access.log` carries the
+   * `/api/` requests too, so it sits on the front's row. nginx sends neither `/health` nor `/metrics` to the API. The ledger
+   * itself is `tradewell-ledger`, above.
+   */
+  {
+    name: "ledgermark-front",
+    pm2Name: "ledgermark-web",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:3049/health",
+    logGlob: "/var/log/nginx/ledgermark.access.log",
+  },
+  {
+    name: "ledgermark-api",
+    pm2Name: "ledgermark-api",
+    host: KS_5,
+    metricsUrl: "http://127.0.0.1:9702/metrics",
+    healthUrl: "http://127.0.0.1:9702/health",
+  },
   // The two that arrive with IKN-52. Their lines were already being tailed — the glob does not
   // consult this table — so what these rows unlock is reaching them: the rail is the only way in.
   //

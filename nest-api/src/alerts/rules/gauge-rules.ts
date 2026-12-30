@@ -14,6 +14,7 @@ import {
   MESSAGES_SET_ASIDE_FOR_MS,
   OUTBOX_LAG_FOR_MS,
   OUTBOX_LAG_SECONDS,
+  READER_LAG_FOR_MS,
   TRIAL_BALANCE_FOR_MS,
 } from "../thresholds";
 
@@ -148,6 +149,23 @@ export const messagesSetAside: Rule = {
   unit: "count",
   evaluate: (ctx) =>
     observeGauge(ctx, [MESSAGES_SET_ASIDE_GAUGE, EVENSUM_MESSAGES_SET_ASIDE_GAUGE], (value) => value > 0),
+};
+
+export const EVENSUM_READER_LAG_GAUGE = "evensum_reader_lag_messages";
+
+/**
+ * A reader of Evensum has events waiting in Kafka and does not get through them (EVS-10). Each service asks Kafka for the
+ * figure, so it grows while the reader is stuck. With Kafka down there is no figure: the outbox's lag tells that one.
+ */
+export const readerLag: Rule = {
+  key: "reader_lag",
+  severity: "warning",
+  title: "Kafka reader behind",
+  expr: "reader_lag_messages > 0",
+  forMs: READER_LAG_FOR_MS,
+  threshold: 0,
+  unit: "count",
+  evaluate: (ctx) => observeGauge(ctx, EVENSUM_READER_LAG_GAUGE, (value) => value > 0),
 };
 
 export const CHAIN_FINDINGS_GAUGE = "concordis_chain_findings";

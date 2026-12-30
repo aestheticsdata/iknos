@@ -11,8 +11,8 @@ import { gridStart, planSource, ROLLUP_MS, windowsFor } from "./metric-window";
 
 const NOW = new Date("2026-08-23T12:00:00.000Z");
 const RAW_DAYS = 3;
-/** The oldest instant raw samples can be relied on, given the two above. */
-const CLIFF = new Date("2026-08-20T12:00:00.000Z");
+/** The oldest instant raw samples can be relied on, given the two above: today and the two days before it. */
+const CLIFF = new Date("2026-08-21T00:00:00.000Z");
 
 const ago = (ms: number) => new Date(NOW.getTime() - ms);
 
@@ -44,8 +44,8 @@ describe("planSource", () => {
     expect(plan.source).toBe("mixed");
     expect(plan.bucketMs).toBe(HOUR);
     expect(plan.buckets).toBe(168);
-    // Four days of hourly rollups, then three days of raw samples.
-    expect(plan.boundary).toBe(96);
+    // Four days and a half of hourly rollups, then the raw samples of the three days kept.
+    expect(plan.boundary).toBe(108);
     expect(gridStart(from, plan.bucketMs, plan.boundary)).toEqual(CLIFF);
   });
 
@@ -167,5 +167,29 @@ describe("planSource at the rollup horizon (IKN-20)", () => {
     const cliffOnly = planSource({ from, to: NOW, now: NOW, rawWindowDays: RAW_DAYS });
     const withHorizon = planSource({ from, to: NOW, now: NOW, rawWindowDays: RAW_DAYS, rolledThrough: ago(6 * DAY) });
     expect(withHorizon.boundary).toBe(cliffOnly.boundary);
+  });
+});
+
+describe("planSource when one day of raw samples is kept (IKN-159)", () => {
+  const plannedAt = (time: string, rangeMs: number) => {
+    const now = new Date(`2026-08-23T${time}:00.000Z`);
+    const from = new Date(+now - rangeMs);
+    return { from, plan: planSource({ from, to: now, now, rawWindowDays: 1, rolledThrough: null }) };
+  };
+
+  it("reads yesterday's half of a day's chart from the rollups, since the purge dropped it", () => {
+    const { from, plan } = plannedAt("12:00", DAY);
+
+    expect(plan).toEqual({ bucketMs: HOUR, buckets: 24, boundary: 12, source: "mixed" });
+    expect(gridStart(from, plan.bucketMs, plan.boundary)).toEqual(new Date("2026-08-23T00:00:00.000Z"));
+  });
+
+  it("reads a range that starts after midnight from the raw samples, on its fine grid", () => {
+    expect(plannedAt("12:00", 12 * HOUR).plan.source).toBe("raw");
+  });
+
+  it("keeps a ten-minute window across midnight raw: the purge has not run yet", () => {
+    expect(plannedAt("00:05", 10 * 60_000).plan).toMatchObject({ bucketMs: 60_000, source: "raw" });
+    expect(plannedAt("03:00", 10 * 60_000).plan).toMatchObject({ bucketMs: 60_000, source: "raw" });
   });
 });

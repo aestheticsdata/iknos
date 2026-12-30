@@ -1,4 +1,9 @@
-import { ServiceUnavailableException, UnauthorizedException } from "@nestjs/common";
+import {
+  BadRequestException,
+  NotFoundException,
+  ServiceUnavailableException,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CastellumController } from "./castellum.controller";
 
@@ -23,11 +28,13 @@ const asRequest = (authorization?: string) => ({ headers: { authorization } }) a
 describe("CastellumController", () => {
   const saved = { ...process.env };
   const services = vi.fn();
-  const build = () => new CastellumController({ services } as unknown as CastellumService);
+  const series = vi.fn();
+  const build = () => new CastellumController({ services, series } as unknown as CastellumService);
 
   beforeEach(() => {
     Object.assign(process.env, ENV, { IKNOS_CASTELLUM_TOKEN: TOKEN });
     services.mockReset().mockResolvedValue(ANSWER);
+    series.mockReset().mockResolvedValue({ service: "api-a", points: [] });
   });
 
   afterEach(() => {
@@ -52,5 +59,26 @@ describe("CastellumController", () => {
 
   it("answers the services to the right token", async () => {
     await expect(build().services(asRequest(`Bearer ${TOKEN}`))).resolves.toEqual(ANSWER);
+  });
+
+  it("answers one service's series to the right token only, for a day unless asked otherwise", async () => {
+    const good = asRequest(`Bearer ${TOKEN}`);
+    await expect(build().series("api-a", {}, asRequest())).rejects.toThrow(UnauthorizedException);
+    expect(series).not.toHaveBeenCalled();
+    await build().series("api-a", {}, good);
+    await build().series("api-a", { days: "30" }, good);
+    expect(series.mock.calls).toEqual([
+      ["api-a", 1],
+      ["api-a", 30],
+    ]);
+  });
+
+  it("refuses a period it does not serve, and a service it does not know", async () => {
+    const good = asRequest(`Bearer ${TOKEN}`);
+    for (const days of ["0", "31", "1.5", "many", ""]) {
+      await expect(build().series("api-a", { days }, good)).rejects.toThrow(BadRequestException);
+    }
+    series.mockResolvedValue(null);
+    await expect(build().series("nobody", {}, good)).rejects.toThrow(NotFoundException);
   });
 });
