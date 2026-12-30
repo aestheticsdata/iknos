@@ -25,7 +25,7 @@ const T0 = Date.UTC(2026, 11, 6, 12, 0, 0);
 
 const ledger: Target = { name: "concordis-nest-api", pm2Name: "concordis-nest-api", hasMetrics: true, hasHealth: true };
 const other: Target = { name: "pfa-nest-api", pm2Name: "pfa-nest-api", hasMetrics: true, hasHealth: true };
-const unscraped: Target = { name: "concordis-bank", pm2Name: "concordis-bank", hasMetrics: false, hasHealth: true };
+const unscraped: Target = { name: "castellum-web", pm2Name: "castellum-web", hasMetrics: false, hasHealth: true };
 
 /** `rows` is what the newest-per-service query returns. */
 async function observe(rule: Rule, rows: { service: string; value: number }[]) {
