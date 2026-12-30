@@ -517,6 +517,10 @@ the last 10 minutes. What Iknos does not know is `null`, never 0.
 - **The figures** come from the app's own `http_requests_total` when it publishes one, as in the service view, and from the
   nginx access lines for the other sites. A front's lines can include its API's requests, when they share a vhost.
 
+`GET /api/castellum/services/:service/series?days=` (IKN-158) gives the same three figures by interval, over 1 to 30 days, from
+the same source and with the same token. An access line lives as long as the logs do: before that, the points are `null`. So
+is an interval without a line in which nothing probed the site. Nothing more is measured or stored for it.
+
 Castellum's API is on ks-b and calls the public URL. Three steps, once the release is out:
 
 1. On ks-5-canada, a new value (`openssl rand -base64 24`) in `/var/www/iknos/ecosystem.config.js` as
