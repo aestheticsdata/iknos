@@ -496,6 +496,13 @@ like `/api/sli`. `route` is a template (`/api/logs/:id`), matched like the log v
 The site is named by `service=` or by `host=`, the domain Itinera's production base URL has: the row whose
 `hosts` lists it, else the row whose own log is `<first label>.access.log` (`iknos.1991computer.com` → `iknos-front`).
 
+`GET /api/itinera/traffic?host=&method=&route=&from=&to=&bucketMs=&timeZone=` (IKN-160) answers the same
+operation over up to 31 days: calls, 5xx and a latency histogram per interval, the status codes, the average calls
+at each hour of `timeZone`, and the last five 5xx. The histograms share 64 log-spaced bins from 1 ms to 60 s
+(`LATENCY_BINS` in `nest-api/src/contracts/itinera.ts`, the `EDGES` of Itinera's charts), so intervals are merged
+before a percentile is read. The lines go back `IKNOS_RETENTION_DAYS`; `dataFrom` says where they start when that is
+inside the window. Seven days of the busiest API route (14 757 lines) took 81 ms in MySQL on 2026-12-31.
+
 Itinera runs on ks-5-canada too and calls `http://127.0.0.1:6900`, so the token never crosses the
 network. One value, generated on the box, goes in `/var/www/iknos/ecosystem.config.js` as
 `IKNOS_ITINERA_TOKEN` and in `/var/www/itinera/ecosystem.config.js` as `IKNOS_READ_TOKEN`, then

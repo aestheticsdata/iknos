@@ -18,8 +18,9 @@ import { isSite, SITE_WHERE } from "@traffic/sites";
 import { IsOptional, IsString, MaxLength } from "class-validator";
 import { ItineraService } from "./itinera.service";
 import { siteForHost, toOperationQuery, toSeenQuery } from "./itinera-rules";
+import { toTrafficQuery } from "./traffic-rules";
 
-import type { OperationStats, SeenAnswer } from "@contracts/itinera";
+import type { OperationStats, OperationTraffic, SeenAnswer } from "@contracts/itinera";
 import type { Request } from "express";
 import type { SiteNaming } from "./interfaces/itinera-types";
 
@@ -30,6 +31,11 @@ export class OperationQueryDto {
   @IsOptional() @IsString() @MaxLength(255) route?: string;
   @IsOptional() @IsString() from?: string;
   @IsOptional() @IsString() to?: string;
+}
+
+export class TrafficQueryDto extends OperationQueryDto {
+  @IsOptional() @IsString() @MaxLength(12) bucketMs?: string;
+  @IsOptional() @IsString() @MaxLength(64) timeZone?: string;
 }
 
 export class SeenQueryDto {
@@ -44,8 +50,8 @@ export class SeenQueryDto {
 const BEARER = /^Bearer (.+)$/;
 
 /**
- * Itinera's two reads (IKN-124): an operation's production figures for its reference page, and the
- * access line one console request left.
+ * Itinera's reads: an operation's production figures for its reference page and the access line one
+ * console request left (IKN-124), and the operation's traffic as mergeable histograms (IKN-160).
  *
  * `@Public()` because Itinera has no Iknos session, and the bearer token stands in for one. Itinera
  * runs on the same machine and calls `127.0.0.1:6900`, so the token never crosses the network.
@@ -71,6 +77,18 @@ export class ItineraController {
     this.authorise(req);
     const query = toOperationQuery({ ...dto, service: await this.siteOf(dto) });
     return this.itinera.operation(query);
+  }
+
+  /**
+   * One operation's calls, 5xx and latency histogram per interval, its status codes, its hours in the
+   * caller's time zone and its last five 5xx, as far back as the lines are kept.
+   */
+  @Public()
+  @Get("traffic")
+  async traffic(@Query() dto: TrafficQueryDto, @Req() req: Request): Promise<OperationTraffic> {
+    this.authorise(req);
+    const query = toTrafficQuery({ ...dto, service: await this.siteOf(dto) });
+    return this.itinera.traffic(query);
   }
 
   /** The first access line of exactly this request at or after `after`, or `null` while it is not stored yet. */
