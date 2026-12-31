@@ -161,6 +161,7 @@ default — a route is public only if someone wrote `@Public()` on it.
 | `POST /api/otlp/v1/traces` | OTLP/HTTP JSON traces, with a per-application write token — see above |
 | `GET /api/sli` | One service's requests, 5xx and p95 over a window, from the nginx lines, plus how far the collector has stored — Zeus's post-deploy verification, bearer token, loopback only (IKN-88) |
 | `GET /api/itinera/operation`, `GET /api/itinera/seen` | One operation's requests, 5xx and p95 per 2-minute interval with its last five 5xx, and the access line one console request left, from the nginx lines — Itinera's operation pages, bearer token, loopback only (IKN-124) |
+| `GET /api/itinera/traffic` | One operation's calls, 5xx and latency histogram per interval, its status codes and its hours in the caller's time zone, over up to 31 days of nginx lines — Itinera's latency charts, same token (IKN-160) |
 | `GET /api/castellum/services` | Every service of the registry: up, down or unknown, and its requests a minute, 5xx share and p95 over the last 10 minutes, `null` where Iknos has no figure — Castellum's map, bearer token, ks-b only (IKN-154) |
 | `GET /api/castellum/services/:service/series?days=` | One service's requests a minute, 5xx share and p95 by interval over 1 to 30 days, `null` where nobody measured — the curves of Castellum's map, same token, ks-b only (IKN-158) |
 

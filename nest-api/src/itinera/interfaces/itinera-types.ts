@@ -27,6 +27,28 @@ export type OperationQuery = {
   bucketMs: number;
 };
 
+export type TrafficQueryInput = OperationQueryInput & { bucketMs?: string; timeZone?: string };
+
+/** One operation's traffic over one window, once its query string has been checked (IKN-160). */
+export type TrafficQuery = OperationQuery & { timeZone: string };
+
+/** Lines that share an interval, a quarter of an hour, a status and a latency bin. */
+export type TrafficCell = {
+  bucket: number;
+  /** Quarters of an hour since `quarterStart(from)`. */
+  quarter: number;
+  status: number;
+  /** `null` for lines without a duration. */
+  bin: number | null;
+  calls: number;
+};
+
+/** The part of a window that has data. */
+export type Coverage = { from: Date; to: Date };
+
+/** Calls per quarter of an hour, counted from `origin`, and the time they cover. */
+export type QuarterCalls = { origin: Date; calls: Map<number, number>; coverage: Coverage | null };
+
 /** One request Itinera made, to find the line it left. */
 export type SeenQuery = {
   service: string;

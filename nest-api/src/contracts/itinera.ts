@@ -1,5 +1,6 @@
 /**
- * What Itinera reads (IKN-124): one operation of one site, and the line one console request left.
+ * What Itinera reads: one operation of one site and the line one console request left (IKN-124), and
+ * one operation's traffic as latency histograms (IKN-160).
  *
  * Read from the nginx access lines only, like `/api/sli`. nginx sees every request, including the
  * 502 it wrote itself while the app was down, and every site has these lines, whether or not its
@@ -71,4 +72,63 @@ export type SeenLine = {
 export type SeenAnswer = {
   /** `null` until the collector has stored the line. Itinera polls. */
   line: SeenLine | null;
+};
+
+/**
+ * The latency bins every histogram of this contract shares (IKN-160): `LATENCY_BINS` bins spaced
+ * logarithmically from 1 ms to `LATENCY_MAX_MS`. Edge `i` is `exp(i / 64 × ln 60000)`, `i` from 0 to 64,
+ * and bin `i` holds `edge(i) <= duration < edge(i + 1)`. Shorter goes in the first bin, longer in the
+ * last. Itinera's charts restate the same edges (`EDGES`): changing one side alone makes every
+ * percentile wrong without an error.
+ */
+export const LATENCY_BINS = 64;
+export const LATENCY_MAX_MS = 60_000;
+
+/** One bin that holds calls: `[bin, calls]`. */
+export type LatencyBin = [bin: number, calls: number];
+
+/** One interval of an operation's traffic. Every interval of the window is present, quiet ones as zeroes. */
+export type TrafficBucket = {
+  /** Start of the interval, ISO-8601. The first one starts at `from`. */
+  start: string;
+  calls: number;
+  errors5xx: number;
+  /**
+   * The bins that hold calls, by ascending bin; the bins left out are empty. Merge intervals by adding
+   * bins, then read a percentile: percentiles are never averaged. A line without a duration counts in
+   * `calls` and is in no bin, so the bins can add up to less than `calls`.
+   */
+  hist: LatencyBin[];
+};
+
+export type OperationTraffic = {
+  service: string;
+  method: string;
+  /** The template as asked, `/api/logs/:id`. */
+  route: string;
+  from: string;
+  to: string;
+  bucketMs: number;
+  timeZone: string;
+  /**
+   * From when Iknos has lines of this site inside the window: `from` itself when they go back that
+   * far, later when the retention has dropped the start of the window or the site is newer, `null` when
+   * it has none. An interval before this instant is a zero for want of data, not a quiet one.
+   */
+  dataFrom: string | null;
+  calls: number;
+  errors5xx: number;
+  buckets: TrafficBucket[];
+  /** Calls per status code, `{ "200": 1200, "404": 3 }`. Only the codes that were answered. */
+  status: Record<string, number>;
+  /**
+   * 24 figures, midnight first: the average number of calls during that hour of the day in `timeZone`.
+   * Only the time with data counts, so 7 days kept out of 30 are averaged over 7. `null` for an hour
+   * the data does not reach, which a window of a day or more only has when `dataFrom` is recent.
+   */
+  byHour: (number | null)[];
+  /** The last five 5xx lines of the window. */
+  errors: OperationError[];
+  /** The console's log view on this service and route over the last hour. Relative to Iknos's site. */
+  openHref: string;
 };

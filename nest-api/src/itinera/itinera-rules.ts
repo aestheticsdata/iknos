@@ -55,20 +55,28 @@ function requireMethod(method: string | undefined): string {
   return upper;
 }
 
-export function toOperationQuery(input: OperationQueryInput): OperationQuery {
-  const service = requireService(input.service);
-  const method = requireMethod(input.method);
-
-  const route = input.route ?? "";
+function requireRoute(route = ""): string {
   if (route.length > MAX_ROUTE_LENGTH || !TEMPLATE.test(route)) {
     throw new BadRequestException("'route' must be a path such as /api/logs/:id");
   }
+  return route;
+}
+
+/** What names an operation, checked: the same three parameters on both operation routes. */
+export const requireOperation = (input: OperationQueryInput) => ({
+  service: requireService(input.service),
+  method: requireMethod(input.method),
+  route: requireRoute(input.route),
+});
+
+export function toOperationQuery(input: OperationQueryInput): OperationQuery {
+  const operation = requireOperation(input);
 
   const { from, to } = parseWindow(input);
   const span = to.getTime() - from.getTime();
   if (span > MAX_OPERATION_SPAN_MS) throw new BadRequestException("the window must be at most 24 hours");
 
-  return { service, method, route, from, to, bucketMs: bucketMsFor(span) };
+  return { ...operation, from, to, bucketMs: bucketMsFor(span) };
 }
 
 export function toSeenQuery(input: SeenQueryInput): SeenQuery {

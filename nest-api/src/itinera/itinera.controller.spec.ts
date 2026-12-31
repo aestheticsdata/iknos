@@ -31,25 +31,29 @@ const OPERATION = {
 };
 const SEEN = { service: "iknos", method: "POST", path: "/api/ingest", status: "202", after: "2026-12-18T10:00:00Z" };
 
+const TRAFFIC = { ...OPERATION, bucketMs: "900000", timeZone: "Europe/Paris" };
+
 const asRequest = (authorization?: string) => ({ headers: { authorization } }) as unknown as Request;
 
 describe("ItineraController", () => {
   const saved = { ...process.env };
   const operation = vi.fn();
   const seen = vi.fn();
+  const traffic = vi.fn();
   const findFirst = vi.fn();
   const findMany = vi.fn();
 
   const build = () =>
     new ItineraController(
       { service: { findFirst, findMany } } as unknown as PrismaService,
-      { operation, seen } as unknown as ItineraService,
+      { operation, seen, traffic } as unknown as ItineraService,
     );
 
   beforeEach(() => {
     Object.assign(process.env, ENV, { IKNOS_ITINERA_TOKEN: TOKEN });
     operation.mockReset().mockResolvedValue({ requests: 0 });
     seen.mockReset().mockResolvedValue({ line: null });
+    traffic.mockReset().mockResolvedValue({ calls: 0 });
     findFirst.mockReset().mockResolvedValue({ logGlob: null, hosts: "iknos.example.net" });
     findMany
       .mockReset()
@@ -67,10 +71,12 @@ describe("ItineraController", () => {
     );
   });
 
-  it("answers 401 to a missing or wrong token, on both routes", async () => {
+  it("answers 401 to a missing or wrong token, on every route", async () => {
     const controller = build();
     await expect(controller.operation(OPERATION, asRequest())).rejects.toThrow(UnauthorizedException);
     await expect(controller.seen(SEEN, asRequest(`Bearer ${"x".repeat(32)}`))).rejects.toThrow(UnauthorizedException);
+    await expect(controller.traffic(TRAFFIC, asRequest())).rejects.toThrow(UnauthorizedException);
+    expect(traffic).not.toHaveBeenCalled();
     expect(operation).not.toHaveBeenCalled();
     expect(seen).not.toHaveBeenCalled();
   });
@@ -96,6 +102,11 @@ describe("ItineraController", () => {
     );
     await build().seen(SEEN, asRequest(`Bearer ${TOKEN}`));
     expect(seen).toHaveBeenCalledWith(expect.objectContaining({ path: "/api/ingest", status: 202 }));
+  });
+
+  it("hands the traffic read its intervals and its time zone", async () => {
+    await build().traffic(TRAFFIC, asRequest(`Bearer ${TOKEN}`));
+    expect(traffic).toHaveBeenCalledWith(expect.objectContaining({ bucketMs: 900_000, timeZone: "Europe/Paris" }));
   });
 
   it("finds the site by the domain Itinera's production URL has, and says when none serves it", async () => {
