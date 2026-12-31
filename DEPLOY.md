@@ -503,6 +503,11 @@ at each hour of `timeZone`, and the last five 5xx. The histograms share 64 log-s
 before a percentile is read. The lines go back `IKNOS_RETENTION_DAYS`; `dataFrom` says where they start when that is
 inside the window. Seven days of the busiest API route (14 757 lines) took 81 ms in MySQL on 2026-12-31.
 
+`GET /api/itinera/fleet?apps=<host/path,host/path>&timeZone=` (IKN-161) answers the last 24 hours of every app in one
+call: 48 half-hour volumes, calls per minute, p10 to p95 over the day and per half hour, and the calls by hour. Only
+the lines under each app's path count, since nginx logs pages and images too; `/health`, `/api/health` and
+`<path>/health` are left out. An app no site serves comes back with `service` and `traffic` at `null`.
+
 Itinera runs on ks-5-canada too and calls `http://127.0.0.1:6900`, so the token never crosses the
 network. One value, generated on the box, goes in `/var/www/iknos/ecosystem.config.js` as
 `IKNOS_ITINERA_TOKEN` and in `/var/www/itinera/ecosystem.config.js` as `IKNOS_READ_TOKEN`, then

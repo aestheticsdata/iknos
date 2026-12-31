@@ -9,6 +9,7 @@ import { ItineraController } from "./itinera.controller";
 
 import type { PrismaService } from "@db/prisma.service";
 import type { Request } from "express";
+import type { FleetService } from "./fleet.service";
 import type { ItineraService } from "./itinera.service";
 
 const ENV = {
@@ -32,6 +33,7 @@ const OPERATION = {
 const SEEN = { service: "iknos", method: "POST", path: "/api/ingest", status: "202", after: "2026-12-18T10:00:00Z" };
 
 const TRAFFIC = { ...OPERATION, bucketMs: "900000", timeZone: "Europe/Paris" };
+const FLEET = { apps: "iknos.1991computer.com/api,nobody.example/api", timeZone: "Europe/Paris" };
 
 const asRequest = (authorization?: string) => ({ headers: { authorization } }) as unknown as Request;
 
@@ -40,6 +42,7 @@ describe("ItineraController", () => {
   const operation = vi.fn();
   const seen = vi.fn();
   const traffic = vi.fn();
+  const fleet = vi.fn();
   const findFirst = vi.fn();
   const findMany = vi.fn();
 
@@ -47,12 +50,14 @@ describe("ItineraController", () => {
     new ItineraController(
       { service: { findFirst, findMany } } as unknown as PrismaService,
       { operation, seen, traffic } as unknown as ItineraService,
+      { traffic: fleet } as unknown as FleetService,
     );
 
   beforeEach(() => {
     Object.assign(process.env, ENV, { IKNOS_ITINERA_TOKEN: TOKEN });
     operation.mockReset().mockResolvedValue({ requests: 0 });
     seen.mockReset().mockResolvedValue({ line: null });
+    fleet.mockReset().mockResolvedValue({ apps: [] });
     traffic.mockReset().mockResolvedValue({ calls: 0 });
     findFirst.mockReset().mockResolvedValue({ logGlob: null, hosts: "iknos.example.net" });
     findMany
@@ -76,6 +81,8 @@ describe("ItineraController", () => {
     await expect(controller.operation(OPERATION, asRequest())).rejects.toThrow(UnauthorizedException);
     await expect(controller.seen(SEEN, asRequest(`Bearer ${"x".repeat(32)}`))).rejects.toThrow(UnauthorizedException);
     await expect(controller.traffic(TRAFFIC, asRequest())).rejects.toThrow(UnauthorizedException);
+    await expect(controller.fleetTraffic(FLEET, asRequest())).rejects.toThrow(UnauthorizedException);
+    expect(fleet).not.toHaveBeenCalled();
     expect(traffic).not.toHaveBeenCalled();
     expect(operation).not.toHaveBeenCalled();
     expect(seen).not.toHaveBeenCalled();
@@ -107,6 +114,18 @@ describe("ItineraController", () => {
   it("hands the traffic read its intervals and its time zone", async () => {
     await build().traffic(TRAFFIC, asRequest(`Bearer ${TOKEN}`));
     expect(traffic).toHaveBeenCalledWith(expect.objectContaining({ bucketMs: 900_000, timeZone: "Europe/Paris" }));
+  });
+
+  it("reads the fleet with the apps no site serves left unnamed, never refused", async () => {
+    await build().fleetTraffic(FLEET, asRequest(`Bearer ${TOKEN}`));
+    expect(findMany).toHaveBeenCalledOnce();
+    expect(fleet).toHaveBeenCalledWith(
+      [
+        { host: "iknos.1991computer.com", path: "/api", service: "iknos-front" },
+        { host: "nobody.example", path: "/api", service: null },
+      ],
+      "Europe/Paris",
+    );
   });
 
   it("finds the site by the domain Itinera's production URL has, and says when none serves it", async () => {
