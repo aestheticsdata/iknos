@@ -16,13 +16,15 @@ import {
 import { ApiTags } from "@nestjs/swagger";
 import { isSite, SITE_WHERE } from "@traffic/sites";
 import { IsOptional, IsString, MaxLength } from "class-validator";
+import { FleetService } from "./fleet.service";
+import { toFleetQuery } from "./fleet-rules";
 import { ItineraService } from "./itinera.service";
 import { siteForHost, toOperationQuery, toSeenQuery } from "./itinera-rules";
 import { toTrafficQuery } from "./traffic-rules";
 
-import type { OperationStats, OperationTraffic, SeenAnswer } from "@contracts/itinera";
+import type { FleetTraffic, OperationStats, OperationTraffic, SeenAnswer } from "@contracts/itinera";
 import type { Request } from "express";
-import type { SiteNaming } from "./interfaces/itinera-types";
+import type { SiteNaming, SiteRow } from "./interfaces/itinera-types";
 
 export class OperationQueryDto {
   @IsOptional() @IsString() @MaxLength(64) service?: string;
@@ -35,6 +37,11 @@ export class OperationQueryDto {
 
 export class TrafficQueryDto extends OperationQueryDto {
   @IsOptional() @IsString() @MaxLength(12) bucketMs?: string;
+  @IsOptional() @IsString() @MaxLength(64) timeZone?: string;
+}
+
+export class FleetQueryDto {
+  @IsOptional() @IsString() @MaxLength(16_384) apps?: string;
   @IsOptional() @IsString() @MaxLength(64) timeZone?: string;
 }
 
@@ -51,7 +58,8 @@ const BEARER = /^Bearer (.+)$/;
 
 /**
  * Itinera's reads: an operation's production figures for its reference page and the access line one
- * console request left (IKN-124), and the operation's traffic as mergeable histograms (IKN-160).
+ * console request left (IKN-124), the operation's traffic as mergeable histograms (IKN-160), and a day of the whole
+ * fleet's in one call (IKN-161).
  *
  * `@Public()` because Itinera has no Iknos session, and the bearer token stands in for one. Itinera
  * runs on the same machine and calls `127.0.0.1:6900`, so the token never crosses the network.
@@ -66,6 +74,7 @@ export class ItineraController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly itinera: ItineraService,
+    private readonly fleet: FleetService,
   ) {
     this.token = parseEnv({ ...process.env }).itineraToken;
   }
@@ -91,6 +100,23 @@ export class ItineraController {
     return this.itinera.traffic(query);
   }
 
+  /**
+   * The last 24 hours of every app of `apps`, a comma-separated list of `host/path`
+   * (`arca.1991computer.com/api,life.1991computer.com/api`), in one answer. Only calls under each app's
+   * path count, and health checks are left out. An app Iknos does not know comes back without figures.
+   */
+  @Public()
+  @Get("fleet")
+  async fleetTraffic(@Query() dto: FleetQueryDto, @Req() req: Request): Promise<FleetTraffic> {
+    this.authorise(req);
+    const { apps, timeZone } = toFleetQuery(dto);
+    const rows = await this.siteRows();
+    return this.fleet.traffic(
+      apps.map((app) => ({ ...app, service: siteForHost(rows, app.host) })),
+      timeZone,
+    );
+  }
+
   /** The first access line of exactly this request at or after `after`, or `null` while it is not stored yet. */
   @Public()
   @Get("seen")
@@ -106,6 +132,14 @@ export class ItineraController {
     if (!timingSafeCompare(this.token, presented)) throw new UnauthorizedException();
   }
 
+  private siteRows(): Promise<SiteRow[]> {
+    return this.prisma.service.findMany({
+      where: { enabled: true, ...SITE_WHERE },
+      select: { name: true, logGlob: true, hosts: true },
+      orderBy: { name: "asc" },
+    });
+  }
+
   /**
    * The site the request names: by `service`, or by `host`, the domain a production base URL has,
    * which is how Itinera asks. A host is the site's when its row lists it in `hosts`, or when the
@@ -113,12 +147,7 @@ export class ItineraController {
    */
   private async siteOf(dto: SiteNaming): Promise<string> {
     if (dto.host) {
-      const rows = await this.prisma.service.findMany({
-        where: { enabled: true, ...SITE_WHERE },
-        select: { name: true, logGlob: true, hosts: true },
-        orderBy: { name: "asc" },
-      });
-      const site = siteForHost(rows, dto.host);
+      const site = siteForHost(await this.siteRows(), dto.host);
       if (site === null) throw new NotFoundException(`no site serves '${dto.host}'`);
       return site;
     }

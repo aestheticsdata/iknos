@@ -1,6 +1,6 @@
 /**
  * What Itinera reads: one operation of one site and the line one console request left (IKN-124), and
- * one operation's traffic as latency histograms (IKN-160).
+ * one operation's traffic as latency histograms (IKN-160), and 24 hours of every app's (IKN-161).
  *
  * Read from the nginx access lines only, like `/api/sli`. nginx sees every request, including the
  * 502 it wrote itself while the app was down, and every site has these lines, whether or not its
@@ -131,4 +131,53 @@ export type OperationTraffic = {
   errors: OperationError[];
   /** The console's log view on this service and route over the last hour. Relative to Iknos's site. */
   openHref: string;
+};
+
+/** The fleet's intervals: 48 half hours. */
+export const FLEET_BUCKETS = 48;
+
+/** Nearest-rank percentiles of the timed lines, in milliseconds: durations that were measured, not estimates. */
+export type LatencyPercentiles = { p10: number; p25: number; p50: number; p75: number; p90: number; p95: number };
+
+/**
+ * One app's calls to its API over the window (IKN-161).
+ *
+ * Read from nginx, which logs the whole site, so only the lines under the app's own path count: its
+ * pages and images do not. `/health`, `/api/health` and `<path>/health` are left out, paths under them
+ * included: probes would make up most of a small app's calls.
+ */
+export type FleetAppTraffic = {
+  /** As `OperationTraffic.dataFrom`: `null` when Iknos has no line of the site in the window. */
+  dataFrom: string | null;
+  calls: number;
+  /** Over the whole window. */
+  callsPerMinute: number;
+  /** Over the whole window, `null` when no call was timed. */
+  latency: LatencyPercentiles | null;
+  /** Calls per interval: `FLEET_BUCKETS` figures, the first interval starting at the answer's `from`. */
+  volume: number[];
+  /** The latency band: one entry per interval, as `volume`. `null` where no call was timed. */
+  band: (LatencyPercentiles | null)[];
+  /** 24 figures, midnight first, as `OperationTraffic.byHour`. */
+  byHour: (number | null)[];
+};
+
+export type FleetApp = {
+  /** As asked, so the caller finds its app again. The apps answer in the order they were asked for. */
+  host: string;
+  path: string;
+  /** The site's name in Iknos's registry, `null` when no site serves this host. */
+  service: string | null;
+  /** `null` for a host Iknos does not know. The other apps answer all the same. */
+  traffic: FleetAppTraffic | null;
+};
+
+/** The last 24 hours of every app asked for (IKN-161). */
+export type FleetTraffic = {
+  from: string;
+  /** The end of the period: the last whole minute when Iknos answered. */
+  to: string;
+  bucketMs: number;
+  timeZone: string;
+  apps: FleetApp[];
 };

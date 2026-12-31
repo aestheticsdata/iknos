@@ -78,3 +78,19 @@ export type SiteRow = { name: string; logGlob: string | null; hosts: string | nu
 
 /** How a request names its site: by registry name, or by the domain it is served under. */
 export type SiteNaming = Pick<OperationQueryInput, "service" | "host">;
+
+export type FleetQueryInput = { apps?: string; timeZone?: string };
+
+/** An app as Itinera names it: its domain and the path its API lives under. `""` is the whole site. */
+export type AppAddress = { host: string; path: string };
+
+/** An app Iknos knows, with the site that serves it. */
+export type FleetSite = AppAddress & { service: string };
+
+/** An app once its host was looked up: `null` when no site serves it. */
+export type LocatedApp = AppAddress & { service: string | null };
+
+export type FleetWindow = Coverage & { timeZone: string };
+
+/** One app's lines that share an interval, a quarter of an hour and a duration. */
+export type FleetCell = { bucket: number; quarter: number; durationMs: number | null; calls: number };
