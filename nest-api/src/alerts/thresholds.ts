@@ -205,6 +205,14 @@ export const CHAIN_UNCHECKED_FOR_MS = 60_000;
 /** Records are linked within a second. Some at one scrape is traffic; some at every scrape for five minutes is not. */
 export const CHAIN_UNLINKED_FOR_MS = 5 * 60_000;
 
+/* ── clearing_differences / clearing_waiting_transfers (GLD-14) ──────────────────────────────── */
+
+/** Tradewell compares a cycle again each minute: past two, it was compared again and still does not agree. */
+export const CLEARING_DIFFERENCES_FOR_MS = 2 * 60_000;
+
+/** At once: a transfer that waits is not tried again, so waiting would only delay the news. */
+export const CLEARING_WAITING_TRANSFERS_FOR_MS = 0;
+
 /* ── kafka_writer_lag / kafka_dead_letters (IKN-117) ─────────────────────────────────────────── */
 
 /**

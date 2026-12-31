@@ -37,6 +37,8 @@ export const RULE_KEYS = [
   "chain_broken",
   "chain_unchecked",
   "chain_unlinked",
+  "clearing_differences",
+  "clearing_waiting_transfers",
   "kafka_writer_lag",
   "kafka_dead_letters",
 ] as const;

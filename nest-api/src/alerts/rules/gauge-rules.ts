@@ -5,6 +5,8 @@ import {
   CHAIN_CHECK_AGE_SECONDS,
   CHAIN_UNCHECKED_FOR_MS,
   CHAIN_UNLINKED_FOR_MS,
+  CLEARING_DIFFERENCES_FOR_MS,
+  CLEARING_WAITING_TRANSFERS_FOR_MS,
   GAUGE_FRESH_MS,
   KAFKA_DEAD_LETTERS_FOR_MS,
   KAFKA_WRITER_LAG_FOR_MS,
@@ -216,6 +218,40 @@ export const chainUnlinked: Rule = {
   threshold: 0,
   unit: "count",
   evaluate: (ctx) => observeGauge(ctx, [CHAIN_WAITING_GAUGE, TRADEWELL_CHAIN_WAITING_GAUGE], (value) => value > 0),
+};
+
+export const CLEARING_DIFFERENCES_GAUGE = "tradewell_clearing_differences";
+export const CLEARING_WAITING_TRANSFERS_GAUGE = "tradewell_clearing_waiting_transfers";
+
+/**
+ * A cycle in which the clearing house, the central bank and the books of Tradewell do not agree (GLD-14). Critical:
+ * nothing of it is in the ledger, and every later cycle waits behind it, so no money comes in any more. Tradewell's log
+ * names the cycle and what differs. It closes by itself once they agree.
+ */
+export const clearingDifferences: Rule = {
+  key: "clearing_differences",
+  severity: "critical",
+  title: "Clearing cycle does not agree",
+  expr: "clearing_differences > 0",
+  forMs: CLEARING_DIFFERENCES_FOR_MS,
+  threshold: 0,
+  unit: "count",
+  evaluate: (ctx) => observeGauge(ctx, CLEARING_DIFFERENCES_GAUGE, (value) => value > 0),
+};
+
+/**
+ * Money that came for an account that is closed or that Tradewell does not have (GLD-14). A warning: it is safe in the
+ * ledger's `to_credit` and holds nothing else back, but only a person can decide where it goes.
+ */
+export const clearingWaitingTransfers: Rule = {
+  key: "clearing_waiting_transfers",
+  severity: "warning",
+  title: "Transfers that no account could be credited with",
+  expr: "clearing_waiting_transfers > 0",
+  forMs: CLEARING_WAITING_TRANSFERS_FOR_MS,
+  threshold: 0,
+  unit: "count",
+  evaluate: (ctx) => observeGauge(ctx, CLEARING_WAITING_TRANSFERS_GAUGE, (value) => value > 0),
 };
 
 /**

@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { reconcile } from "../reconcile";
-import { CHAIN_CHECK_AGE_SECONDS, KAFKA_WRITER_LAG_MESSAGES, OUTBOX_LAG_SECONDS } from "../thresholds";
+import {
+  CHAIN_CHECK_AGE_SECONDS,
+  CLEARING_DIFFERENCES_FOR_MS,
+  KAFKA_WRITER_LAG_MESSAGES,
+  OUTBOX_LAG_SECONDS,
+} from "../thresholds";
+import { rulesFor } from ".";
 import {
   chainBroken,
   chainUnchecked,
   chainUnlinked,
+  clearingDifferences,
+  clearingWaitingTransfers,
   kafkaDeadLetters,
   kafkaWriterLag,
   messagesSetAside,
@@ -111,6 +119,42 @@ describe("the ledger's chain", () => {
   });
 });
 
+describe("Tradewell's clearing", () => {
+  it("is evaluated in every pass", () => {
+    const keys = rulesFor("ks-5-canada").map((rule) => rule.key);
+    expect(keys).toEqual(expect.arrayContaining(["clearing_differences", "clearing_waiting_transfers"]));
+  });
+
+  it("is quiet at zero, and has no opinion on a service without the gauges", async () => {
+    for (const rule of [clearingDifferences, clearingWaitingTransfers]) {
+      expect(await observe(rule, [{ service: ledger.name, value: 0 }])).toEqual([
+        { service: ledger.name, value: 0, breached: false },
+        { service: other.name, value: null, breached: false },
+      ]);
+    }
+  });
+
+  it("lets a cycle be compared again before it calls a person", async () => {
+    const [one] = await observe(clearingDifferences, [{ service: ledger.name, value: 1 }]);
+    expect(reconcile(clearingDifferences, one, null, T0)).toEqual({
+      kind: "open",
+      state: "pending",
+      severity: "critical",
+    });
+    // Tradewell compares each minute: the wait has to be longer than that.
+    expect(CLEARING_DIFFERENCES_FOR_MS).toBeGreaterThan(60_000);
+  });
+
+  it("fires on the first transfer that cannot be credited, without waiting", async () => {
+    const [one] = await observe(clearingWaitingTransfers, [{ service: ledger.name, value: 1 }]);
+    expect(reconcile(clearingWaitingTransfers, one, null, T0)).toEqual({
+      kind: "open",
+      state: "firing",
+      severity: "warning",
+    });
+  });
+});
+
 describe("kafka_writer_lag", () => {
   it("breaches only past the threshold, and waits its `for`", async () => {
     const [at] = await observe(kafkaWriterLag, [{ service: ledger.name, value: KAFKA_WRITER_LAG_MESSAGES }]);
@@ -167,6 +211,12 @@ describe("the names a rule asks for", () => {
       "tradewell_ledger_chain_check_age_seconds",
       "tradewell_ledger_chain_waiting_records",
     ]);
+  });
+
+  it("include Tradewell's clearing, each under its own rule", async () => {
+    const asked = async (rule: Rule) => (await askedBy([rule])).filter((name) => name.startsWith("tradewell_"));
+    expect(await asked(clearingDifferences)).toEqual(["tradewell_clearing_differences"]);
+    expect(await asked(clearingWaitingTransfers)).toEqual(["tradewell_clearing_waiting_transfers"]);
   });
 
   it("include Evensum's, for its outbox, its messages set aside and its readers", async () => {
