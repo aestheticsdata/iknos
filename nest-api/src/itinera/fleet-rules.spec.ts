@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { fleetWindow, healthPaths, MAX_FLEET_APPS, percentilesOf, toAppTraffic, toFleetQuery } from "./fleet-rules";
 
 const ZONE = { timeZone: "Europe/Paris" };
-const cell = (durationMs: number | null, calls = 1) => ({ bucket: 0, quarter: 0, durationMs, calls });
+const cell = (durationMs: number | null, calls = 1) => ({ slot: 0, quarter: 0, durationMs, bin: null, calls });
 
 describe("toFleetQuery", () => {
   it("reads each app's host and path, in order", () => {
@@ -62,8 +62,8 @@ describe("toAppTraffic", () => {
     const traffic = toAppTraffic(
       window,
       [
-        { bucket: 0, quarter: 0, durationMs: 20, calls: 2 },
-        { bucket: 47, quarter: 95, durationMs: null, calls: 1438 },
+        { slot: 0, quarter: 0, durationMs: 20, bin: 17, calls: 2 },
+        { slot: 95, quarter: 95, durationMs: null, bin: null, calls: 1438 },
       ],
       window,
     );
@@ -83,5 +83,50 @@ describe("toAppTraffic", () => {
     const traffic = toAppTraffic(window, [], window);
     expect(traffic).toMatchObject({ calls: 0, callsPerMinute: 0, latency: null });
     expect(traffic.byHour).toEqual(new Array(24).fill(0));
+    expect(traffic.quarters).toEqual(new Array(96).fill(0));
+    expect(traffic.hists).toEqual(Array.from({ length: 48 }, () => []));
+  });
+
+  it("counts the quarters from `from`, two of them to one volume, untimed lines included", () => {
+    // `from` is 15:07: a line at 15:20 is in the first 15 minutes, though the clock is in its second quarter.
+    const { quarters, volume } = toAppTraffic(
+      window,
+      [
+        { slot: 0, quarter: 0, durationMs: 20, bin: 17, calls: 2 },
+        { slot: 0, quarter: 1, durationMs: null, bin: null, calls: 3 },
+        { slot: 1, quarter: 1, durationMs: 20, bin: 17, calls: 4 },
+        { slot: 2, quarter: 2, durationMs: 20, bin: 17, calls: 5 },
+        { slot: 95, quarter: 96, durationMs: 20, bin: 17, calls: 6 },
+      ],
+      window,
+    );
+    expect(quarters).toHaveLength(96);
+    expect(quarters.slice(0, 4)).toEqual([5, 4, 5, 0]);
+    expect(quarters[95]).toBe(6);
+    expect(volume).toEqual(volume.map((_, index) => quarters[2 * index] + quarters[2 * index + 1]));
+    expect(volume.slice(0, 2)).toEqual([9, 5]);
+  });
+
+  it("gives one sparse histogram per half hour, by ascending bin, without the untimed lines", () => {
+    const { hists, volume } = toAppTraffic(
+      window,
+      [
+        { slot: 0, quarter: 0, durationMs: 400, bin: 34, calls: 1 },
+        { slot: 0, quarter: 0, durationMs: 20, bin: 17, calls: 2 },
+        // Another duration of the same bin, in the other quarter of the half hour.
+        { slot: 1, quarter: 1, durationMs: 21, bin: 17, calls: 3 },
+        { slot: 1, quarter: 1, durationMs: null, bin: null, calls: 7 },
+        { slot: 2, quarter: 2, durationMs: null, bin: null, calls: 1 },
+      ],
+      window,
+    );
+    expect(hists).toHaveLength(48);
+    expect(hists[0]).toEqual([
+      [17, 5],
+      [34, 1],
+    ]);
+    expect(volume[0]).toBe(13);
+    expect(hists[1]).toEqual([]);
+    expect(volume[1]).toBe(1);
   });
 });

@@ -1,6 +1,6 @@
-import { FLEET_BUCKETS } from "@contracts/itinera";
+import { FLEET_BUCKETS, FLEET_QUARTERS } from "@contracts/itinera";
 import { BadRequestException } from "@nestjs/common";
-import { averageByHour, quarterStart, requireTimeZone } from "./traffic-rules";
+import { averageByHour, histogramOf, quarterStart, requireTimeZone } from "./traffic-rules";
 
 import type { FleetAppTraffic, LatencyPercentiles } from "@contracts/itinera";
 import type { AppAddress, Coverage, FleetCell, FleetQueryInput, FleetWindow } from "./interfaces/itinera-types";
@@ -68,10 +68,12 @@ const sumCalls = (cells: FleetCell[]) => cells.reduce((sum, cell) => sum + cell.
 /** One app's figures, out of the one read of its lines. */
 export function toAppTraffic(window: FleetWindow, cells: FleetCell[], coverage: Coverage | null): FleetAppTraffic {
   const intervals = Array.from({ length: FLEET_BUCKETS }, (): FleetCell[] => []);
-  const quarters = new Map<number, number>();
+  const quarters = new Array<number>(FLEET_QUARTERS).fill(0);
+  const clockQuarters = new Map<number, number>();
   for (const cell of cells) {
-    intervals[cell.bucket]?.push(cell);
-    quarters.set(cell.quarter, (quarters.get(cell.quarter) ?? 0) + cell.calls);
+    intervals[cell.slot >> 1].push(cell);
+    quarters[cell.slot] += cell.calls;
+    clockQuarters.set(cell.quarter, (clockQuarters.get(cell.quarter) ?? 0) + cell.calls);
   }
   const calls = sumCalls(cells);
 
@@ -81,7 +83,9 @@ export function toAppTraffic(window: FleetWindow, cells: FleetCell[], coverage: 
     callsPerMinute: calls / (FLEET_SPAN_MS / MINUTE_MS),
     latency: percentilesOf(cells),
     volume: intervals.map(sumCalls),
+    quarters,
     band: intervals.map(percentilesOf),
-    byHour: averageByHour({ origin: quarterStart(window.from), calls: quarters, coverage }, window.timeZone),
+    hists: intervals.map(histogramOf),
+    byHour: averageByHour({ origin: quarterStart(window.from), calls: clockQuarters, coverage }, window.timeZone),
   };
 }

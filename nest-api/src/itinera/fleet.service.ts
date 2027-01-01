@@ -3,6 +3,7 @@ import { Prisma } from "@generated/prisma/client";
 import { Injectable } from "@nestjs/common";
 import { likeSubtree } from "@src/sli/sli-rules";
 import { FLEET_BUCKET_MS, fleetWindow, healthPaths, toAppTraffic } from "./fleet-rules";
+import { LATENCY_BIN } from "./latency-bin";
 import { QUARTER_MS, quarterStart, trafficCoverage } from "./traffic-rules";
 
 import type { FleetTraffic } from "@contracts/itinera";
@@ -10,9 +11,10 @@ import type { FleetCell, FleetSite, FleetWindow, LocatedApp } from "./interfaces
 
 type RawCell = {
   app: bigint | number;
-  bucket: bigint | number;
+  slot: bigint | number;
   quarter: bigint | number;
   durationMs: number | null;
+  bin: bigint | number | null;
   calls: bigint | number;
 };
 
@@ -63,9 +65,10 @@ export class FleetService {
     )}`;
     for (const row of rows) {
       byApp.get(Number(row.app))?.push({
-        bucket: Number(row.bucket),
+        slot: Number(row.slot),
         quarter: Number(row.quarter),
         durationMs: row.durationMs === null ? null : Number(row.durationMs),
+        bin: row.bin === null ? null : Number(row.bin),
         calls: Number(row.calls),
       });
     }
@@ -97,9 +100,10 @@ function cellsQuery({ service, path }: FleetSite, window: FleetWindow, app: numb
   const notHealth = Prisma.join(healthPaths(path).map(underPath), " OR ");
 
   return Prisma.sql`(SELECT ${limit} ${app} AS app,
-           CAST(FLOOR(TIMESTAMPDIFF(SECOND, ${window.from}, ts) / ${FLEET_BUCKET_MS / 1000}) AS SIGNED) AS bucket,
+           CAST(FLOOR(TIMESTAMPDIFF(SECOND, ${window.from}, ts) / ${QUARTER_MS / 1000}) AS SIGNED) AS slot,
            CAST(FLOOR(TIMESTAMPDIFF(SECOND, ${quarterStart(window.from)}, ts) / ${QUARTER_MS / 1000}) AS SIGNED) AS quarter,
            duration_ms AS durationMs,
+           ${LATENCY_BIN} AS bin,
            COUNT(*) AS calls
       FROM log_entry
      WHERE service = ${service}
@@ -109,5 +113,5 @@ function cellsQuery({ service, path }: FleetSite, window: FleetWindow, app: numb
        AND ts >= ${window.from} AND ts < ${window.to}
        ${inApi}
        AND NOT (${notHealth})
-     GROUP BY bucket, quarter, durationMs)`;
+     GROUP BY slot, quarter, durationMs, bin)`;
 }

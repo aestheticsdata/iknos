@@ -1,10 +1,10 @@
-import { LATENCY_BINS, LATENCY_MAX_MS } from "@contracts/itinera";
 import { PrismaService } from "@db/prisma.service";
 import { Prisma } from "@generated/prisma/client";
 import { routeClause } from "@logs/route-template";
 import { Injectable } from "@nestjs/common";
 import { p95Offset } from "@src/sli/sli-rules";
 import { errorRateOf, fillBuckets, logHref, openHref, SEEN_LEAD_MS, SEEN_WINDOW_MS, traceHref } from "./itinera-rules";
+import { LATENCY_BIN } from "./latency-bin";
 import { QUARTER_MS, quarterStart, toTraffic, trafficCoverage } from "./traffic-rules";
 
 import type { OperationError, OperationStats, OperationTraffic, SeenAnswer } from "@contracts/itinera";
@@ -28,9 +28,6 @@ const MINUTE_MS = 60_000;
 
 /** Itinera gives up on a read after 5 s; MySQL ends the statement before that, so none outlives its caller. */
 const TRAFFIC_LIMIT = Prisma.raw("/*+ MAX_EXECUTION_TIME(4000) */");
-
-/** The latency bin of a line (`LATENCY_BINS` in the contract), `NULL` for a line without a duration. */
-const BIN = Prisma.sql`CAST(LEAST(${LATENCY_BINS - 1}, FLOOR(LN(GREATEST(duration_ms, 1)) * ${LATENCY_BINS} / LN(${LATENCY_MAX_MS}))) AS SIGNED)`;
 
 /**
  * One operation of one site, read from its nginx access lines (IKN-124).
@@ -132,7 +129,7 @@ export class ItineraService {
                CAST(FLOOR(TIMESTAMPDIFF(SECOND, ${query.from}, ts) / ${query.bucketMs / 1000}) AS SIGNED) AS bucket,
                CAST(FLOOR(TIMESTAMPDIFF(SECOND, ${quarterStart(query.from)}, ts) / ${QUARTER_MS / 1000}) AS SIGNED) AS quarter,
                status_code AS status,
-               ${BIN} AS bin,
+               ${LATENCY_BIN} AS bin,
                COUNT(*) AS calls
           FROM log_entry
          WHERE ${linesOf(query)}

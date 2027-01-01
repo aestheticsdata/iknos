@@ -3,7 +3,14 @@ import { BadRequestException } from "@nestjs/common";
 import { openHref, requireOperation } from "./itinera-rules";
 
 import type { LatencyBin, OperationError, OperationTraffic, TrafficBucket } from "@contracts/itinera";
-import type { Coverage, QuarterCalls, TrafficCell, TrafficQuery, TrafficQueryInput } from "./interfaces/itinera-types";
+import type {
+  BinnedCalls,
+  Coverage,
+  QuarterCalls,
+  TrafficCell,
+  TrafficQuery,
+  TrafficQueryInput,
+} from "./interfaces/itinera-types";
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -87,14 +94,19 @@ export function averageByHour({ origin, calls, coverage }: QuarterCalls, timeZon
 
 const add = <K>(counts: Map<K, number>, key: K, calls: number) => counts.set(key, (counts.get(key) ?? 0) + calls);
 
-function toBucket(cells: TrafficCell[], start: Date): TrafficBucket {
+/** The bins that hold calls, by ascending bin. Lines without a duration are in none. */
+export function histogramOf(cells: BinnedCalls[]): LatencyBin[] {
   const bins = new Map<number, number>();
-  for (const cell of cells) if (cell.bin !== null) add(bins, cell.bin, cell.calls);
+  for (const { bin, calls } of cells) if (bin !== null) add(bins, bin, calls);
+  return [...bins].sort(([a], [b]) => a - b);
+}
+
+function toBucket(cells: TrafficCell[], start: Date): TrafficBucket {
   return {
     start: start.toISOString(),
     calls: sumCalls(cells),
     errors5xx: sumCalls(cells.filter((cell) => cell.status >= 500)),
-    hist: [...bins].sort(([a], [b]) => a - b) satisfies LatencyBin[],
+    hist: histogramOf(cells),
   };
 }
 
