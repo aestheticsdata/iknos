@@ -504,7 +504,8 @@ before a percentile is read. The lines go back `IKNOS_RETENTION_DAYS`; `dataFrom
 inside the window. Seven days of the busiest API route (14 757 lines) took 81 ms in MySQL on 2026-12-31.
 
 `GET /api/itinera/fleet?apps=<host/path,host/path>&timeZone=` (IKN-161) answers the last 24 hours of every app in one
-call: 48 half-hour volumes, calls per minute, p10 to p95 over the day and per half hour, and the calls by hour. Only
+call: 48 half-hour volumes and the same by 15 minutes (96, counted from `from`), calls per minute, p10 to p95 over the
+day and per half hour, a latency histogram per half hour on the same bins (IKN-164), and the calls by hour. Only
 the lines under each app's path count, since nginx logs pages and images too; `/health`, `/api/health` and
 `<path>/health` are left out. An app no site serves comes back with `service` and `traffic` at `null`.
 

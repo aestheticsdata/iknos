@@ -43,6 +43,9 @@ export type TrafficCell = {
   calls: number;
 };
 
+/** Calls in one latency bin, `null` for lines without a duration. */
+export type BinnedCalls = { bin: number | null; calls: number };
+
 /** The part of a window that has data. */
 export type Coverage = { from: Date; to: Date };
 
@@ -92,5 +95,14 @@ export type LocatedApp = AppAddress & { service: string | null };
 
 export type FleetWindow = Coverage & { timeZone: string };
 
-/** One app's lines that share an interval, a quarter of an hour and a duration. */
-export type FleetCell = { bucket: number; quarter: number; durationMs: number | null; calls: number };
+/** One app's lines that share 15 minutes of the window, a quarter of the clock and a duration. */
+export type FleetCell = {
+  /** Fifteen minutes counted from `from`, 0 to 95. */
+  slot: number;
+  /** Quarters of the clock since `quarterStart(from)`, for the hours of the day. */
+  quarter: number;
+  durationMs: number | null;
+  /** The latency bin of `durationMs`, `null` with it. */
+  bin: number | null;
+  calls: number;
+};

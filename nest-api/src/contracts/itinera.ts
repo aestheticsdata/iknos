@@ -1,6 +1,6 @@
 /**
  * What Itinera reads: one operation of one site and the line one console request left (IKN-124), and
- * one operation's traffic as latency histograms (IKN-160), and 24 hours of every app's (IKN-161).
+ * one operation's traffic as latency histograms (IKN-160), and 24 hours of every app's (IKN-161, IKN-164).
  *
  * Read from the nginx access lines only, like `/api/sli`. nginx sees every request, including the
  * 502 it wrote itself while the app was down, and every site has these lines, whether or not its
@@ -136,6 +136,9 @@ export type OperationTraffic = {
 /** The fleet's intervals: 48 half hours. */
 export const FLEET_BUCKETS = 48;
 
+/** The same 24 hours by 15 minutes: two to an interval. */
+export const FLEET_QUARTERS = 2 * FLEET_BUCKETS;
+
 /** Nearest-rank percentiles of the timed lines, in milliseconds: durations that were measured, not estimates. */
 export type LatencyPercentiles = { p10: number; p25: number; p50: number; p75: number; p90: number; p95: number };
 
@@ -156,8 +159,19 @@ export type FleetAppTraffic = {
   latency: LatencyPercentiles | null;
   /** Calls per interval: `FLEET_BUCKETS` figures, the first interval starting at the answer's `from`. */
   volume: number[];
+  /**
+   * Calls per 15 minutes: `FLEET_QUARTERS` figures counted from the answer's `from`, not from the clock's
+   * quarters. `quarters[2i] + quarters[2i + 1]` is `volume[i]`; lines without a duration count (IKN-164).
+   */
+  quarters: number[];
   /** The latency band: one entry per interval, as `volume`. `null` where no call was timed. */
   band: (LatencyPercentiles | null)[];
+  /**
+   * One latency histogram per interval, as `volume`, each as `TrafficBucket.hist`: the bins that hold calls
+   * by ascending bin, `[]` for an interval with none. A line without a duration is in no bin, so an
+   * interval's bins can add up to less than its `volume` (IKN-164).
+   */
+  hists: LatencyBin[][];
   /** 24 figures, midnight first, as `OperationTraffic.byHour`. */
   byHour: (number | null)[];
 };
