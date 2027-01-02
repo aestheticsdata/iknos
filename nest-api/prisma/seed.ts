@@ -987,6 +987,26 @@ const SERVICES: {
     metricsUrl: "http://127.0.0.1:9702/metrics",
     healthUrl: "http://127.0.0.1:9702/health",
   },
+  /*
+   * Keepsake: the demo and user accounts of the owner's apps in one private place, on ks-5-canada under pm2 (KPS-11).
+   * `keepsake.access.log` carries the `/api/` requests too, so it sits on the site's row. nginx sends neither `/health` nor
+   * `/metrics` to the API. The site's row has its pm2 name, `keepsake-web`, so that its own log lines are found under it.
+   */
+  {
+    name: "keepsake-web",
+    pm2Name: "keepsake-web",
+    host: KS_5,
+    metricsUrl: null,
+    healthUrl: "http://127.0.0.1:3050/health",
+    logGlob: "/var/log/nginx/keepsake.access.log",
+  },
+  {
+    name: "keepsake-api",
+    pm2Name: "keepsake-api",
+    host: KS_5,
+    metricsUrl: "http://127.0.0.1:10000/metrics",
+    healthUrl: "http://127.0.0.1:10000/health",
+  },
   // The two that arrive with IKN-52. Their lines were already being tailed — the glob does not
   // consult this table — so what these rows unlock is reaching them: the rail is the only way in.
   //
